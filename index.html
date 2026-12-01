@@ -196,6 +196,12 @@
   .ftab { background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 99px; padding: 6px 16px; min-height: 38px; }
   .ftab.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   .logincard { padding: 28px; margin: 0; width: 100%; max-width: 26rem; position: relative; }
+  #gbtn.sibuk { opacity: .55; pointer-events: none; }
+  .login-load { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 8%, var(--bg)); border: 1px solid var(--line); font-size: .92rem; font-weight: 600; }
+  .login-load .spin { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2.5px solid var(--line); border-top-color: var(--accent); animation: putar .75s linear infinite; }
+  @keyframes putar { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .login-load .spin { animation: none; } }
+  .login-wv { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--warn) 12%, var(--panel)); border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); font-size: .86rem; line-height: 1.45; }
   /* latar halaman masuk: garis diagonal yang bergerak turun, teks kecil yang muncul lalu memudar (hiasan saja) */
   .bgfx { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
   .bgfx[hidden] { display: none; }
@@ -764,7 +770,9 @@
         <h1>Masuk ke Zidan Labs</h1>
         <p class="muted" style="margin:0 0 18px">Tugas, nilai, dan info kelasmu ada di sini. Pakai akun Google sekolahmu.</p>
         <div id="gbtn"></div>
+        <div class="login-load" id="loginLoad" role="status" aria-live="polite" hidden><span class="spin" aria-hidden="true"></span><span id="loginLoadTxt">Memverifikasi akun Google…</span></div>
         <div class="msg" id="loginMsg" role="alert"></div>
+        <div class="login-wv" id="loginWv" hidden>Kamu membuka dari browser dalam aplikasi (seperti WhatsApp/Instagram). Jika login Google macet, tekan titik tiga di pojok lalu pilih <strong>Buka di Chrome / Safari</strong>.</div>
         <p class="muted" style="margin:14px 0 0;font-size:.9rem">Pertama kali masuk? Kamu diminta mengisi nama dan NIS (atau kode dari guru), cukup sekali.</p>
         <details class="bantuan">
           <summary>Tidak bisa masuk?</summary>
@@ -1561,7 +1569,7 @@
     server_error: 'Terjadi kesalahan di server. Coba lagi sebentar.'
   };
   const $ = id => document.getElementById(id);
-  const VERSI_WEB = '2026.11.27-e'; // harus sama dengan VERSI di Code.gs
+  const VERSI_WEB = '2026.12.01-a'; // harus sama dengan VERSI di Code.gs
   // ----- Pembantu animasi: mengetik dan menghitung naik. Semuanya langsung ke hasil akhir kalau pengguna meminta gerakan dikurangi. -----
   const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ketikEl = async (el, teks, kec = 34, batal = () => false) => {
@@ -1699,21 +1707,29 @@
     const maks = ULANG.has(action) ? 3 : 0;
     let sudahReauth = false;
     for (let i = 0; ; i++) {
-      const body = JSON.stringify({ action, token, ...(data || {}) });
+      const tokKirim = token;
+      const body = JSON.stringify({ action, token: tokKirim, ...(data || {}) });
       let j = null;
-      try { j = await (await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body })).json(); } // text/plain: hindari preflight CORS
-      catch (e) { j = null; }
+      const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tm = ac ? setTimeout(() => ac.abort(), 20000) : null;
+      try {
+        const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body, signal: ac ? ac.signal : undefined }); // text/plain: hindari preflight CORS
+        j = await res.json();
+      } catch (e) { j = null; }
+      finally { if (tm) clearTimeout(tm); }
+      if (tokKirim && token && tokKirim !== token) throw new Error('');
       const sementara = !j || (!j.ok && (j.error === 'server_error' || j.error === 'server_sibuk'));
       if (sementara && i < maks) { if (opt && opt.onRetry) opt.onRetry(i + 1, maks); await tunggu(jedaDasar * 2 ** i + Math.random() * jedaDasar); continue; }
       if (!j) throw new Error('Tidak bisa terhubung ke server. Cek internet lalu coba lagi.');
       if (!j.ok) {
         if (j.error === 'token_invalid') {
           console.warn('Login ditolak server:', j.alasan || '(tanpa alasan)');
+          if (tokKirim && token && tokKirim !== token) throw new Error('');
           if (me && j.alasan !== 'client_id_beda' && !sudahReauth) {
             const ok = await mintaSesiBaru();
             if (ok) { sudahReauth = true; i--; continue; }
           }
-          logout(j.alasan === 'client_id_beda' ? 'Pengaturan belum cocok: CLIENT_ID di Code.gs berbeda dengan di config.js. Hubungi guru.' : 'Sesi habis. Masuk lagi dengan Google.');
+          logout(j.alasan === 'client_id_beda' ? 'Pengaturan belum cocok: CLIENT_ID di Code.gs berbeda dengan di config.js. Hubungi guru.' : 'Sesi habis atau token ditolak server. Masuk lagi dengan Google.');
           throw new Error('');
         }
         throw new Error(ERR[j.error] || ERR.server_error);
@@ -1728,7 +1744,17 @@
     finally { if (--sibuk === 0) $('topbar').classList.remove('on'); }
   }
 
+  let bootSeq = 0;
+  function setLoginSibuk(teks) {
+    const g = $('gbtn'), l = $('loginLoad'), t = $('loginLoadTxt');
+    if (g) g.classList.toggle('sibuk', Boolean(teks));
+    if (l) l.hidden = !teks;
+    if (t && teks) t.textContent = teks;
+  }
+
   function logout(m) {
+    bootSeq++;
+    setLoginSibuk(false);
     const prevEm = me && me.email ? me.email : (token ? emailToken(token) : '');
     if (prevEm) { try { localStorage.removeItem(kunciCache(prevEm)); localStorage.removeItem(kunciCacheKelas(prevEm)); } catch (e) {} }
     token = null; me = null;
@@ -1744,8 +1770,24 @@
     $('who').hidden = true; $('btnBell').hidden = true; $('navbar').hidden = true; msg('loginMsg', m); show('vLogin');
   }
 
+  // Decode payload JWT base64url secara aman (dengan padding '=' & UTF-8) agar Safari/WebView dan nama non-ASCII tidak gagal.
+  function bacaJwt(t) {
+    try {
+      const p = String(t || '').split('.')[1];
+      if (!p) return null;
+      const b64 = p.replace(/-/g, '+').replace(/_/g, '/');
+      const pad = b64 + '='.repeat((4 - b64.length % 4) % 4);
+      const bin = atob(pad);
+      const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+      const txt = typeof TextDecoder !== 'undefined' ? new TextDecoder().decode(bytes) : decodeURIComponent(escape(bin));
+      return JSON.parse(txt);
+    } catch (e) { return null; }
+  }
   // token login hanya berlaku sekitar satu jam; token lama yang tersisa di tab ini dibuang diam-diam, tanpa pesan "sesi habis"
-  const tokenBasi = t => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000 < Date.now() + 60000; } catch (e) { return true; } };
+  const tokenBasi = t => {
+    const p = bacaJwt(t);
+    return !p || !isFinite(Number(p.exp)) || Number(p.exp) * 1000 < Date.now() + 60000;
+  };
   // Data terakhir siswa disimpan di HP ini (per akun) supaya Beranda langsung tampil lalu diperbarui di belakang layar,
   // dan tetap terlihat saat sinyal jelek. Dihapus saat siswa menekan Keluar.
   const kunciCache = em => 'cache_' + String(em).toLowerCase();
@@ -1754,7 +1796,7 @@
   const simpanCache = (em, o) => { try { localStorage.setItem(kunciCache(em), JSON.stringify({ t: Date.now(), me: o.me, tugas: o.tugas })); } catch (e) {} };
   const bacaCacheKelas = em => { try { const c = JSON.parse(localStorage.getItem(kunciCacheKelas(em)) || 'null'); return c && Date.now() - c.t < 7 * 864e5 ? c.d : null; } catch (e) { return null; } };
   const simpanCacheKelas = (em, d) => { try { localStorage.setItem(kunciCacheKelas(em), JSON.stringify({ t: Date.now(), d })); } catch (e) {} };
-  const emailToken = t => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || ''; } catch (e) { return ''; } };
+  const emailToken = t => (bacaJwt(t) || {}).email || '';
   function isiSemSelect(el, pil) {
     if (!el || !semDaftar || !semDaftar.aktif) return;
     const cur = pil !== undefined ? pil : el.value;
@@ -1763,17 +1805,43 @@
     el.value = [...el.options].some(o => o.value === cur) ? cur : semDaftar.aktif;
     el.hidden = false;
   }
-  async function boot() {
-    if (token && tokenBasi(token)) { token = null; try { sessionStorage.removeItem('tok'); } catch (e) {} }
-    if (!token) return logout();
+  async function boot(opt) {
+    const baruLogin = Boolean(opt && opt.baruLogin);
+    // Hanya cek basi pada token lama dari sessionStorage; token segar yang baru diterima dari Google selalu diverifikasi server (menghindari false-expired akibat jam perangkat melenceng).
+    if (!baruLogin && token && tokenBasi(token)) { token = null; try { sessionStorage.removeItem('tok'); } catch (e) {} }
+    if (!token) {
+      setLoginSibuk(false);
+      if (baruLogin) { show('vLogin'); msg('loginMsg', 'Token Google tidak diterima. Coba masuk lagi.'); return; }
+      return logout();
+    }
+    const seq = ++bootSeq;
     const em = emailToken(token), c = em && bacaCache(em);
     if (c && c.me && (c.me.role === 'siswa' || c.me.role === 'ketua')) { // tampil dulu dari data terakhir, lalu pastikan ke server
+      setLoginSibuk(false);
       tugasSiswa = c.tugas || []; render(c.me);
-      try { const rMe = await api('me'); kelasModulList = rMe.kelasModul || []; if (rMe.semester) semDaftar = rMe.semester; if (JSON.stringify(rMe.me) !== JSON.stringify(c.me)) render(rMe.me); } catch (e) { if (e.message) toast(e.message, true); }
+      try {
+        const rMe = await api('me');
+        if (seq !== bootSeq) return;
+        kelasModulList = rMe.kelasModul || []; if (rMe.semester) semDaftar = rMe.semester;
+        if (JSON.stringify(rMe.me) !== JSON.stringify(c.me)) render(rMe.me);
+      } catch (e) { if (seq === bootSeq && e && e.message) toast(e.message, true); }
       return;
     }
-    try { const rMe = await api('me'); kelasModulList = rMe.kelasModul || []; if (rMe.semester) semDaftar = rMe.semester; render(rMe.me); }
-    catch (e) { if (e.message) { show('vLogin'); msg('loginMsg', e.message); } }
+    setLoginSibuk('Memverifikasi akun Google…');
+    try {
+      const rMe = await api('me', null, {
+        onRetry: (n, maks) => { if (seq === bootSeq) setLoginSibuk(`Server sedang ramai, mencoba ulang (${n}/${maks})…`); }
+      });
+      if (seq !== bootSeq) return;
+      setLoginSibuk(false);
+      kelasModulList = rMe.kelasModul || []; if (rMe.semester) semDaftar = rMe.semester;
+      render(rMe.me);
+    } catch (e) {
+      if (seq !== bootSeq) return;
+      setLoginSibuk(false);
+      if (e && e.message) { show('vLogin'); msg('loginMsg', e.message); }
+      else if ($('vLogin').hidden && !me) { show('vLogin'); msg('loginMsg', 'Gagal masuk. Coba pilih akun Google lagi.'); }
+    }
   }
 
   function render(m) {
@@ -5766,23 +5834,45 @@
     </article>`;
   }
 
+  let googleSiap = false;
   function initGoogle() {
+    if (googleSiap) return;
     const kosong = v => !v || v.indexOf('ISI_') === 0;
     if (kosong(CLIENT_ID) || kosong(API_URL)) { // config.js belum dibuat atau belum diisi
       show('vLogin'); msg('loginMsg', 'Aplikasi belum dikonfigurasi. Isi CLIENT_ID dan API_URL di file config.js (satu folder dengan index.html).'); return;
     }
+    if (!(window.google && google.accounts && google.accounts.id)) return;
+    googleSiap = true;
+    const ua = navigator.userAgent || '';
+    if ($('loginWv') && /FBAN|FBAV|Instagram|Line\/|TikTok|;\s*wv\)/i.test(ua)) $('loginWv').hidden = false;
     google.accounts.id.initialize({
-      client_id: CLIENT_ID, auto_select: false,
+      client_id: CLIENT_ID,
+      auto_select: false,
+      itp_support: true,
+      use_fedcm_for_button: true,
       callback: r => {
+        if (!r || !r.credential) {
+          setLoginSibuk(false);
+          msg('loginMsg', 'Login Google tidak mengembalikan token. Coba klik tombol masuk lagi.');
+          return;
+        }
         token = r.credential; try { sessionStorage.setItem('tok', token); } catch (e) {}
         if (sesiSelesai) { toast('Sesi diperbarui, melanjutkan…'); sesiSelesai(true); return; }
-        msg('loginMsg'); boot();
+        msg('loginMsg');
+        boot({ baruLogin: true });
       }
     });
     google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'id' });
-    if (!token) google.accounts.id.prompt();
-    boot();
+    if (token && tokenBasi(token)) { token = null; try { sessionStorage.removeItem('tok'); } catch (e) {} }
+    if (!token) {
+      $('who').hidden = true; $('btnBell').hidden = true; $('navbar').hidden = true;
+      show('vLogin');
+      try { google.accounts.id.prompt(); } catch (e) {}
+    } else {
+      boot();
+    }
   }
+  if (window.google && google.accounts && google.accounts.id) initGoogle();
 </script>
 <div id="abPrintWrap" hidden></div>
 <script src="https://accounts.google.com/gsi/client" async defer onload="initGoogle()"></script>
