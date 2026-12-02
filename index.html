@@ -1885,6 +1885,7 @@
     chat_kosong: 'Ketik dulu pertanyaanmu ya.',
     chat_terlalu_panjang: 'Pertanyaan terlalu panjang (maks. 500 huruf). Persingkat sedikit ya.',
     ai_key_salah: 'API key ditolak. Cek GEMINI_API_KEY di Script properties.',
+    ai_konfigurasi: 'Model AI belum sesuai konfigurasi di server. Hubungi guru.',
     ai_sibuk: 'Layanan AI sedang sibuk. Coba lagi sebentar lagi.',
     ai_gagal: 'Saran AI gagal dibuat. Coba lagi. Detailnya ada di menu Executions Apps Script.',
     link_tidak_terbuka: 'Linknya tersimpan, tapi guru belum bisa membukanya. Ubah izin berbagi jadi "Siapa saja yang memiliki link", lalu kumpulkan lagi.',
@@ -2337,17 +2338,19 @@
   $('sesiOut').onclick = () => { if (sesiSelesai) sesiSelesai(false); };
   $('dlgSesi').oncancel = e => { e.preventDefault(); if (sesiSelesai) sesiSelesai(false); };
 
+  const AKSI_LAMA = new Set(['tanyaAi', 'saranKomentar', 'bacaJadwalFoto', 'suratPdfTanggal', 'suratRapikanDrive', 'kumpul', 'uploadSuratKelas', 'simpanPiketLapor', 'kasSimpan', 'kasGantiNota', 'cadangSekarang', 'naikKelas', 'tutupSemester', 'simpanSiswaBanyak', 'simpanAbsenKelasBanyak']);
   // Server dibatasi 30 permintaan serentak, jadi saat banyak siswa mengakses bersamaan sebagian permintaan bisa gagal sementara.
   // Permintaan yang aman diulang dikirim ulang otomatis (dengan jeda acak supaya tidak serentak lagi) sebelum menyerah.
   async function apiInti(action, data, opt) {
     const maks = ULANG.has(action) ? 3 : 0;
+    const batasMs = (opt && opt.timeout) || (action === 'me' ? 25000 : AKSI_LAMA.has(action) ? 90000 : 45000);
     let sudahReauth = false;
     for (let i = 0; ; i++) {
       const tokKirim = token;
       const body = JSON.stringify({ action, token: tokKirim, ...(data || {}) });
-      let j = null;
+      let j = null, kenaTimeout = false;
       const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const tm = ac ? setTimeout(() => ac.abort(), 20000) : null;
+      const tm = ac ? setTimeout(() => { kenaTimeout = true; ac.abort(); }, batasMs) : null;
       try {
         const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body, signal: ac ? ac.signal : undefined }); // text/plain: hindari preflight CORS
         j = await res.json();
@@ -2356,7 +2359,7 @@
       if (tokKirim && token && tokKirim !== token) throw new Error('');
       const sementara = !j || (!j.ok && (j.error === 'server_error' || j.error === 'server_sibuk'));
       if (sementara && i < maks) { if (opt && opt.onRetry) opt.onRetry(i + 1, maks); await tunggu(jedaDasar * 2 ** i + Math.random() * jedaDasar); continue; }
-      if (!j) throw new Error('Tidak bisa terhubung ke server. Cek internet lalu coba lagi.');
+      if (!j) throw new Error(kenaTimeout ? 'Server terlalu lama merespons. Coba kirim ulang sebentar lagi.' : 'Tidak bisa terhubung ke server. Cek internet lalu coba lagi.');
       if (!j.ok) {
         if (j.error === 'token_invalid') {
           console.warn('Login ditolak server:', j.alasan || '(tanpa alasan)');
