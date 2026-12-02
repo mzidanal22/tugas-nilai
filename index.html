@@ -4121,8 +4121,10 @@
     const tampil = aktif === 'semua' ? semua : semua.filter(a => String(a.tanggal || '').slice(0, 7) === aktif);
     const barFilter = semua.length ? `<div class="bar" style="margin:8px 0 4px"><select data-hbln="1" aria-label="Filter bulan absensi" style="width:auto;margin:0">${bulans.map(b => `<option value="${esc(b)}"${b === aktif ? ' selected' : ''}>${esc(laBlnNama(b))}</option>`).join('')}<option value="semua"${aktif === 'semua' ? ' selected' : ''}>Semua (${semua.length} hari)</option></select><span class="muted">${tampil.length} hari tercatat</span></div>` : '';
     const list = tampil.length ? tampil.map(a => item(esc(tglIndo(a.tanggal)), `Hadir ${a.ringkas.H}, sakit ${a.ringkas.S}, izin ${a.ringkas.I}, alpa ${a.ringkas.A}${a.ringkas.belum ? ', belum ' + a.ringkas.belum : ''}`,
-      (a.suratBelum ? `<div class="late">${a.suratBelum} surat sakit belum diupload</div>` : '') + `<div>${vTag('absen', a.id)}</div>${vAlasan('absen', a.id)}${vAksi('absen', a.id)}`, `<button class="ghost small" type="button" data-abuka="${esc(a.tanggal)}">Buka</button>`)).join('') : '<p class="muted">Belum ada absensi harian.</p>';
-    return `<div class="panel"><div class="row"><h2 style="margin:0">Absen harian</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="ghost small" type="button" data-liburatur="1">Libur / Ujian</button><button class="ghost small" type="button" data-ablapor="1">Laporan absensi</button><button class="ghost small" type="button" data-abimpor="1">Impor Excel</button><button class="small" type="button" data-abuka="${hariIni()}">Isi hari ini</button></div></div>${barFilter}${list}</div>`;
+      (a.suratBelum ? `<div class="late">${a.suratBelum} surat sakit belum diupload</div>` : '') + `<div>${vTag('absen', a.id)}</div>${vAlasan('absen', a.id)}${vAksi('absen', a.id)}`,
+      `<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${a.suratAda ? `<button class="ghost small" type="button" data-suratpdf="${esc(a.id)}">PDF surat (${a.suratAda})</button>` : ''}<button class="ghost small" type="button" data-abuka="${esc(a.tanggal)}">Buka</button></div>`)).join('') : '<p class="muted">Belum ada absensi harian.</p>';
+    const rapikanBtn = me && me.role === 'admin' ? '<button class="ghost small" type="button" data-suratrapikan="1">Rapikan Drive</button>' : '';
+    return `<div class="panel"><div class="row"><h2 style="margin:0">Absen harian</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="ghost small" type="button" data-liburatur="1">Libur / Ujian</button><button class="ghost small" type="button" data-ablapor="1">Laporan absensi</button>${rapikanBtn}<button class="ghost small" type="button" data-abimpor="1">Impor Excel</button><button class="small" type="button" data-abuka="${hariIni()}">Isi hari ini</button></div></div>${barFilter}${list}</div>`;
   }
   // ----- Validasi laporan: ketua, wakil, dan guru menerima atau menolak laporan pengurus -----
   const vStatus = (j, id) => (kelasData && kelasData.validasi && kelasData.validasi.status[j + '|' + id]) || null;
@@ -4404,6 +4406,33 @@
     if (d.abuka) return bukaAbsKelas(d.abuka);
     if (d.libur) return liburKlik(d.libur);
     if (d.liburatur) return bukaLiburDlg();
+    if (d.suratpdf) {
+      const btn = e.target.closest('button'); if (btn) { btn.disabled = true; btn.textContent = 'Menyiapkan PDF…'; }
+      try {
+        const r = await api('suratPdfTanggal', { kelas: kelasData.kelas, id: d.suratpdf });
+        const b64 = String(r.dataUrl || '').split(',')[1] || '';
+        const bin = atob(b64), arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        const blobUrl = URL.createObjectURL(new Blob([arr], { type: 'application/pdf' }));
+        const win = window.open(blobUrl, '_blank');
+        if (!win) {
+          const a = document.createElement('a'); a.href = blobUrl; a.download = r.nama || 'rekap-surat.pdf'; a.click();
+        }
+        toast(`PDF siap cetak (${r.jumlah} surat) tersimpan di folder tanggal Drive.`);
+      } catch (err) { toast(err.message || 'Gagal membuat PDF surat.', true); }
+      if (btn) { btn.disabled = false; $(kelasEl).innerHTML = kelasHalaman(kelasData); }
+      return;
+    }
+    if (d.suratrapikan) {
+      if (!(await konfirmasi('Rapikan semua foto surat lama di Drive ke subfolder per tanggal dan buatkan file PDF siap cetak untuk tiap tanggal?', { ya: 'Rapikan sekarang' }))) return;
+      const btn = e.target.closest('button'); if (btn) { btn.disabled = true; btn.textContent = 'Merapikan…'; }
+      try {
+        const r = await api('suratRapikanDrive', {});
+        toast(`Drive rapi! ${r.dipindah} foto dipindah ke folder tanggal, ${r.pdfDibuat} PDF siap cetak dibuat.`);
+      } catch (err) { toast(err.message || 'Gagal merapikan Drive.', true); }
+      if (btn) { btn.disabled = false; btn.textContent = 'Rapikan Drive'; }
+      return;
+    }
     if (d.abimpor) return abBuka();
     if (d.ablapor) return laBuka({ jenis: 'kelas', kelas: kelasData.kelas });
     if (d.bfcepat) return briefingCepat();
