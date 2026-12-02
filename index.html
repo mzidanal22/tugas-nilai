@@ -813,6 +813,7 @@
   .ai-badge {
     width: 36px; height: 36px; border-radius: 12px; flex: none; display: grid; place-items: center;
     background: var(--lime); color: var(--lime-ink); border: 2px solid var(--shd); box-shadow: 2px 2px 0 var(--shd);
+    font-weight: 800; font-size: 1.05rem; letter-spacing: -.02em;
   }
   .ai-badge svg { width: 20px; height: 20px; }
   .ai-head-info { flex: 1; min-width: 0; }
@@ -1644,18 +1645,16 @@
 </dialog>
 
 <div id="aiChatRoot" class="ai-root noprint" hidden>
-  <section id="aiPanel" class="ai-panel" role="dialog" aria-label="Asisten AI Zidan Labs" hidden>
+  <section id="aiPanel" class="ai-panel" role="dialog" aria-label="Chat Kak Zidan AI" hidden>
     <div class="ai-head">
-      <div class="ai-badge" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
-      </div>
+      <div class="ai-badge" aria-hidden="true">Z</div>
       <div class="ai-head-info">
-        <strong>Asisten Zidan Labs</strong>
+        <strong>Kak Zidan <sup class="ai">AI</sup></strong>
         <span>Bantu cara pakai web &amp; pahami tugas</span>
       </div>
       <div class="ai-head-acts">
         <button id="aiReset" class="ai-ibtn" type="button" title="Mulai obrolan baru" aria-label="Mulai obrolan baru">↺</button>
-        <button id="aiClose" class="ai-ibtn" type="button" title="Tutup" aria-label="Tutup asisten AI">✕</button>
+        <button id="aiClose" class="ai-ibtn" type="button" title="Tutup" aria-label="Tutup chat Kak Zidan">✕</button>
       </div>
     </div>
     <div id="aiCtxBar" class="ai-ctx">
@@ -1664,23 +1663,23 @@
     </div>
     <div id="aiMsgs" class="ai-msgs" role="log" aria-live="polite"></div>
     <form id="aiForm" class="ai-form">
-      <textarea id="aiInput" rows="1" maxlength="500" placeholder="Tanya cara pakai web atau instruksi tugas…" aria-label="Ketik pertanyaan untuk asisten AI"></textarea>
+      <textarea id="aiInput" rows="1" maxlength="500" placeholder="Tanya Kak Zidan soal web atau tugas…" aria-label="Ketik pertanyaan untuk Kak Zidan"></textarea>
       <button id="aiSend" class="ai-send" type="submit" aria-label="Kirim pertanyaan">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
       </button>
     </form>
     <div class="ai-foot">
-      <span>AI bantu memahami, bukan mengerjakan tugas</span>
+      <span>Asisten AI Kak Zidan · Bantu paham, bukan kerjakan tugas</span>
       <span id="aiQuota"></span>
     </div>
   </section>
-  <div id="aiTeaser" class="ai-teaser" role="button" tabindex="0" aria-label="Buka asisten AI" hidden>
-    <span id="aiTeaserTxt" class="ai-teaser-txt">Gak paham cara kumpulin tugas? <b>Tanya aku!</b></span>
+  <div id="aiTeaser" class="ai-teaser" role="button" tabindex="0" aria-label="Tanya Kak Zidan" hidden>
+    <span id="aiTeaserTxt" class="ai-teaser-txt">Gak paham cara kumpulin tugas? <b>Tanya Kak Zidan!</b></span>
     <button id="aiTeaserX" class="ai-teaser-x" type="button" aria-label="Tutup pesan bantuan">✕</button>
   </div>
-  <button id="aiFab" class="ai-fab" type="button" aria-expanded="false" aria-controls="aiPanel" aria-label="Buka asisten AI">
+  <button id="aiFab" class="ai-fab" type="button" aria-expanded="false" aria-controls="aiPanel" aria-label="Buka chat Kak Zidan">
     <svg id="aiFabIc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-    <span id="aiFabTxt">Tanya AI</span>
+    <span id="aiFabTxt">Tanya Kak Zidan</span>
   </button>
 </div>
 
@@ -1793,7 +1792,7 @@
     server_error: 'Terjadi kesalahan di server. Coba lagi sebentar.'
   };
   const $ = id => document.getElementById(id);
-  const VERSI_WEB = '2026.12.02-a'; // harus sama dengan VERSI di Code.gs
+  const VERSI_WEB = '2026.12.02-b'; // harus sama dengan VERSI di Code.gs
   // ----- Mesin animasi GSAP (Snappy & Tactile) + fallback CSS otomatis saat offline / prefers-reduced-motion -----
   const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
   const isReduce = () => reduceMQ.matches;
@@ -6366,12 +6365,19 @@
     return out || '<p>' + esc(teks) + '</p>';
   }
 
+  function aiNamaPanggilan() {
+    const k = String((me && me.nama) || '').trim().split(/\s+/)[0];
+    if (!k) return '';
+    return (k === k.toUpperCase() || k === k.toLowerCase()) ? k.charAt(0).toUpperCase() + k.slice(1).toLowerCase() : k;
+  }
+
   function aiPilihTeaser() {
     const rev = (tugasSiswa || []).filter(t => t.kumpul && t.kumpul.revisi && !t.kumpul.revisi.dikirim).length;
     const blm = (tugasSiswa || []).filter(t => statusOf(t) === 'belum').length;
-    if (rev > 0) return 'Ada tugas perlu revisi & bingung? <b>Tanya aku!</b>';
-    if (blm > 0) return 'Gak paham cara kumpulin tugas? <b>Tanya aku!</b>';
-    return 'Bingung soal web atau tugas? <b>Tanya aku!</b>';
+    const nm = aiNamaPanggilan();
+    if (rev > 0) return `Ada tugas perlu revisi${nm ? ', ' + esc(nm) : ''}? <b>Tanya Kak Zidan!</b>`;
+    if (blm > 0) return 'Gak paham cara kumpulin tugas? <b>Tanya Kak Zidan!</b>';
+    return `Bingung soal web atau tugas${nm ? ', ' + esc(nm) : ''}? <b>Tanya Kak Zidan!</b>`;
   }
 
   function aiChatSimpan() {
@@ -6381,15 +6387,15 @@
 
   function aiChatRender() {
     const box = $('aiMsgs'); if (!box) return;
-    const nama = me && me.nama ? me.nama.split(' ')[0] : 'kamu';
+    const nama = aiNamaPanggilan() || 'kamu';
     if (!aiChatHist.length) {
       const chips = [
-        'Cara kumpulin tugas gimana?',
-        'Tugas apa yang belum kukumpulkan?',
-        'Jelasin maksud instruksi tugasku dong',
-        'Kenapa nilaiku belum muncul?',
+        'Kak, cara kumpulin tugas gimana?',
+        'Tugas apa saja yang belum saya kumpulkan?',
+        'Kak, jelasin maksud instruksi tugasku dong',
+        'Kenapa nilai saya belum muncul?',
       ];
-      box.innerHTML = `<div class="ai-m bot"><p>Halo <strong>${esc(nama)}</strong>! 👋</p><p>Lagi bingung cara pakai web atau kurang paham instruksi tugas? Pilih pertanyaan di bawah atau ketik langsung ya.</p></div>`
+      box.innerHTML = `<div class="ai-m bot"><p>Halo <strong>${esc(nama)}</strong>! Saya Kak Zidan (asisten AI).</p><p>Lagi bingung cara pakai web atau kurang paham instruksi tugas? Pilih pertanyaan di bawah atau ketik langsung ya ${esc(nama)}, nanti saya bantu jelaskan.</p></div>`
         + `<div class="ai-quick">${chips.map(q => `<button type="button" class="ai-qbtn" data-aiq="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;
     } else {
       box.innerHTML = aiChatHist.map(m => m.err
@@ -6398,7 +6404,7 @@
       ).join('');
     }
     if (aiChatSibuk) {
-      box.innerHTML += '<div class="ai-m bot ai-typing" aria-label="Asisten AI sedang mengetik"><i></i><i></i><i></i></div>';
+      box.innerHTML += '<div class="ai-m bot ai-typing" aria-label="Kak Zidan sedang mengetik"><i></i><i></i><i></i></div>';
     }
     box.scrollTop = box.scrollHeight;
   }
@@ -6430,7 +6436,7 @@
     if (!panel || !fab) return;
     panel.hidden = !buka;
     fab.setAttribute('aria-expanded', buka ? 'true' : 'false');
-    $('aiFabTxt').textContent = buka ? 'Tutup' : 'Tanya AI';
+    $('aiFabTxt').textContent = buka ? 'Tutup' : 'Tanya Kak Zidan';
     if (buka) {
       if (teaser) teaser.hidden = true;
       aiChatSyncTugas();
@@ -6477,7 +6483,7 @@
       if ($('aiTeaser')) $('aiTeaser').hidden = true;
       if ($('aiChatRoot')) $('aiChatRoot').hidden = true;
       if ($('aiFab')) $('aiFab').setAttribute('aria-expanded', 'false');
-      if ($('aiFabTxt')) $('aiFabTxt').textContent = 'Tanya AI';
+      if ($('aiFabTxt')) $('aiFabTxt').textContent = 'Tanya Kak Zidan';
       if ($('aiMsgs')) $('aiMsgs').innerHTML = '';
       if ($('aiInput')) { $('aiInput').value = ''; $('aiInput').style.height = ''; }
       if ($('aiQuota')) $('aiQuota').textContent = '';
