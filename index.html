@@ -769,18 +769,18 @@
     body.has-nav header, body.has-nav .navbar, .side-brand, .side-foot { display: none !important; }
   }
 
-  /* ===== Chatbot Asisten AI Siswa (mengambang + teaser popup) ===== */
-  .ai-root { position: fixed; right: 20px; bottom: 20px; z-index: 45; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+  /* ===== Chatbot Asisten AI Siswa (mengambang + teaser popup + foto Kak Zidan) ===== */
+  .ai-root { position: fixed; right: 18px; bottom: 18px; z-index: 45; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
   .ai-root > * { pointer-events: auto; }
   .ai-teaser {
-    position: relative; display: flex; align-items: flex-start; gap: 8px; max-width: 265px;
+    position: relative; display: flex; align-items: flex-start; gap: 8px; max-width: 260px;
     background: var(--panel); color: var(--ink); border: 2px solid var(--edge); border-radius: 16px;
-    padding: 10px 12px 10px 14px; box-shadow: 4px 4px 0 var(--shd); cursor: pointer;
-    font-size: .88rem; line-height: 1.35; font-weight: 600;
+    padding: 9px 11px 9px 13px; box-shadow: 4px 4px 0 var(--shd); cursor: pointer;
+    font-size: .86rem; line-height: 1.35; font-weight: 600; margin-bottom: 2px;
     animation: aiPopIn .28s cubic-bezier(.16, 1, .3, 1) both;
   }
   .ai-teaser::after {
-    content: ''; position: absolute; right: 22px; bottom: -8px; width: 12px; height: 12px;
+    content: ''; position: absolute; right: 44px; bottom: -8px; width: 12px; height: 12px;
     background: var(--panel); border-right: 2px solid var(--edge); border-bottom: 2px solid var(--edge);
     transform: rotate(45deg);
   }
@@ -793,15 +793,53 @@
   }
   .ai-teaser-x:hover { color: var(--ink); border-color: var(--edge); transform: none !important; box-shadow: none !important; }
   .ai-fab {
-    display: inline-flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 18px 0 15px;
-    border-radius: 99px; background: var(--lime); color: var(--lime-ink);
-    border: 2px solid var(--shd); box-shadow: 4px 4px 0 var(--shd);
-    font-weight: 800; font-size: .95rem; letter-spacing: -.01em;
+    display: inline-flex; flex-direction: column; align-items: center; padding: 0; min-height: 0;
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+    border-radius: 16px; color: var(--lime-ink); cursor: pointer;
   }
-  .ai-fab svg { width: 20px; height: 20px; flex: none; }
+  .ai-fab:hover, .ai-fab:active { transform: none !important; box-shadow: none !important; }
+  .ai-fab-pose {
+    position: relative; width: 112px; height: 93px; margin-bottom: -11px; z-index: 1;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 0 var(--shd)) drop-shadow(0 6px 12px rgba(0,0,0,.18));
+  }
+  .ai-fab-pose img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom center;
+    user-select: none; -webkit-user-drag: none;
+    transition: opacity .16s ease, transform .2s cubic-bezier(.16, 1, .3, 1);
+  }
+  .ai-fab-pose .ai-img-klik { opacity: 0; transform: translateY(3px) scale(.96); }
+  .ai-fab-pill {
+    position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 36px; min-width: 118px; padding: 6px 14px; border-radius: 99px;
+    background: var(--lime); color: var(--lime-ink); border: 2px solid var(--shd);
+    box-shadow: 3px 3px 0 var(--shd); font-weight: 800; font-size: .84rem; letter-spacing: -.01em;
+    white-space: nowrap; transition: transform .15s cubic-bezier(.16, 1, .3, 1), box-shadow .15s ease, background-color .15s ease;
+  }
+  .ai-fab .ai-lbl-hover, .ai-fab .ai-lbl-open { display: none; }
+  .ai-fab:not(.terbuka):hover .ai-img-tanya,
+  .ai-fab:not(.terbuka):focus-visible .ai-img-tanya,
+  .ai-root:has(#aiTeaser:hover) .ai-fab:not(.terbuka) .ai-img-tanya { opacity: 0; transform: scale(.96); }
+  .ai-fab:not(.terbuka):hover .ai-img-klik,
+  .ai-fab:not(.terbuka):focus-visible .ai-img-klik,
+  .ai-root:has(#aiTeaser:hover) .ai-fab:not(.terbuka) .ai-img-klik { opacity: 1; transform: translateY(-3px) scale(1.06); }
+  .ai-fab:not(.terbuka):hover .ai-lbl-idle,
+  .ai-fab:not(.terbuka):focus-visible .ai-lbl-idle,
+  .ai-root:has(#aiTeaser:hover) .ai-fab:not(.terbuka) .ai-lbl-idle { display: none; }
+  .ai-fab:not(.terbuka):hover .ai-lbl-hover,
+  .ai-fab:not(.terbuka):focus-visible .ai-lbl-hover,
+  .ai-root:has(#aiTeaser:hover) .ai-fab:not(.terbuka) .ai-lbl-hover { display: inline; }
+  .ai-fab:not(.terbuka):hover .ai-fab-pill,
+  .ai-fab:not(.terbuka):focus-visible .ai-fab-pill,
+  .ai-root:has(#aiTeaser:hover) .ai-fab:not(.terbuka) .ai-fab-pill { transform: translate(-1.5px, -1.5px); box-shadow: 4.5px 4.5px 0 var(--shd); }
+  .ai-fab:active .ai-fab-pill { transform: translate(1.5px, 1.5px); box-shadow: 1.5px 1.5px 0 var(--shd); }
+  .ai-fab.terbuka .ai-fab-pose { display: none; }
+  .ai-fab.terbuka .ai-lbl-idle, .ai-fab.terbuka .ai-lbl-hover { display: none; }
+  .ai-fab.terbuka .ai-lbl-open { display: inline; }
+  .ai-fab.terbuka .ai-fab-pill { min-width: 0; padding: 7px 16px; }
   .ai-panel {
-    position: absolute; right: 0; bottom: 62px; width: min(390px, calc(100vw - 28px));
-    height: min(540px, calc(100dvh - 110px)); display: flex; flex-direction: column; overflow: hidden;
+    position: absolute; right: 0; bottom: 50px; width: min(390px, calc(100vw - 28px));
+    height: min(540px, calc(100dvh - 104px)); display: flex; flex-direction: column; overflow: hidden;
     background: var(--panel); color: var(--ink); border: 2px solid var(--edge); border-radius: 20px;
     box-shadow: 6px 6px 0 var(--shd); overscroll-behavior: contain;
     animation: aiPopIn .22s cubic-bezier(.16, 1, .3, 1) both;
@@ -811,11 +849,10 @@
     background: var(--panel); border-bottom: 2px solid var(--line); flex: none;
   }
   .ai-badge {
-    width: 36px; height: 36px; border-radius: 12px; flex: none; display: grid; place-items: center;
-    background: var(--lime); color: var(--lime-ink); border: 2px solid var(--shd); box-shadow: 2px 2px 0 var(--shd);
-    font-weight: 800; font-size: 1.05rem; letter-spacing: -.02em;
+    width: 40px; height: 40px; border-radius: 12px; flex: none; overflow: hidden;
+    background: var(--lime); border: 2px solid var(--shd); box-shadow: 2px 2px 0 var(--shd);
   }
-  .ai-badge svg { width: 20px; height: 20px; }
+  .ai-badge img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
   .ai-head-info { flex: 1; min-width: 0; }
   .ai-head-info strong { display: block; font-size: .98rem; line-height: 1.15; }
   .ai-head-info span { display: block; font-size: .78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -893,13 +930,15 @@
   @keyframes aiPopIn { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
   @keyframes aiDot { 0%, 80%, 100% { transform: scale(.65); opacity: .45; } 40% { transform: scale(1); opacity: 1; } }
   @media (max-width: 720px) {
-    .ai-root { right: 14px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+    .ai-root { right: 12px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+    .ai-fab-pose { width: 92px; height: 76px; margin-bottom: -9px; }
+    .ai-fab-pill { min-height: 32px; min-width: 104px; padding: 5px 12px; font-size: .78rem; }
+    .ai-teaser::after { right: 36px; }
     .ai-panel {
       position: fixed; left: 12px; right: 12px; width: auto;
-      bottom: calc(134px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(122px + env(safe-area-inset-bottom, 0px));
       height: min(68dvh, 490px);
     }
-    .ai-fab { min-height: 46px; padding: 0 15px 0 13px; font-size: .9rem; }
   }
   @media print { .ai-root { display: none !important; } }
 </style>
@@ -1647,7 +1686,7 @@
 <div id="aiChatRoot" class="ai-root noprint" hidden>
   <section id="aiPanel" class="ai-panel" role="dialog" aria-label="Chat Kak Zidan AI" hidden>
     <div class="ai-head">
-      <div class="ai-badge" aria-hidden="true">Z</div>
+      <div class="ai-badge" aria-hidden="true"><img src="kak-zidan-avatar.webp" alt=""></div>
       <div class="ai-head-info">
         <strong>Kak Zidan <sup class="ai">AI</sup></strong>
         <span>Bantu cara pakai web &amp; pahami tugas</span>
@@ -1677,9 +1716,16 @@
     <span id="aiTeaserTxt" class="ai-teaser-txt">Gak paham cara kumpulin tugas? <b>Tanya Kak Zidan!</b></span>
     <button id="aiTeaserX" class="ai-teaser-x" type="button" aria-label="Tutup pesan bantuan">✕</button>
   </div>
-  <button id="aiFab" class="ai-fab" type="button" aria-expanded="false" aria-controls="aiPanel" aria-label="Buka chat Kak Zidan">
-    <svg id="aiFabIc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-    <span id="aiFabTxt">Tanya Kak Zidan</span>
+  <button id="aiFab" class="ai-fab" type="button" aria-expanded="false" aria-controls="aiPanel" aria-label="Tanya Kak Zidan">
+    <span class="ai-fab-pose" aria-hidden="true">
+      <img class="ai-img-tanya" src="kak-zidan-tanya.webp" alt="" width="112" height="93" decoding="async">
+      <img class="ai-img-klik" src="kak-zidan-klik.webp" alt="" width="112" height="93" decoding="async">
+    </span>
+    <span class="ai-fab-pill">
+      <span class="ai-lbl-idle">Mau tanya apa?</span>
+      <span class="ai-lbl-hover">Klik Aku!</span>
+      <span class="ai-lbl-open">✕ Tutup</span>
+    </span>
   </button>
 </div>
 
@@ -6435,8 +6481,8 @@
     const panel = $('aiPanel'), fab = $('aiFab'), teaser = $('aiTeaser');
     if (!panel || !fab) return;
     panel.hidden = !buka;
+    fab.classList.toggle('terbuka', !!buka);
     fab.setAttribute('aria-expanded', buka ? 'true' : 'false');
-    $('aiFabTxt').textContent = buka ? 'Tutup' : 'Tanya Kak Zidan';
     if (buka) {
       if (teaser) teaser.hidden = true;
       aiChatSyncTugas();
@@ -6482,8 +6528,7 @@
       if ($('aiPanel')) $('aiPanel').hidden = true;
       if ($('aiTeaser')) $('aiTeaser').hidden = true;
       if ($('aiChatRoot')) $('aiChatRoot').hidden = true;
-      if ($('aiFab')) $('aiFab').setAttribute('aria-expanded', 'false');
-      if ($('aiFabTxt')) $('aiFabTxt').textContent = 'Tanya Kak Zidan';
+      if ($('aiFab')) { $('aiFab').classList.remove('terbuka'); $('aiFab').setAttribute('aria-expanded', 'false'); }
       if ($('aiMsgs')) $('aiMsgs').innerHTML = '';
       if ($('aiInput')) { $('aiInput').value = ''; $('aiInput').style.height = ''; }
       if ($('aiQuota')) $('aiQuota').textContent = '';
