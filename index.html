@@ -302,7 +302,14 @@
   .ab-tbl td.ab-c-i { font-weight: 700; color: #0F172A; }
   .ab-tbl td.ab-c-a { background: #DC2626 !important; color: #FFFFFF !important; font-weight: 800; border-color: #991B1B !important; }
   .ab-tbl td.ab-c-libur { background: #F1F5F9 !important; color: #94A3B8; }
-  .ab-tbl tbody tr:nth-child(even) td:not(.ab-c-a):not(.ab-c-libur) { background: #FAFAFA; }
+  .ab-tbl td.ab-c-libur-merge { background: #EEF2F7 !important; color: #1E293B !important; vertical-align: middle !important; text-align: center !important; padding: 4px 2px !important; }
+  .ab-tbl td.ab-c-libur-merge .ab-lm-in { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; line-height: 1.2; }
+  .ab-tbl td.ab-c-libur-merge.ab-lm-vert .ab-lm-in { writing-mode: vertical-rl; transform: rotate(180deg); flex-direction: row; gap: 6px; white-space: nowrap; }
+  .ab-tbl td.ab-c-libur-merge .ab-lm-k { font-weight: 800; font-size: 10.5px; color: #0F172A; letter-spacing: .02em; }
+  .ab-tbl td.ab-c-libur-merge .ab-lm-t { font-weight: 600; font-size: 9px; color: #475569; }
+  .ab-sheet.ab-dense .ab-tbl td.ab-c-libur-merge .ab-lm-k { font-size: 9.5px; }
+  .ab-sheet.ab-dense .ab-tbl td.ab-c-libur-merge .ab-lm-t { font-size: 8.5px; }
+  .ab-tbl tbody tr:nth-child(even) td:not(.ab-c-a):not(.ab-c-libur):not(.ab-c-libur-merge) { background: #FAFAFA; }
   .ab-tbl tfoot td { background: #F1F5F9 !important; font-weight: 700; color: #0F172A; }
   .ab-sw-a { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; background: #DC2626; color: #FFFFFF; font-weight: 800; font-size: 10px; border: 1px solid #991B1B; vertical-align: middle; line-height: 1; }
   .ab-sfoot { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-top: 10px; font-size: 10.5px; color: #334155; }
@@ -379,9 +386,18 @@
   .doc-ttd .sp { height: 54px; }
   .doc-ttd .nm { display: inline-block; min-width: 170px; border-top: 1px solid #0F172A; padding-top: 3px; font-weight: 700; color: #0F172A; }
   .doc-linkbtn { padding: 1px 8px !important; font-size: 11px !important; border-radius: 4px !important; border: 1px solid #94A3B8 !important; background: #FFFFFF !important; color: #0F172A !important; box-shadow: none !important; margin-left: 6px; }
+  .doc-sheets.per-lembar { display: flex; flex-direction: column; gap: 20px; }
+  .doc-sheets:not(.per-lembar) { background: #FFFFFF; color: #0F172A; border: 1px solid #CBD5E1; border-radius: 8px; padding: 24px 26px; box-shadow: 0 6px 20px rgba(15,23,42,.1); }
+  .doc-sheets:not(.per-lembar) .doc-sheet { border: 0; border-radius: 0; box-shadow: none; padding: 0; background: transparent; }
+  .doc-sheets:not(.per-lembar) .doc-sheet .doc-head.doc-subhead { display: none; }
+  .doc-sheets:not(.per-lembar) .doc-sheet:not([hidden]) ~ .doc-sheet:not([hidden]) { margin-top: 16px; padding-top: 12px; border-top: 1px solid #E2E8F0; }
+  .doc-sheet .doc-sec { margin-top: 0; padding-top: 0; border-top: 0; }
+  .doc-sheet-badge { display: inline-block; font-size: 10.5px; font-weight: 700; color: #334155; background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 4px; padding: 1px 7px; margin-bottom: 4px; }
   @media print {
     body:not(.cetak-absen) { background: #fff !important; background-image: none !important; color: #000 !important; }
-    body:not(.cetak-absen) .doc-paper { border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; font-size: 11.5px; }
+    body:not(.cetak-absen) .doc-paper, body:not(.cetak-absen) .doc-sheets:not(.per-lembar) { border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; font-size: 11.5px; }
+    body:not(.cetak-absen) .doc-sheets.per-lembar { gap: 0 !important; display: block !important; }
+    body:not(.cetak-absen) .doc-sheets.per-lembar .doc-sheet:not([hidden]) ~ .doc-sheet:not([hidden]) { break-before: page; page-break-before: always; }
     body:not(.cetak-absen) .doc-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 8px; }
     body:not(.cetak-absen) .doc-flow { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px; }
     body:not(.cetak-absen) .doc-twrap { overflow: visible !important; }
@@ -1584,6 +1600,32 @@
   <div class="cerr" id="laErr" role="alert"></div>
   <div class="actions"><button class="ghost" id="laTutup" type="button">Tutup</button><button class="ghost" id="laLihat" type="button">Pratinjau</button><button id="laCetak" type="button">Cetak PDF</button></div>
 </dialog>
+<dialog id="dlgLibur" aria-labelledby="libHead">
+  <div class="dlg-head"><strong id="libHead">Hari Libur / Ujian (Tanpa KBM)</strong><button class="ghost small" id="libX" type="button" aria-label="Tutup">✕</button></div>
+  <p class="muted" style="margin-top:0">Selama periode ini, <strong>absensi harian dan piket kelas dijeda total</strong> (ikut daftar hadir pengawas ujian / tidak dianggap bolong). Di PDF matriks absensi, kolomnya digabung dan diberi keterangan.</p>
+  <div class="bar" style="margin:0 0 8px;gap:6px;flex-wrap:wrap">
+    <span class="muted" style="font-size:.82rem">Pilih cepat:</span>
+    <button class="ghost small" type="button" data-libpr="UAS">UAS</button>
+    <button class="ghost small" type="button" data-libpr="UTS">UTS</button>
+    <button class="ghost small" type="button" data-libpr="Class Meeting">Class Meeting</button>
+    <button class="ghost small" type="button" data-libpr="Libur">Libur</button>
+    <button class="ghost small" type="button" data-libpr="Kegiatan Sekolah">Kegiatan Sekolah</button>
+  </div>
+  <label for="libKet">Keterangan (tampil di laporan &amp; banner kelas)</label>
+  <input id="libKet" maxlength="40" placeholder="Mis. UAS, UTS, Class Meeting, Libur Nasional" style="margin-bottom:10px">
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px">
+    <div><label for="libDari" style="margin:0 0 2px">Dari tanggal</label><input id="libDari" type="date" style="min-width:0;margin:0;padding-left:8px;padding-right:4px;font-size:.9rem"></div>
+    <div><label for="libSampai" style="margin:0 0 2px">Sampai tanggal</label><input id="libSampai" type="date" style="min-width:0;margin:0;padding-left:8px;padding-right:4px;font-size:.9rem"></div>
+  </div>
+  <p class="muted" style="margin:6px 0 8px;font-size:.82rem">Hari Minggu dalam rentang otomatis dilewati.</p>
+  <label id="libSemuaWrap" hidden style="display:flex;gap:8px;align-items:center;font-weight:500;margin:0 0 10px"><input id="libSemua" type="checkbox" style="width:auto;margin:0"> Terapkan ke semua kelas sekaligus</label>
+  <div class="cerr" id="libErr" role="alert"></div>
+  <div class="actions" style="margin-top:8px"><button class="ghost" id="libTutup" type="button">Tutup</button><button id="libSimpan" type="button">Simpan periode</button></div>
+  <div id="libDaftarWrap" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+    <strong style="display:block;margin-bottom:6px;font-size:.92rem">Periode tanpa KBM tercatat</strong>
+    <div id="libDaftar"></div>
+  </div>
+</dialog>
 <dialog id="dlgTutupBuku" aria-labelledby="tbJudul">
   <div class="dlg-head"><strong id="tbJudul">Tutup buku</strong><button class="ghost small" id="tbX" type="button" aria-label="Tutup">✕</button></div>
   <div class="bar" id="tbTab" role="group" aria-label="Pilih proses" style="flex-wrap:wrap"><button class="small" type="button" data-tbm="semester">Tutup semester</button><button class="ghost small" type="button" data-tbm="naik">Naik kelas</button><button class="ghost small" type="button" data-tbm="riwayat">Riwayat nilai</button></div>
@@ -1799,6 +1841,7 @@
     piket_tidak_valid: 'Data piket tidak valid. Muat ulang halamannya lalu coba lagi.',
     keamanan_tidak_valid: 'Pilih dulu kondisi kelasnya.',
     bulan_ditutup: 'Bulan ini sudah tutup buku (dikunci). Minta guru membuka kunci bulan dulu kalau perlu koreksi.',
+    rentang_terlalu_panjang: 'Rentang tanggal terlalu panjang (maksimal 60 hari sekali simpan).',
     catatan_wajib: 'Kalau kondisinya bukan aman, tulis catatan singkat dulu (minimal 3 huruf).',
     jabatan_penuh: 'Jabatan itu sudah penuh di kelas ini. Lepas dulu dari siswa lain.',
     jabatan_tidak_valid: 'Jabatan tidak dikenal.',
@@ -3603,19 +3646,40 @@
     const el = $('lbCatatanPrint'), tx = $('lbCatatanTxt');
     if (el && tx) el.textContent = tx.value.trim() || 'Tidak ada catatan tambahan.';
   }
+  function lbSyncSheets() {
+    const wrap = $('lbSheets'); if (!wrap) return;
+    const perLembar = !$('lbPerLembarChk') || $('lbPerLembarChk').checked;
+    wrap.classList.toggle('per-lembar', perLembar);
+    const sheets = Array.from(wrap.querySelectorAll('.doc-sheet'));
+    const visible = sheets.filter(s => !s.hidden);
+    visible.forEach((s, idx) => {
+      const badge = s.querySelector('[data-lblembar]');
+      if (badge) badge.textContent = perLembar ? `Lembar ${idx + 1} / ${visible.length}` : '';
+      const head = s.querySelector('.doc-head');
+      if (head) head.classList.toggle('doc-subhead', idx > 0);
+    });
+    const ttd = $('lbTtdBox');
+    if (ttd && visible.length) {
+      visible[visible.length - 1].appendChild(ttd);
+      ttd.hidden = false;
+    } else if (ttd) {
+      ttd.hidden = true;
+    }
+  }
   function lbTerapkanPreset(pr) {
-    const set = pr === 'ortu' ? new Set(['absensi', 'kas', 'catatan'])
-      : pr === 'kas' ? new Set(['kas', 'catatan'])
-      : new Set(['absensi', 'kas', 'piket', 'sikap', 'tugas', 'catatan']);
+    const set = pr === 'ortu' ? new Set(['absensi', 'kas', 'pengeluaran', 'catatan'])
+      : pr === 'kas' ? new Set(['kas', 'pengeluaran', 'catatan'])
+      : new Set(['absensi', 'kas', 'pengeluaran', 'piket', 'sikap', 'tugas', 'catatan']);
     document.querySelectorAll('[data-lbsec]').forEach(c => {
       c.checked = set.has(c.dataset.lbsec);
       const w = document.querySelector(`[data-lbwrap="${c.dataset.lbsec}"]`);
       if (w) w.hidden = !c.checked;
     });
+    lbSyncSheets();
     document.querySelectorAll('[data-lbpr]').forEach(b => b.classList.toggle('on', b.dataset.lbpr === pr));
   }
   document.querySelectorAll('[data-lbpr]').forEach(b => b.onclick = () => lbTerapkanPreset(b.dataset.lbpr));
-  $('lbCetakAtas').onclick = () => { lbSyncCatatanPrint(); window.print(); };
+  $('lbCetakAtas').onclick = () => { lbSyncCatatanPrint(); lbSyncSheets(); window.print(); };
 
   function lbHtml(d) {
     const periodeLabel = d.mode === 'rentang'
@@ -3675,9 +3739,13 @@
           <tbody>${perSiswa.map((s, i) => `<tr><td class="ctr">${i + 1}</td><td>${esc(s.nis)}</td><td>${esc(s.nama)}</td><td class="ctr">${s.H}</td><td class="ctr">${s.S}</td><td class="ctr">${s.I}</td><td class="ctr">${s.A ? `<span class="doc-b bad">${s.A}</span>` : '0'}</td><td class="ctr">${s.persen == null ? '–' : s.persen + '%'}</td></tr>`).join('')}</tbody>
         </table></div></div>` : '';
 
-    const absensiBody = ab.hari.length
-      ? `<p class="doc-note">Tercatat <strong>${ab.hari.length} hari sekolah</strong>: Hadir <strong>${ab.H}</strong>, Sakit <strong>${ab.S}</strong>, Izin <strong>${ab.I}</strong>, Alpa <strong>${ab.A}</strong> (rata-rata kehadiran <strong>${ab.persen == null ? '–' : ab.persen + '%'}</strong>).</p>${perhatianHtml}${suratHtml}${allSisHtml}`
-      : '<p class="doc-note">Belum ada data absensi harian tercatat pada periode ini.</p>';
+    const abLibGroups = liburKelompokkan(ab.liburDetail || []);
+    const abLibHtml = abLibGroups.length
+      ? `<p class="doc-note"><strong>Periode tanpa KBM (absen harian &amp; piket dijeda):</strong> ${abLibGroups.map(g => `${esc(g.keterangan)} (${esc(liburRentangTeks(g.dari, g.sampai))}, ${g.tanggalList.length} hari)`).join(' · ')}.</p>`
+      : '';
+    const absensiBody = (ab.hari.length
+      ? `<p class="doc-note">Tercatat <strong>${ab.hari.length} hari sekolah</strong>: Hadir <strong>${ab.H}</strong>, Sakit <strong>${ab.S}</strong>, Izin <strong>${ab.I}</strong>, Alpa <strong>${ab.A}</strong> (rata-rata kehadiran <strong>${ab.persen == null ? '–' : ab.persen + '%'}</strong>).</p>${abLibHtml}${perhatianHtml}${suratHtml}${allSisHtml}`
+      : `<p class="doc-note">Belum ada data absensi harian tercatat pada periode ini.</p>${abLibHtml}`);
     const absensiAksi = '<button class="ghost small noprint" type="button" id="lbLapAbsen">Cetak matriks absensi (v / s / i / a)</button>';
 
     // --- 2. Keuangan Kas Kelas (transparan untuk orang tua) ---
@@ -3727,7 +3795,12 @@
           <thead><tr><th class="ctr" style="width:32px">No</th><th>Nama Siswa</th><th class="ctr" style="width:74px">Lunas</th><th class="num" style="width:104px">Dibayar</th><th class="num" style="width:104px">Sisa</th><th class="ctr" style="width:82px">Status</th></tr></thead>
           <tbody>${kasSisList.map((s, idx) => `<tr><td class="ctr">${idx + 1}</td><td>${esc(s.nama)}</td><td class="ctr">${s.lunas}/${s.totalIuran}</td><td class="num">${rp(s.dibayar)}</td><td class="num">${s.sisa ? rp(s.sisa) : '–'}</td><td class="ctr"><span class="doc-b ${s.sisa === 0 ? 'ok' : s.dibayar > 0 ? 'warn' : 'bad'}">${s.sisa === 0 ? 'Lunas' : s.dibayar > 0 ? 'Kurang' : 'Belum'}</span></td></tr>`).join('')}</tbody>
         </table></div></div>` : '';
-    const kasBody = kasFlow + cekHtml + iuranHtml + masukLainHtml + katHtml + keluarHtml + kasSisHtml;
+    const kasBody = kasFlow + cekHtml + iuranHtml + masukLainHtml + kasSisHtml;
+    const pengeluaranBody = `<div class="doc-flow" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="doc-fbox"><div class="fl">Total pengeluaran</div><div class="fv">${rp(d.kas.keluar)}</div><div class="fs">${d.kas.pengeluaran.length} transaksi</div></div>
+      <div class="doc-fbox"><div class="fl">Bukti nota lengkap</div><div class="fv">${d.kas.pengeluaran.filter(x => x.adaNota).length}/${d.kas.pengeluaran.length}</div><div class="fs">${d.kas.pengeluaran.filter(x => !x.adaNota).length ? d.kas.pengeluaran.filter(x => !x.adaNota).length + ' tanpa nota' : 'Semua ada nota'}</div></div>
+      <div class="doc-fbox akhir"><div class="fl">Sisa saldo kas</div><div class="fv">${rp(d.kas.saldoAkhir)}</div><div class="fs">Per ${esc(tglPendek(d.sampai))}</div></div>
+    </div>` + katHtml + keluarHtml;
 
     // --- 3. Piket Kebersihan (3 lapis: overall, per regu hari Senin-Sabtu, & detail opsional per tanggal) ---
     const tpList = d.piket.tidakPiket || [], pkHari = d.piket.perHari || [], pkHarian = d.piket.harian || [];
@@ -3817,14 +3890,11 @@
     const tbStamp = tb && tb.ditutup
       ? `<div style="margin-top:4px"><span class="doc-b ok">✓ TUTUP BUKU${tb.info && tb.info.ditutupPada ? ' · ' + esc(tglPendek(tb.info.ditutupPada.slice(0, 10))) : ''}</span></div>` : '';
 
-    return `${tbPanelHtml}<div class="noprint" style="margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center">
-      <span class="muted" style="font-size:.85rem;margin-right:10px">Tampilkan / cetak:</span>
-      ${chk('absensi', 'Absensi & Surat')}${chk('kas', 'Keuangan Kas')}${kasSisList.length && d.kas.iuran && d.kas.iuran.length ? '<label class="noprint" style="display:inline-flex;align-items:center;gap:5px;margin:0 12px 4px 0;font-weight:500;font-size:.875rem"><input type="checkbox" data-lbsec="kasSiswa" style="width:auto;margin:0"> Detail iuran per siswa</label>' : ''}${chk('piket', 'Piket')}${pkHarian.length ? '<label class="noprint" style="display:inline-flex;align-items:center;gap:5px;margin:0 12px 4px 0;font-weight:500;font-size:.875rem"><input type="checkbox" data-lbsec="piketDetail" style="width:auto;margin:0"> Detail piket per tanggal</label>' : ''}${chk('sikap', 'Keamanan')}${chk('tugas', 'Tugas')}${chk('catatan', 'Catatan')}
-    </div>
-    <article class="doc-paper">
-      <div class="doc-head">
+    const sheet = (id, title, body, opts = {}) => `<article class="doc-paper doc-sheet" data-lbwrap="${id}">
+      <div class="doc-head${opts.sub ? ' doc-subhead' : ''}">
         <div>
-          <h2>Laporan Perkembangan Kelas ${esc(d.kelas)}</h2>
+          <div class="doc-sheet-badge" data-lblembar="1"></div>
+          <h2>Laporan Kelas ${esc(d.kelas)} — ${title}</h2>
           <div class="doc-meta">
             <span><strong>Periode:</strong> ${esc(periodeLabel)}</span>
             ${d.wali ? `<span><strong>Wali kelas:</strong> ${esc(d.wali)}</span>` : ''}
@@ -3833,18 +3903,28 @@
         </div>
         <div class="doc-date">Dicetak ${esc(cetakTgl)}${tbStamp}</div>
       </div>
-      ${kpis}
-      ${sec('absensi', 1, 'Absensi Harian &amp; Kelengkapan Surat', absensiBody, absensiAksi)}
-      ${sec('kas', 2, 'Laporan Keuangan Kas Kelas', kasBody)}
-      ${sec('piket', 3, 'Piket Kebersihan Kelas', piketBody)}
-      ${sec('sikap', 4, 'Catatan Keamanan Kelas', sikapBody)}
-      ${sec('tugas', 5, 'Ketuntasan Tugas', tugasBody)}
-      ${sec('catatan', 6, 'Catatan &amp; Rekomendasi Wali Kelas', catBody)}
-      <div class="doc-ttd">
+      ${opts.kpis ? kpis : ''}
+      <section class="doc-sec"><div class="doc-sec-h"><h3>${title}</h3>${opts.aksi || ''}</div>${body}</section>
+    </article>`;
+
+    return `${tbPanelHtml}<div class="noprint" style="margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 0">
+      <span class="muted" style="font-size:.85rem;margin-right:10px">Tampilkan / cetak:</span>
+      ${chk('absensi', 'Absensi & Surat')}${chk('kas', 'Kas & Iuran')}${kasSisList.length && d.kas.iuran && d.kas.iuran.length ? '<label class="noprint" style="display:inline-flex;align-items:center;gap:5px;margin:0 12px 4px 0;font-weight:500;font-size:.875rem"><input type="checkbox" data-lbsec="kasSiswa" style="width:auto;margin:0"> Detail iuran per siswa</label>' : ''}${chk('pengeluaran', 'Penggunaan Kas')}${chk('piket', 'Piket')}${pkHarian.length ? '<label class="noprint" style="display:inline-flex;align-items:center;gap:5px;margin:0 12px 4px 0;font-weight:500;font-size:.875rem"><input type="checkbox" data-lbsec="piketDetail" style="width:auto;margin:0"> Detail piket per tanggal</label>' : ''}${chk('sikap', 'Keamanan')}${chk('tugas', 'Tugas')}${chk('catatan', 'Catatan')}
+      <label class="noprint" style="display:inline-flex;align-items:center;gap:5px;margin:0 0 4px auto;font-weight:600;font-size:.85rem"><input type="checkbox" id="lbPerLembarChk" checked style="width:auto;margin:0"> 1 lembar per bagan</label>
+    </div>
+    <div class="doc-sheets per-lembar" id="lbSheets">
+      ${sheet('absensi', 'Absensi Harian &amp; Kelengkapan Surat', absensiBody, { kpis: true, aksi: absensiAksi })}
+      ${sheet('kas', 'Kas Kelas (Saldo &amp; Pemasukan Iuran)', kasBody, { sub: true })}
+      ${sheet('pengeluaran', 'Penggunaan Kas Kelas (Pengeluaran)', pengeluaranBody, { sub: true })}
+      ${sheet('piket', 'Piket Kebersihan Kelas', piketBody, { sub: true })}
+      ${sheet('sikap', 'Catatan Keamanan Kelas', sikapBody, { sub: true })}
+      ${sheet('tugas', 'Ketuntasan Tugas', tugasBody, { sub: true })}
+      ${sheet('catatan', 'Catatan &amp; Rekomendasi Wali Kelas', catBody, { sub: true })}
+      <div class="doc-ttd" id="lbTtdBox">
         <div><div>Mengetahui,</div><div>Kepala Sekolah / Waka Kesiswaan</div><div class="sp"></div><div class="nm">&nbsp;</div></div>
         <div><div>${esc(cetakTgl)}</div><div>Wali Kelas ${esc(d.kelas)}</div><div class="sp"></div><div class="nm">${d.wali ? esc(d.wali) : '&nbsp;'}</div></div>
       </div>
-    </article>
+    </div>
     <div class="noprint" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
       <button type="button" id="lbCetak">Cetak / Simpan PDF</button>
     </div>`;
@@ -3871,14 +3951,17 @@
       document.querySelectorAll('[data-lbpr]').forEach(b => b.classList.toggle('on', b.dataset.lbpr === 'lengkap'));
       $('lbCatatanTxt').value = (lbData.catatan && lbData.catatan.teks) || '';
       lbSyncCatatanPrint();
+      lbSyncSheets();
       $('lbCatatanTxt').oninput = lbSyncCatatanPrint;
       document.querySelectorAll('[data-lbsec]').forEach(c => {
         c.onchange = () => {
           const w = document.querySelector(`[data-lbwrap="${c.dataset.lbsec}"]`);
           if (w) w.hidden = !c.checked;
+          lbSyncSheets();
           document.querySelectorAll('[data-lbpr]').forEach(b => b.classList.remove('on'));
         };
       });
+      if ($('lbPerLembarChk')) $('lbPerLembarChk').onchange = lbSyncSheets;
       if ($('lbAllSisChk')) $('lbAllSisChk').onchange = () => { $('lbAllSisWrap').hidden = !$('lbAllSisChk').checked; };
       $('lbCatatanAi').onclick = async () => {
         $('lbCatatanAi').disabled = true; $('lbCatatanErr').textContent = '';
@@ -4039,7 +4122,7 @@
     const barFilter = semua.length ? `<div class="bar" style="margin:8px 0 4px"><select data-hbln="1" aria-label="Filter bulan absensi" style="width:auto;margin:0">${bulans.map(b => `<option value="${esc(b)}"${b === aktif ? ' selected' : ''}>${esc(laBlnNama(b))}</option>`).join('')}<option value="semua"${aktif === 'semua' ? ' selected' : ''}>Semua (${semua.length} hari)</option></select><span class="muted">${tampil.length} hari tercatat</span></div>` : '';
     const list = tampil.length ? tampil.map(a => item(esc(tglIndo(a.tanggal)), `Hadir ${a.ringkas.H}, sakit ${a.ringkas.S}, izin ${a.ringkas.I}, alpa ${a.ringkas.A}${a.ringkas.belum ? ', belum ' + a.ringkas.belum : ''}`,
       (a.suratBelum ? `<div class="late">${a.suratBelum} surat sakit belum diupload</div>` : '') + `<div>${vTag('absen', a.id)}</div>${vAlasan('absen', a.id)}${vAksi('absen', a.id)}`, `<button class="ghost small" type="button" data-abuka="${esc(a.tanggal)}">Buka</button>`)).join('') : '<p class="muted">Belum ada absensi harian.</p>';
-    return `<div class="panel"><div class="row"><h2 style="margin:0">Absen harian</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="ghost small" type="button" data-ablapor="1">Laporan absensi</button><button class="ghost small" type="button" data-abimpor="1">Impor Excel</button><button class="small" type="button" data-abuka="${hariIni()}">Isi hari ini</button></div></div>${barFilter}${list}</div>`;
+    return `<div class="panel"><div class="row"><h2 style="margin:0">Absen harian</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="ghost small" type="button" data-liburatur="1">Libur / Ujian</button><button class="ghost small" type="button" data-ablapor="1">Laporan absensi</button><button class="ghost small" type="button" data-abimpor="1">Impor Excel</button><button class="small" type="button" data-abuka="${hariIni()}">Isi hari ini</button></div></div>${barFilter}${list}</div>`;
   }
   // ----- Validasi laporan: ketua, wakil, dan guru menerima atau menolak laporan pengurus -----
   const vStatus = (j, id) => (kelasData && kelasData.validasi && kelasData.validasi.status[j + '|' + id]) || null;
@@ -4079,10 +4162,95 @@
   async function segarKelas() { // muat ulang diam-diam (tanpa kerangka loading) supaya posisi gulir tidak lompat
     try { const r = await api('kelasSaya', kelasData && kelasData.kelas ? { kelas: kelasData.kelas } : {}); kelasData = r; $(kelasEl).innerHTML = kelasHalaman(r); } catch (e) { toast(e.message, true); }
   }
-  async function liburKlik(t) {
-    if (!(await konfirmasi(`Tandai ${tglIndo(t)} sebagai libur atau tidak ada KBM? Pengingat absen dan piket untuk hari itu dihentikan.`, { ya: 'Tandai libur', tidak: 'Batal' }))) return;
-    try { await api('liburTandai', { kelas: kelasData.kelas, tanggal: t, libur: true }); toast('Ditandai libur.'); await segarKelas(); } catch (e) { toast(e.message, true); }
+  function liburDetailDari(r) {
+    if (r && Array.isArray(r.liburDetail) && r.liburDetail.length) return r.liburDetail;
+    return ((r && r.libur) || []).map(t => ({ tanggal: t, keterangan: 'Libur' }));
   }
+  function liburKetMap(r) {
+    const m = {};
+    liburDetailDari(r).forEach(x => { if (x && x.tanggal) m[x.tanggal] = x.keterangan || 'Libur'; });
+    return m;
+  }
+  function liburKelompokkan(detail) {
+    const list = (detail || []).slice().sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+    const groups = [];
+    const nextSekolah = t => {
+      let cur = new Date(t + 'T12:00:00+07:00');
+      do { cur.setUTCDate(cur.getUTCDate() + 1); } while (cur.getUTCDay() === 0); // lewati Minggu
+      return cur.toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
+    };
+    list.forEach(x => {
+      const ket = (x.keterangan || 'Libur').trim() || 'Libur';
+      const last = groups[groups.length - 1];
+      if (last && last.keterangan === ket && nextSekolah(last.sampai) === x.tanggal) {
+        last.sampai = x.tanggal; last.tanggalList.push(x.tanggal);
+      } else {
+        groups.push({ dari: x.tanggal, sampai: x.tanggal, keterangan: ket, tanggalList: [x.tanggal] });
+      }
+    });
+    return groups;
+  }
+  function liburRentangTeks(dari, sampai) {
+    if (!dari) return '';
+    if (!sampai || dari === sampai) return tglPendek(dari);
+    if (dari.slice(0, 7) === sampai.slice(0, 7)) return `${Number(dari.slice(8, 10))}–${tglPendek(sampai)}`;
+    return `${tglPendek(dari)} – ${tglPendek(sampai)}`;
+  }
+  function renderLiburDaftar() {
+    const wrap = $('libDaftar'); if (!wrap) return;
+    const groups = liburKelompokkan(liburDetailDari(kelasData)).reverse();
+    if (!groups.length) { wrap.innerHTML = '<p class="muted" style="margin:0;font-size:.875rem">Belum ada periode libur atau ujian yang ditandai.</p>'; return; }
+    wrap.innerHTML = groups.slice(0, 24).map(g => {
+      const rtg = liburRentangTeks(g.dari, g.sampai);
+      return `<div class="item" style="padding:8px 0"><div class="grow"><div class="t">${esc(g.keterangan)}</div><div class="muted">${esc(rtg)} (${g.tanggalList.length} hari)</div></div><button class="ghost small danger" type="button" data-libhapus="${esc(g.dari + '|' + g.sampai)}">Hapus</button></div>`;
+    }).join('');
+  }
+  function bukaLiburDlg(tglAwal) {
+    if (!kelasData) return;
+    const t = tglAwal || hariIni();
+    $('libDari').value = t; $('libSampai').value = t;
+    $('libKet').value = ''; $('libErr').textContent = '';
+    const isAdmin = me && me.role === 'admin';
+    $('libSemuaWrap').hidden = !isAdmin;
+    $('libSemua').checked = false;
+    renderLiburDaftar();
+    $('dlgLibur').showModal();
+    $('libKet').focus();
+  }
+  $('libX').onclick = $('libTutup').onclick = () => $('dlgLibur').close();
+  document.querySelectorAll('[data-libpr]').forEach(b => {
+    b.onclick = () => { $('libKet').value = b.dataset.libpr; $('libKet').focus(); };
+  });
+  $('libSimpan').onclick = async () => {
+    $('libErr').textContent = '';
+    const dari = $('libDari').value, sampai = $('libSampai').value;
+    const keterangan = ($('libKet').value || '').trim() || 'Libur';
+    if (!dari || !sampai || dari > sampai) { $('libErr').textContent = 'Isi rentang tanggal dengan benar (dari tidak boleh setelah sampai).'; return; }
+    const semuaKelas = me && me.role === 'admin' && $('libSemua').checked;
+    $('libSimpan').disabled = true;
+    try {
+      const res = await api('liburTandai', { kelas: kelasData.kelas, dari, sampai, keterangan, libur: true, semuaKelas });
+      toast(semuaKelas && res.jumlahKelas > 1
+        ? `${keterangan} (${liburRentangTeks(dari, sampai)}) diterapkan ke ${res.jumlahKelas} kelas.`
+        : `Ditandai ${keterangan} (${liburRentangTeks(dari, sampai)}).`);
+      await segarKelas();
+      renderLiburDaftar();
+    } catch (e) { $('libErr').textContent = e.message; }
+    $('libSimpan').disabled = false;
+  };
+  $('libDaftar').onclick = async e => {
+    const b = e.target.closest('[data-libhapus]'); if (!b) return;
+    const [dari, sampai] = b.dataset.libhapus.split('|');
+    if (!(await konfirmasi(`Hapus tanda libur/ujian untuk ${liburRentangTeks(dari, sampai)}?`, { ya: 'Hapus', bahaya: true }))) return;
+    b.disabled = true;
+    try {
+      await api('liburTandai', { kelas: kelasData.kelas, dari, sampai, libur: false });
+      toast('Tanda libur/ujian dihapus.');
+      await segarKelas();
+      renderLiburDaftar();
+    } catch (err) { toast(err.message, true); b.disabled = false; }
+  };
+  async function liburKlik(t) { bukaLiburDlg(t); }
   async function vSet(kunci, status) {
     const p = kunci.indexOf('|'), jenis = kunci.slice(0, p), id = kunci.slice(p + 1); let alasan = '';
     if (status === 'ditolak') { alasan = await mintaTeks('Tolak laporan', 'Kenapa ditolak? (wajib, supaya pembuatnya tahu apa yang harus diperbaiki)', { wajib: true, ya: 'Tolak laporan', bahaya: true }); if (!alasan) return; }
@@ -4104,22 +4272,29 @@
   const dowIni = () => new Date(hariIni() + 'T12:00:00+07:00').getUTCDay(); // 0 = Minggu
   function perluItems(r) { // hal yang perlu dikerjakan pengguna ini sekarang, dari data yang sudah ada
     const a = [], hari = hariIni(), dow = dowIni(), p = r.piket, k = r.kas;
+    const liburMap = liburKetMap(r), libur = new Set(Object.keys(liburMap));
+    const hariIniLibur = libur.has(hari);
+    if (hariIniLibur) {
+      const grp = liburKelompokkan(liburDetailDari(r)).find(g => g.dari <= hari && g.sampai >= hari);
+      const label = grp ? `${grp.keterangan} (${liburRentangTeks(grp.dari, grp.sampai)})` : liburMap[hari];
+      a.push({ t: `Sedang periode ${label} — Absen harian & piket kelas dijeda`, tab: 'absensi', info: true });
+    }
     if (r.saya && r.saya.suratBelum) a.push({ t: `${r.saya.suratBelum} surat sakit belum diupload`, b: 'Upload', d: 'ktab', v: 'absensi', tab: 'absensi', bahaya: true });
     if (k && k.saya) {
       const n = k.saya.filter(i => i.status !== 'lunas');
       if (n.length) a.push({ t: n.length === 1 ? `Iuran "${n[0].judul}" ${n[0].status === 'kurang' ? 'masih kurang ' + rp(n[0].nominal - n[0].dibayar) : 'belum dibayar'}` : `${n.length} iuran belum lunas`, b: 'Lihat', d: 'ktab', v: 'kas', tab: 'kas' });
     }
-    if (p && p.saya && dow >= 1 && p.saya.hari === dow) a.push({ t: 'Hari ini giliran piketmu', tab: 'jadwal' });
+    if (!hariIniLibur && p && p.saya && dow >= 1 && p.saya.hari === dow) a.push({ t: 'Hari ini giliran piketmu', tab: 'jadwal' });
     // Hari ini DAN hari-hari kelewat (7 hari terakhir, Senin–Sabtu): yang belum diisi tidak hilang begitu ganti hari.
-    // Hari sebelum data pertama tercatat dan tanggal yang ditandai libur dilewati supaya tidak menagih hari yang memang kosong.
-    const libur = new Set(r.libur || []), mundur = n => new Date(Date.parse(hari + 'T12:00:00+07:00') - n * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
+    // Hari sebelum data pertama tercatat dan tanggal yang ditandai libur/ujian dilewati supaya tidak menagih hari yang memang tanpa KBM.
+    const mundur = n => new Date(Date.parse(hari + 'T12:00:00+07:00') - n * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
     const dowDari = t => new Date(t + 'T12:00:00+07:00').getUTCDay(), hariKelewat = [];
     for (let n = 0; n <= 7; n++) { const t = n === 0 ? hari : mundur(n); if (dowDari(t) >= 1 && !libur.has(t)) hariKelewat.push(t); }
     const harian = r.harian || [], tglHarian = new Set(harian.map(x => x.tanggal)), awalHarian = harian.length ? harian.reduce((m, x) => x.tanggal < m ? x.tanggal : m, hari) : hari;
     const lap = (p && p.laporan) || [], tglLap = new Set(lap.map(x => x.tanggal)), awalLap = lap.length ? lap.reduce((m, x) => x.tanggal < m ? x.tanggal : m, hari) : hari;
-    const libuBtn = t => ({ b2: 'Libur', d2: 'libur', v2: t });
-    if (r.izin.absensi) hariKelewat.filter(t => !tglHarian.has(t) && t >= awalHarian).slice(0, 5).forEach(t => a.push(Object.assign({ t: t === hari ? 'Absen harian hari ini belum diisi' : `Absen harian ${tglIndo(t)} belum diisi`, b: 'Isi sekarang', d: 'abuka', v: t, tab: 'absensi', bahaya: true }, t === hari ? {} : libuBtn(t))));
-    if (r.izin.piketLapor && p) hariKelewat.filter(t => !tglLap.has(t) && t >= awalLap && (p.jadwal.find(x => x.hari === dowDari(t)) || { orang: [] }).orang.length).slice(0, 5).forEach(t => a.push(Object.assign({ t: t === hari ? 'Catatan piket hari ini belum ada' : `Catatan piket ${tglIndo(t)} belum ada`, b: 'Catat piket', d: 'plapor', v: t, tab: 'jadwal', bahaya: t !== hari }, t === hari ? {} : libuBtn(t))));
+    const libuBtn = t => ({ b2: 'Libur / Ujian', d2: 'libur', v2: t });
+    if (r.izin.absensi) hariKelewat.filter(t => !tglHarian.has(t) && t >= awalHarian).slice(0, 5).forEach(t => a.push(Object.assign({ t: t === hari ? 'Absen harian hari ini belum diisi' : `Absen harian ${tglIndo(t)} belum diisi`, b: 'Isi sekarang', d: 'abuka', v: t, tab: 'absensi', bahaya: true }, libuBtn(t))));
+    if (r.izin.piketLapor && p) hariKelewat.filter(t => !tglLap.has(t) && t >= awalLap && (p.jadwal.find(x => x.hari === dowDari(t)) || { orang: [] }).orang.length).slice(0, 5).forEach(t => a.push(Object.assign({ t: t === hari ? 'Catatan piket hari ini belum ada' : `Catatan piket ${tglIndo(t)} belum ada`, b: 'Catat piket', d: 'plapor', v: t, tab: 'jadwal', bahaya: t !== hari }, libuBtn(t))));
     const vt = vAntrian(r);
     if (vt.tolak.length) a.push({ t: vt.tolak.length === 1 ? 'Satu laporan ditolak, perbaiki dulu' : `${vt.tolak.length} laporan ditolak, perbaiki dulu`, b: 'Lihat', d: 'vgulir', v: '1', tab: '-', bahaya: true });
     if (r.validasi && r.validasi.izin && vt.tunggu.some(x => x.bisa)) a.push({ t: `${vt.tunggu.filter(x => x.bisa).length} laporan menunggu validasimu`, b: 'Periksa', d: 'vgulir', v: '1', tab: '-' });
@@ -4147,10 +4322,16 @@
     const j = r.jadwal, p = r.piket; if (!j) return '';
     const dow = dowIni(), besok = dow === 0, h = besok ? 1 : dow, tgl = new Date(hariIni() + 'T12:00:00+07:00');
     if (besok) tgl.setUTCDate(tgl.getUTCDate() + 1);
+    const tglStr = tgl.toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
+    const libKet = liburKetMap(r)[tglStr] || '';
     const label = tgl.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long' });
     const jd = j.hari.find(x => x.hari === h), pk = p && p.jadwal.find(x => x.hari === h);
-    const jam = jd && jd.baris.length ? jd.baris.map(b => `<div>${esc(jamTitik(b.mulai))}–${esc(jamTitik(b.selesai))} · <strong>${esc(b.mapel)}</strong></div>`).join('') : '<span class="muted">Belum ada jadwal pelajaran</span>';
-    const piket = pk && pk.orang.length ? pk.orang.map(o => o.nama === me.nama ? `<strong>${esc(o.nama)}</strong> <span class="tag me">kamu</span>` : esc(o.nama)).join(', ') : '<span class="muted">Belum ada jadwal piket</span>';
+    const jam = libKet
+      ? `<span class="tag ok">${esc(libKet)}</span> <span class="muted">Tanpa KBM — absen harian &amp; piket dijeda</span>`
+      : (jd && jd.baris.length ? jd.baris.map(b => `<div>${esc(jamTitik(b.mulai))}–${esc(jamTitik(b.selesai))} · <strong>${esc(b.mapel)}</strong></div>`).join('') : '<span class="muted">Belum ada jadwal pelajaran</span>');
+    const piket = libKet
+      ? `<span class="muted">Dijeda (${esc(libKet)})</span>`
+      : (pk && pk.orang.length ? pk.orang.map(o => o.nama === me.nama ? `<strong>${esc(o.nama)}</strong> <span class="tag me">kamu</span>` : esc(o.nama)).join(', ') : '<span class="muted">Belum ada jadwal piket</span>');
     return `<div class="panel"><div class="row"><h2 style="margin:0">${besok ? 'Besok' : 'Hari ini'}</h2><span class="muted">${esc(label)}</span></div>`
       + `<div class="kv" style="margin-top:8px"><span class="k">Seragam</span><span>${jd && jd.seragam ? esc(jd.seragam) : '<span class="muted">Belum diisi</span>'}</span></div>`
       + `<div class="kv"><span class="k">Jadwal</span><div>${jam}</div></div><div class="kv"><span class="k">Piket</span><div>${piket}</div></div></div>`;
@@ -4158,6 +4339,7 @@
   function aksiCepatHtml(r) { // tombol langsung sesuai jabatan, tanpa mencari di halaman panjang
     const hari = hariIni(), q = [];
     if (r.izin.absensi) q.push(['Isi absen harian', 'Kehadiran seluruh kelas hari ini', 'abuka', hari, true]);
+    if (r.izin.absensi || r.izin.piketLapor) q.push(['Libur / Ujian', 'Tandai UTS, UAS, Class Meeting', 'liburatur', '1']);
     if (r.izin.briefing) q.push(['Briefing hari ini', 'Teks siap kirim ke WhatsApp', 'bfcepat', '1', !r.izin.absensi]);
     if (r.izin.piketLapor) q.push(['Catat piket', 'Siapa piket dan foto kelas', 'plapor', hari]);
     if (r.kas && r.kas.izin) q.push(['Catat transaksi', 'Pemasukan atau pengeluaran kas', 'kcatat', '1'], ['Iuran siswa', 'Catat siapa yang sudah bayar', 'kiuran', '1']);
@@ -4221,6 +4403,7 @@
     if (d.kbaru) return bukaInfoKelas(null);
     if (d.abuka) return bukaAbsKelas(d.abuka);
     if (d.libur) return liburKlik(d.libur);
+    if (d.liburatur) return bukaLiburDlg();
     if (d.abimpor) return abBuka();
     if (d.ablapor) return laBuka({ jenis: 'kelas', kelas: kelasData.kelas });
     if (d.bfcepat) return briefingCepat();
@@ -5369,6 +5552,22 @@
       `<strong>Siswa:</strong> ${sis.length}`
     ].filter(Boolean).join(' &nbsp;·&nbsp; ');
     const adaLibur = cols.some(c => c.libur);
+    // Kelompokkan kolom libur/ujian berurutan dengan keterangan sama agar di-merge penuh dari siswa pertama sampai terakhir
+    const libRuns = {}, libSkip = {};
+    const libLegendItems = [];
+    for (let ci = 0; ci < cols.length; ci++) {
+      if (!cols[ci].libur) continue;
+      const ket = cols[ci].liburKet || 'Libur';
+      let end = ci;
+      while (end + 1 < cols.length && cols[end + 1].libur && (cols[end + 1].liburKet || 'Libur') === ket) end++;
+      const span = end - ci + 1;
+      const dariR = cols[ci].tanggal, sampaiR = cols[end].tanggal;
+      const rtg = liburRentangTeks(dariR, sampaiR);
+      libRuns[ci] = { span, ket, dari: dariR, sampai: sampaiR, rtg };
+      libLegendItems.push(`${ket} (${rtg})`);
+      for (let k = ci + 1; k <= end; k++) libSkip[k] = true;
+      ci = end;
+    }
     const colTotals = cols.map(() => ({ H: 0, ada: false }));
     let totH = 0, totS = 0, totI = 0, totA = 0;
 
@@ -5390,13 +5589,20 @@
     const tbody = '<tbody>' + sis.map((s, i) => {
       let h = 0, sk = 0, iz = 0, al = 0;
       const tds = cols.map((c, ci) => {
+        if (c.libur) {
+          if (i === 0 && libRuns[ci]) {
+            const run = libRuns[ci];
+            const cls = run.span === 1 ? 'ab-c-libur-merge ab-lm-vert' : 'ab-c-libur-merge ab-lm-wide';
+            return `<td class="${cls}" rowspan="${sis.length}" colspan="${run.span}"><div class="ab-lm-in"><span class="ab-lm-k">${esc(run.ket)}</span><span class="ab-lm-t">${esc(run.rtg)}</span></div></td>`;
+          }
+          return '';
+        }
         const st = c.data[s.nis] || '';
         if (st === 'H') { h++; colTotals[ci].H++; colTotals[ci].ada = true; }
         else if (st === 'S') { sk++; colTotals[ci].ada = true; }
         else if (st === 'I') { iz++; colTotals[ci].ada = true; }
         else if (st === 'A') { al++; colTotals[ci].ada = true; }
         if (LA_MAP[st]) return `<td class="${LA_MAP[st][0]}">${LA_MAP[st][1]}</td>`;
-        if (c.libur) return '<td class="ab-c-libur"></td>';
         return '<td></td>';
       }).join('');
       totH += h; totS += sk; totI += iz; totA += al;
@@ -5406,9 +5612,16 @@
     }).join('') + '</tbody>';
 
     const totAll = totH + totS + totI + totA;
+    const tfootCols = cols.map((c, ci) => {
+      if (c.libur) {
+        if (libRuns[ci]) return `<td class="ab-c-libur" colspan="${libRuns[ci].span}">–</td>`;
+        return '';
+      }
+      return `<td>${colTotals[ci].ada ? colTotals[ci].H : ''}</td>`;
+    }).join('');
     const tfoot = `<tfoot><tr>
       <td colspan="3" style="text-align:right;padding-right:6px">Hadir per tanggal / Total</td>
-      ${colTotals.map(x => `<td>${x.ada ? x.H : ''}</td>`).join('')}
+      ${tfootCols}
       <td>${totH}</td><td>${totS}</td><td>${totI}</td><td>${totA}</td>
       <td>${totAll ? Math.round(totH / totAll * 100) + '%' : '-'}</td>
     </tr></tfoot>`;
@@ -5430,7 +5643,7 @@
           <span><strong>s</strong> = Sakit</span>
           <span><strong>i</strong> = Izin</span>
           <span><span class="ab-sw-a">a</span> = Alpa</span>
-          ${adaLibur ? '<span><span style="display:inline-block;width:13px;height:13px;background:#F1F5F9;border:1px solid #334155;vertical-align:middle"></span> = Libur</span>' : ''}
+          ${adaLibur ? `<span><span style="display:inline-block;width:13px;height:13px;background:#EEF2F7;border:1px solid #334155;vertical-align:middle"></span> = Tanpa KBM: ${esc(libLegendItems.join(', '))}</span>` : ''}
         </div>
         <div class="ab-ttd">
           <div>${esc(cetakTgl)}</div>
@@ -5483,7 +5696,7 @@
     try {
       const res = await api('laporanAbsensi', { jenis: laCfg.jenis, kelas: laCfg.kelas, mapel: laCfg.mapel, dari, sampai });
       if (!(res.siswa && res.siswa.length)) { $('laErr').textContent = 'Belum ada siswa di kelas ini.'; return; }
-      const liburSet = new Set(res.libur || []);
+      const liburMap = liburKetMap(res);
       const pages = []; // [{ judul, cols }]
       if (terisi) {
         if (!(res.sesi && res.sesi.length)) { $('laErr').textContent = 'Belum ada data absensi di rentang tanggal ini. Hilangkan centang "Hanya tanggal yang ada data absensi" untuk mencetak semua hari sekolah.'; return; }
@@ -5493,7 +5706,8 @@
           label: `${s.tanggal.slice(8, 10)}/${s.tanggal.slice(5, 7)}`,
           sub: s.pertemuan ? 'P' + s.pertemuan : '',
           data: s.data || {},
-          libur: false
+          libur: false,
+          liburKet: ''
         }));
         const perHal = 26;
         for (let i = 0; i < allCols.length; i += perHal) {
@@ -5510,10 +5724,11 @@
           const list = byDate[t] || [];
           const hr = LA_HR[new Date(t + 'T00:00:00Z').getUTCDay()];
           if (list.length > 1) {
-            list.forEach(s => perBulan[ym].push({ tanggal: t, hari: hr, label: t.slice(8, 10), sub: s.pertemuan ? 'P' + s.pertemuan : '', data: s.data || {}, libur: false }));
+            list.forEach(s => perBulan[ym].push({ tanggal: t, hari: hr, label: t.slice(8, 10), sub: s.pertemuan ? 'P' + s.pertemuan : '', data: s.data || {}, libur: false, liburKet: '' }));
           } else {
             const s = list[0] || null;
-            perBulan[ym].push({ tanggal: t, hari: hr, label: t.slice(8, 10), sub: s && s.pertemuan ? 'P' + s.pertemuan : '', data: s ? (s.data || {}) : {}, libur: !s && liburSet.has(t) });
+            const lKet = !s && liburMap[t] ? liburMap[t] : '';
+            perBulan[ym].push({ tanggal: t, hari: hr, label: t.slice(8, 10), sub: s && s.pertemuan ? 'P' + s.pertemuan : '', data: s ? (s.data || {}) : {}, libur: Boolean(lKet), liburKet: lKet });
           }
         });
         bulanOrder.forEach(ym => {
