@@ -976,7 +976,52 @@
       height: min(68dvh, 490px);
     }
   }
-  @media print { .ai-root { display: none !important; } }
+  @media print { .ai-root, .tour-root { display: none !important; } }
+
+  /* ---------------- Walkthrough / Panduan pertama kali ---------------- */
+  .tour-root { position: fixed; inset: 0; z-index: 140; pointer-events: auto; }
+  .tour-root[hidden] { display: none !important; }
+  .tour-backdrop { position: fixed; inset: 0; background: rgba(4, 14, 8, .64); transition: opacity .22s ease; }
+  .tour-root.has-spot .tour-backdrop { background: transparent; }
+  .tour-spot {
+    position: fixed; pointer-events: none; border-radius: 14px;
+    border: 3px solid var(--lime);
+    box-shadow: 0 0 0 9999px rgba(4, 14, 8, .64), 0 0 0 6px color-mix(in srgb, var(--lime) 28%, transparent);
+    transition: left .28s cubic-bezier(.16, 1, .3, 1), top .28s cubic-bezier(.16, 1, .3, 1), width .28s cubic-bezier(.16, 1, .3, 1), height .28s cubic-bezier(.16, 1, .3, 1), opacity .2s ease;
+  }
+  .tour-spot[hidden] { display: none !important; }
+  .tour-card {
+    position: fixed; width: min(22.5rem, calc(100vw - 24px));
+    background: var(--panel); color: var(--ink);
+    border: 2px solid var(--edge); border-radius: 20px;
+    box-shadow: 6px 6px 0 var(--shd);
+    padding: 18px 18px 16px;
+    transition: left .28s cubic-bezier(.16, 1, .3, 1), top .28s cubic-bezier(.16, 1, .3, 1), transform .24s cubic-bezier(.16, 1, .3, 1);
+  }
+  .tour-card.centered { left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); }
+  .tour-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .tour-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px; border-radius: 99px; font-size: .76rem; font-weight: 800;
+    background: var(--lime); color: var(--lime-ink); border: 1.5px solid var(--shd);
+  }
+  .tour-skip {
+    min-height: 32px; padding: 4px 10px; font-size: .82rem; font-weight: 700;
+    background: transparent; color: var(--muted); border: 1.5px solid var(--line); border-radius: 99px;
+    box-shadow: none;
+  }
+  .tour-skip:hover { color: var(--ink); border-color: var(--edge); }
+  .tour-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 6px; line-height: 1.2; }
+  .tour-body { font-size: .93rem; color: var(--muted); margin: 0 0 14px; line-height: 1.5; max-width: none; }
+  .tour-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .tour-dots { display: flex; align-items: center; gap: 5px; }
+  .tour-dots i { width: 7px; height: 7px; border-radius: 99px; background: var(--line); display: block; transition: width .2s ease, background .2s ease; }
+  .tour-dots i.on { width: 18px; background: var(--accent); }
+  .tour-btns { display: flex; align-items: center; gap: 6px; }
+  .tour-btns button { min-height: 38px; padding: 6px 14px; font-size: .88rem; }
+  @media (prefers-reduced-motion: reduce) {
+    .tour-spot, .tour-card, .tour-backdrop, .tour-dots i { transition: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -1406,7 +1451,7 @@
   <strong id="iaJudul" style="display:block;font-size:1.1rem;margin-bottom:6px">Info akun</strong>
   <div id="iaIsi"></div>
   <p class="muted" style="margin:10px 0 0">Kalau ada yang tidak sesuai, tekan "Muat ulang data". Itu menghapus data tersimpan di HP ini lalu memuat dari awal. <a href="privacy.html" target="_blank" rel="noopener noreferrer">Kebijakan Privasi</a></p>
-  <div class="actions"><button class="ghost" id="iaMuat" type="button">Muat ulang data</button><button id="iaTutup" type="button">Tutup</button></div>
+  <div class="actions"><button class="ghost" id="iaTour" type="button">Panduan aplikasi</button><button class="ghost" id="iaMuat" type="button">Muat ulang data</button><button id="iaTutup" type="button">Tutup</button></div>
 </dialog>
 <dialog id="dlgImpor" aria-labelledby="imJudul" style="max-width:min(96vw,44rem)">
   <div class="row"><strong id="imJudul" style="font-size:1.15rem">Impor nilai dari Excel</strong><button class="ghost small" id="imX" type="button" aria-label="Tutup">×</button></div>
@@ -1785,6 +1830,26 @@
       <span class="ai-lbl-open">✕ Tutup</span>
     </span>
   </button>
+</div>
+
+<div id="tourRoot" class="tour-root noprint" hidden role="dialog" aria-modal="true" aria-labelledby="tourTitle" aria-describedby="tourBody">
+  <div id="tourBackdrop" class="tour-backdrop"></div>
+  <div id="tourSpot" class="tour-spot" hidden aria-hidden="true"></div>
+  <div id="tourCard" class="tour-card centered">
+    <div class="tour-top">
+      <span id="tourPill" class="tour-pill">Panduan · 1/5</span>
+      <button id="tourSkip" class="tour-skip" type="button">Lewati</button>
+    </div>
+    <h3 id="tourTitle" class="tour-title"></h3>
+    <p id="tourBody" class="tour-body"></p>
+    <div class="tour-foot">
+      <div id="tourDots" class="tour-dots" aria-hidden="true"></div>
+      <div class="tour-btns">
+        <button id="tourPrev" class="ghost small" type="button" hidden>Kembali</button>
+        <button id="tourNext" class="small" type="button">Lanjut</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script src="config.js"></script>
@@ -2337,6 +2402,7 @@
     if (typeof imgCache !== 'undefined' && imgCache) { Object.keys(imgCache).forEach(k => { delete imgCache[k]; }); }
     ['sRiwWrap', 'sDash', 'sList', 'sNilaiBody', 'kBody', 'sKelasBody', 'aKelasBody', 'alRiw'].forEach(id => { const el = $(id); if (el) el.innerHTML = ''; });
     if (typeof aiChatReset === 'function') aiChatReset(true);
+    if (typeof tourTutup === 'function') tourTutup(false);
     try { sessionStorage.removeItem('tok'); } catch (e) {}
     try { if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); } catch (e) {}
     $('who').hidden = true; $('btnBell').hidden = true; $('navbar').hidden = true; msg('loginMsg', m); show('vLogin');
@@ -2438,14 +2504,15 @@
       return;
     }
     if (m.role === 'belum_terdaftar') { if (typeof aiChatReset === 'function') aiChatReset(true); $('navbar').hidden = true; $('cEmail').textContent = m.email; return show('vClaim'); }
-    if (m.role === 'admin') { if (typeof aiChatReset === 'function') aiChatReset(true); $('btnBell').hidden = false; $('btnBell').title = 'Kelola pengumuman'; $('lpBack').hidden = false; buildNav('admin'); show('vAdmin'); pushSinkron(); catatNav({ r: 'a', v: 'pHome' }, true); return goAdmin('pHome'); }
-    if (m.role === 'wali') { if (typeof aiChatReset === 'function') aiChatReset(true); buildNav('wali'); show('vAdmin'); $('lpBack').hidden = true; pushSinkron(); catatNav({ r: 'a', v: 'pLapor' }, true); return goAdmin('pLapor'); } // wali kelas: hanya laporan kelasnya
+    if (m.role === 'admin') { if (typeof aiChatReset === 'function') aiChatReset(true); $('btnBell').hidden = false; $('btnBell').title = 'Kelola pengumuman'; $('lpBack').hidden = false; buildNav('admin'); show('vAdmin'); pushSinkron(); catatNav({ r: 'a', v: 'pHome' }, true); const p = goAdmin('pHome'); if (typeof tourCekMulai === 'function') tourCekMulai(m); return p; }
+    if (m.role === 'wali') { if (typeof aiChatReset === 'function') aiChatReset(true); buildNav('wali'); show('vAdmin'); $('lpBack').hidden = true; pushSinkron(); catatNav({ r: 'a', v: 'pLapor' }, true); const p = goAdmin('pLapor'); if (typeof tourCekMulai === 'function') tourCekMulai(m); return p; } // wali kelas: hanya laporan kelasnya
     salam($('sHello'), greet() + ', ' + m.nama.split(' ')[0]);
     $('sInfo').textContent = 'Kelas ' + m.kelas + (m.role === 'ketua' ? ' · Ketua kelas' : '') + (m.jabatan || []).map(j => ' · ' + (JAB_NAMA[j] || j)).join('');
     $('sTugasMode').hidden = !bisaBantuTugas(m);
     buildNav(bisaBantuTugas(m) ? 'ketua' : 'siswa'); show('vSiswa'); catatNav({ r: 's', v: 'sHome' }, true); goSiswa('sHome'); loadTugasSiswa(); loadPengumumanSiswa();
     pushSinkron(); pushBannerTampil();
     if (typeof aiChatTampil === 'function') aiChatTampil(m);
+    if (typeof tourCekMulai === 'function') tourCekMulai(m);
   }
 
   $('btnClaim').onclick = async () => {
@@ -5470,6 +5537,7 @@
       + '<div id="iaPushWrap"></div>' + baris('Versi halaman', esc(VERSI_WEB)) + baris('Versi server', r.versi ? esc(r.versi) + (r.versi === VERSI_WEB ? '' : ' <span class="tag warn">beda</span>') : '<span class="late">lama (deploy ulang)</span>');
   };
   $('iaTutup').onclick = () => $('dlgAkunInfo').close();
+  if ($('iaTour')) $('iaTour').onclick = () => { $('dlgAkunInfo').close(); if (typeof tourMulai === 'function' && me) tourMulai(me, true); };
   $('iaMuat').onclick = async () => {
     try { Object.keys(localStorage).filter(k => k.indexOf('cache_') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
     try { if ('serviceWorker' in navigator) (await navigator.serviceWorker.getRegistrations()).forEach(x => x.unregister()); if (window.caches) (await caches.keys()).forEach(k => caches.delete(k)); } catch (e) {}
@@ -6950,6 +7018,172 @@
       if (e.key === 'Escape' && $('aiPanel') && !$('aiPanel').hidden) { aiChatBuka(false); fab.focus(); }
     });
   })();
+
+  /* ---------------- Walkthrough / Panduan pertama kali (1x per akun setelah update) ---------------- */
+  const TOUR_VER = 'v1';
+  let tourSteps = [], tourIdx = 0, tourAktif = false, tourTimer = null, tourDijadwal = '';
+  const tourKunci = m => 'zl_tour_' + TOUR_VER + '_' + String((m && m.email) || 'guest').toLowerCase();
+  const tourSudah = m => { try { return localStorage.getItem(tourKunci(m)) === '1'; } catch (e) { return false; } };
+  const tourTandai = m => { try { if (m) localStorage.setItem(tourKunci(m), '1'); } catch (e) {} };
+  const tourElTerlihat = sel => {
+    if (!sel) return null;
+    const el = typeof sel === 'function' ? sel() : document.querySelector(sel);
+    if (!el || el.hidden) return null;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return null;
+    const rc = el.getBoundingClientRect();
+    return rc.width > 0 && rc.height > 0 ? el : null;
+  };
+  function tourBangunLangkah(m) {
+    const namaDepan = String((m && m.nama) || '').trim().split(/\s+/)[0];
+    const sapa = namaDepan ? `Halo, ${namaDepan}! ` : 'Halo! ';
+    if (m.role === 'admin') {
+      return [
+        { title: 'Selamat datang di Zidan Labs!', body: `${sapa}Yuk kenalan singkat sama tampilan & menu utama guru. Cuma butuh beberapa detik — kamu bisa klik "Lewati" kapan saja.` },
+        { sel: '#nav [data-go="pTugas"]', title: 'Kelola Tugas & Penilaian', body: 'Buat tugas baru, cek siapa yang sudah kumpul, nilai karya siswa, rilis nilai, hingga minta revisi langsung dari sini.' },
+        { sel: '#nav [data-go="pNilai"]', title: 'Kehadiran & Matriks Nilai', body: 'Pantau rekap nilai ala spreadsheet lengkap dengan bobot KKM, impor nilai Excel STS/SAS, dan cetak laporan PDF.' },
+        { sel: () => tourElTerlihat('#nav [data-go="pKelas"]') || tourElTerlihat('#nav [data-go="pSiswa"]'), title: 'Kelas Wali & Data Siswa', body: 'Kelola daftar siswa, absensi harian kelas, kas kelas, piket, surat izin/sakit, dan laporan bulanan dalam satu tempat.' },
+        { sel: () => tourElTerlihat('#btnBell') || tourElTerlihat('#avatar'), title: 'Pengumuman & Info Akun', body: 'Kirim pengumuman ke siswa lewat ikon lonceng, dan cek info sistem atau ulangi panduan ini kapan saja dari ikon profil.' }
+      ];
+    }
+    if (m.role === 'wali') {
+      return [
+        { title: 'Selamat datang di Zidan Labs!', body: `${sapa}Berikut panduan singkat untuk memantau perkembangan kelas binaanmu. Kamu bisa klik "Lewati" kapan saja.` },
+        { sel: '#nav [data-go="pLapor"]', title: 'Laporan Kelas', body: 'Pantau ringkasan kehadiran harian, piket, kas kelas, dan cetak laporan bulanan kelasmu dari sini.' },
+        { sel: '#nav [data-go="pSiswa"]', title: 'Daftar & Profil Siswa', body: 'Buka profil perkembangan masing-masing siswa lengkap dengan rekap nilai dan kehadiran. Siap digunakan!' }
+      ];
+    }
+    const pengurus = bisaBantuTugas(m);
+    const list = [
+      { title: 'Selamat datang di Zidan Labs!', body: `${sapa}Biar makin gampang pakai aplikasi ini, yuk kenalan singkat sama menu-menunya. Cuma ~20 detik — atau bisa klik "Lewati".` },
+      { sel: '#nav [data-go="sTugas"]', title: 'Kumpulkan Tugas', body: 'Cek semua tugas aktif & deadline di sini. Kirim link atau upload file dengan cepat.' + (pengurus ? ' Sebagai pengurus, kamu juga bisa buka Rekap kelas untuk bantu teman yang kendala.' : '') },
+      { sel: '#nav [data-go="sNilai"]', title: 'Pantau Nilai & KKM', body: 'Lihat nilai tugas, sumatif, STS, SAS, sampai rata-rata nilai akhirmu otomatis dibanding KKM.' },
+      m.modulKelas
+        ? { sel: '#nav [data-go="sKelas"]', title: 'Kelasku & Kehadiran', body: 'Cek absensi harian, upload surat sakit/izin, jadwal piket, jadwal pelajaran, hingga transparansi kas kelas.' }
+        : { sel: '#nav [data-go="sHadir"]', title: 'Rekap Kehadiran', body: 'Pantau catatan kehadiranmu di setiap mata pelajaran dengan mudah.' }
+    ];
+    if (tourElTerlihat('#aiFab')) {
+      list.push({ sel: '#aiFab', title: 'Tanya Kak Zidan AI', body: 'Bingung cara pakai web atau kurang paham instruksi tugas? Klik Kak Zidan AI kapan saja untuk tanya langsung!' });
+    }
+    list.push({ sel: '#avatar', title: 'Info Akun & Tema', body: 'Klik profil untuk cek info akun, atur notifikasi, atau ulangi panduan ini lagi nanti. Tombol di sebelahnya untuk ganti tema terang/gelap.' });
+    return list;
+  }
+  function tourPosisi() {
+    if (!tourAktif) return;
+    const root = $('tourRoot'), spot = $('tourSpot'), card = $('tourCard');
+    const st = tourSteps[tourIdx];
+    if (!root || !spot || !card || !st) return;
+    const el = tourElTerlihat(st.sel);
+    if (!el) {
+      root.classList.remove('has-spot');
+      spot.hidden = true;
+      card.classList.add('centered');
+      card.style.left = ''; card.style.top = '';
+      return;
+    }
+    const rc0 = el.getBoundingClientRect();
+    const isFixed = getComputedStyle(el).position === 'fixed' || !!el.closest('.navbar, header, .ai-root');
+    if (!isFixed && (rc0.top < 72 || rc0.bottom > innerHeight - 72)) {
+      try { el.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (e) {}
+    }
+    const rc = el.getBoundingClientRect();
+    const pad = 6;
+    const sx = Math.max(4, rc.left - pad), sy = Math.max(4, rc.top - pad);
+    const sw = Math.min(innerWidth - sx - 4, rc.width + pad * 2);
+    const sh = Math.min(innerHeight - sy - 4, rc.height + pad * 2);
+    root.classList.add('has-spot');
+    spot.hidden = false;
+    spot.style.left = sx + 'px'; spot.style.top = sy + 'px';
+    spot.style.width = sw + 'px'; spot.style.height = sh + 'px';
+
+    card.classList.remove('centered');
+    const cw = card.offsetWidth || Math.min(360, innerWidth - 24);
+    const ch = card.offsetHeight || 210;
+    const m = 12;
+    let cx, cy;
+    if (innerWidth >= 960 && rc.right < 300 && innerWidth - rc.right - 16 >= cw) {
+      cx = rc.right + 16;
+      cy = Math.min(Math.max(m, rc.top - 8), innerHeight - ch - m);
+    } else if (innerHeight - (sy + sh) >= ch + 20) {
+      cx = rc.left + rc.width / 2 - cw / 2;
+      cy = sy + sh + 14;
+    } else if (sy >= ch + 20) {
+      cx = rc.left + rc.width / 2 - cw / 2;
+      cy = sy - ch - 14;
+    } else {
+      card.classList.add('centered');
+      card.style.left = ''; card.style.top = '';
+      return;
+    }
+    cx = Math.min(Math.max(m, cx), innerWidth - cw - m);
+    cy = Math.min(Math.max(m, cy), innerHeight - ch - m);
+    card.style.left = cx + 'px';
+    card.style.top = cy + 'px';
+  }
+  function tourRender() {
+    const st = tourSteps[tourIdx];
+    if (!st) return tourTutup(true);
+    $('tourPill').textContent = `Panduan · ${tourIdx + 1}/${tourSteps.length}`;
+    $('tourTitle').textContent = st.title;
+    $('tourBody').textContent = st.body;
+    $('tourDots').innerHTML = tourSteps.map((_, i) => `<i${i === tourIdx ? ' class="on"' : ''}></i>`).join('');
+    $('tourPrev').hidden = tourIdx === 0;
+    $('tourNext').textContent = tourIdx === tourSteps.length - 1 ? 'Mulai pakai!' : 'Lanjut';
+    tourPosisi();
+    requestAnimationFrame(tourPosisi);
+  }
+  function tourTutup(simpan) {
+    clearTimeout(tourTimer); tourTimer = null;
+    tourDijadwal = '';
+    if (simpan && me) tourTandai(me);
+    if (!tourAktif) return;
+    tourAktif = false;
+    $('tourRoot').hidden = true;
+    $('tourRoot').classList.remove('has-spot');
+    $('tourSpot').hidden = true;
+  }
+  function tourMulai(m, paksa) {
+    if (!m || !['siswa', 'ketua', 'admin', 'wali'].includes(m.role)) return;
+    if (!paksa && tourSudah(m)) return;
+    tourSteps = tourBangunLangkah(m);
+    if (!tourSteps.length) return;
+    if ($('aiTeaser')) $('aiTeaser').hidden = true;
+    tourIdx = 0;
+    tourAktif = true;
+    $('tourRoot').hidden = false;
+    tourRender();
+    setTimeout(() => { if ($('tourNext')) $('tourNext').focus(); }, 40);
+  }
+  function tourCekMulai(m) {
+    if (!m || !['siswa', 'ketua', 'admin', 'wali'].includes(m.role)) return;
+    if (tourSudah(m)) return;
+    const key = tourKunci(m);
+    if (tourDijadwal === key || tourAktif) return;
+    tourDijadwal = key;
+    clearTimeout(tourTimer);
+    let coba = 0;
+    const cek = () => {
+      if (!me || tourKunci(me) !== key || tourSudah(me)) return;
+      if (document.querySelector('dialog[open]')) {
+        if (++coba < 120) tourTimer = setTimeout(cek, 500);
+        return;
+      }
+      tourMulai(me, false);
+    };
+    tourTimer = setTimeout(cek, 480);
+  }
+  if ($('tourSkip')) $('tourSkip').onclick = () => tourTutup(true);
+  if ($('tourBackdrop')) $('tourBackdrop').onclick = () => tourTutup(true);
+  if ($('tourPrev')) $('tourPrev').onclick = () => { if (tourIdx > 0) { tourIdx--; tourRender(); } };
+  if ($('tourNext')) $('tourNext').onclick = () => { if (tourIdx < tourSteps.length - 1) { tourIdx++; tourRender(); } else tourTutup(true); };
+  window.addEventListener('resize', () => { if (tourAktif) tourPosisi(); });
+  window.addEventListener('scroll', () => { if (tourAktif) tourPosisi(); }, { passive: true });
+  document.addEventListener('keydown', e => {
+    if (!tourAktif) return;
+    if (e.key === 'Escape') { e.preventDefault(); tourTutup(true); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); $('tourNext').click(); }
+    else if (e.key === 'ArrowLeft' && tourIdx > 0) { e.preventDefault(); $('tourPrev').click(); }
+  });
 
   let googleSiap = false;
   function initGoogle() {
