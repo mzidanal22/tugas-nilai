@@ -393,6 +393,26 @@
   .doc-sheets:not(.per-lembar) .doc-sheet:not([hidden]) ~ .doc-sheet:not([hidden]) { margin-top: 16px; padding-top: 12px; border-top: 1px solid #E2E8F0; }
   .doc-sheet .doc-sec { margin-top: 0; padding-top: 0; border-top: 0; }
   .doc-sheet-badge { display: inline-block; font-size: 10.5px; font-weight: 700; color: #334155; background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 4px; padding: 1px 7px; margin-bottom: 4px; }
+  /* ===== Tabel & KPI Kas Kelas (mode terang & gelap di Kelas Wali) ===== */
+  .kas-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+  @media (min-width: 720px) { .kas-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .kas-kpi { border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 13px; background: var(--bg); }
+  .kas-kpi.utama { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+  .kas-kpi .kl { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+  .kas-kpi .kn { font-size: 1.25rem; font-weight: 800; margin: 2px 0; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .kas-kpi .ks { font-size: .76rem; color: var(--muted); }
+  .ktbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin: 8px 0 14px; background: var(--bg); }
+  table.ktbl { width: 100%; border-collapse: collapse; font-size: .86rem; min-width: 520px; }
+  .ktbl th, .ktbl td { padding: 9px 11px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  .ktbl thead th { font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); background: color-mix(in srgb, var(--panel) 85%, var(--bg)); white-space: nowrap; }
+  .ktbl tbody tr:last-child td { border-bottom: 0; }
+  .ktbl tbody tr:hover td { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+  .ktbl tfoot td { font-weight: 700; border-top: 1.5px solid var(--line); border-bottom: 0; background: color-mix(in srgb, var(--panel) 85%, var(--bg)); }
+  .ktbl .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ktbl .ctr { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kas-kat { display: inline-block; font-size: .72rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); margin-right: 6px; vertical-align: middle; }
+  .kas-prog { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 4px; min-width: 72px; }
+  .kas-prog > span { display: block; height: 100%; background: var(--ok); border-radius: 999px; }
   @media print {
     body:not(.cetak-absen) { background: #fff !important; background-image: none !important; color: #000 !important; }
     body:not(.cetak-absen) .doc-paper, body:not(.cetak-absen) .doc-sheets:not(.per-lembar) { border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; font-size: 11.5px; }
@@ -1121,10 +1141,6 @@
     <div id="pKelas" hidden>
       <div class="row"><h1 style="margin:0">Kelas wali</h1><button class="ghost small" id="kmBack" type="button">← Beranda</button></div>
       <div id="pKelasBody"></div>
-    </div>
-
-    <div id="pLapKelas" hidden>
-      <div id="pLapKelasBody"></div>
     </div>
 
     <div id="pLapor" hidden>
@@ -3601,20 +3617,25 @@
       $('lpBody').innerHTML = '<div class="cards-grid">' + r.kelas.map(lpKartu).join('') + '</div>';
     } catch (e) { $('lpBody').innerHTML = ''; msg('adminMsg', e.message); }
   }
+  let lbKelasAuto = '', lbPresetAuto = '';
   async function loadLaporan() {
     $('lpTitle').textContent = 'Laporan kelas';
     $('lpBulan').hidden = false; $('lpMingguWrap').hidden = true; $('lpModeWa').hidden = false;
     let daftar = me && me.role === 'wali' ? (me.kelasWali || []) : (kelasModulList && kelasModulList.length ? kelasModulList : []);
     if (!daftar.length && lpData && lpData.kelas) daftar = lpData.kelas.filter(k => k.harian).map(k => k.kelas);
     if (!daftar.length && opsi && opsi.kelas) daftar = opsi.kelas.map(k => k.nama);
-    const cur = $('lbKelas').value;
+    if (!daftar.length && kelasData && kelasData.kelas) daftar = [kelasData.kelas];
+    const cur = lbKelasAuto && daftar.includes(lbKelasAuto) ? lbKelasAuto : $('lbKelas').value;
+    lbKelasAuto = '';
     $('lbKelas').innerHTML = daftar.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
     if (cur && daftar.includes(cur)) $('lbKelas').value = cur;
     if (!$('lbBulan').value) $('lbBulan').value = hariIni().slice(0, 7);
     if (!$('lbDari').value || !$('lbSampai').value) lbIsiSemester();
     lbSyncMode();
-    if ($('lbKelas').value) await lbTampilkan();
-    else $('lbIsi').innerHTML = '<div class="panel"><p class="muted" style="margin:0">Belum ada kelas aktif yang bisa dibuatkan laporan.</p></div>';
+    if ($('lbKelas').value) {
+      await lbTampilkan();
+      if (lbPresetAuto) { const pr = lbPresetAuto; lbPresetAuto = ''; lbTerapkanPreset(pr); }
+    } else $('lbIsi').innerHTML = '<div class="panel"><p class="muted" style="margin:0">Belum ada kelas aktif yang bisa dibuatkan laporan.</p></div>';
   }
   $('lpSampai').onchange = loadMingguan;
   $('lpBack').onclick = () => goAdmin('pHome');
@@ -4065,25 +4086,100 @@
     return `<div class="panel"><h2>Kehadiranku</h2>${kepala}${warn}${hari}</div>`;
   }
   const rp = n => (Number(n) < 0 ? '-' : '') + 'Rp ' + Math.abs(Number(n) || 0).toLocaleString('id-ID');
-  function kasHtml(r) { // kas kelas: saldo, status iuran sendiri, pengeluaran, laporan bulanan
+  function kasKetBadge(raw) {
+    const s = String(raw || '').trim(), m = /^\[([^\]]{1,30})\]\s*(.*)$/.exec(s);
+    return m ? `<span class="kas-kat">${esc(m[1])}</span>${esc(m[2] || s)}` : esc(s);
+  }
+  function kasHtml(r) { // kas kelas: kartu KPI, tabel iuran, tabel pengeluaran, tabel pemasukan lain, & ringkasan bulanan
     const k = r.kas; if (!k) return '';
-    const cek = k.cek ? `<div class="muted">Terakhir dicocokkan dengan uang fisik: ${esc(tglIndo(k.cek.tanggal))} · ${k.cek.cocok ? 'cocok' : k.izin ? 'selisih ' + rp(k.cek.selisih) + (k.cek.selisih < 0 ? ' (uang kurang)' : ' (uang lebih)') : 'belum cocok, sedang diperiksa'}</div>` : '<div class="muted">Belum pernah dicocokkan dengan uang fisik.</div>';
-    const tombol = k.izin ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"><button class="small" type="button" data-kcatat="1">Catat transaksi</button><button class="ghost small" type="button" data-kiuran="1">Iuran siswa</button><button class="ghost small" type="button" data-kriwayat="1">Riwayat dan cek saldo</button></div>' : '';
-    const saya = k.saya && k.saya.length ? '<h3 style="margin:14px 0 4px">Iuranmu</h3>' + k.saya.map(i => item(esc(i.judul), `${rp(i.nominal)} per siswa`, '',
-      `<span class="tag ${i.status === 'lunas' ? 'ok' : i.status === 'kurang' ? 'warn' : 'bad'}">${i.status === 'lunas' ? 'Lunas' : i.status === 'kurang' ? 'Kurang ' + rp(i.nominal - i.dibayar) : 'Belum bayar'}</span>`)).join('') : '';
-    const keluar = '<h3 style="margin:14px 0 4px">Pengeluaran terakhir</h3>' + (k.pengeluaran.length ? k.pengeluaran.map(x => item(esc(tglIndo(x.tanggal)), esc(x.ket), `<div>${vTag('kas', x.id)}</div>${vAlasan('kas', x.id)}${vAksi('kas', x.id)}`,
-      `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><strong>${rp(x.jumlah)}</strong>${x.adaNota ? `<button class="ghost small" type="button" data-knota="${esc(x.id)}">Nota</button>` : ''}</div>`)).join('') : '<p class="muted">Belum ada pengeluaran.</p>');
-    const lain = k.lain.length ? '<h3 style="margin:14px 0 4px">Pemasukan lain</h3>' + k.lain.map(x => item(esc(tglIndo(x.tanggal)), esc(x.ket), `<div>${vTag('kas', x.id)}</div>${vAlasan('kas', x.id)}${vAksi('kas', x.id)}`, `<strong>${rp(x.jumlah)}</strong>`)).join('') : '';
-    const bulanan = `<h3 style="margin:14px 0 4px">Laporan bulanan</h3><div class="bar"><input id="kasBln" type="month" value="${esc(k.bulan)}" style="width:auto;margin:0" aria-label="Bulan"><button class="ghost small" type="button" data-kbulan="1">Lihat</button></div><div id="kasBulan"></div>`;
-    return `<div class="panel"><h2>Kas kelas</h2><div style="font-size:1.8rem;font-weight:700">${rp(k.saldo)}</div><div class="muted">Saldo kas saat ini</div>`
-      + `<div class="muted" style="margin-top:6px">Bulan ini: masuk ${rp(k.masukBulan)}, keluar ${rp(k.keluarBulan)}</div>${cek}${tombol}${saya}${keluar}${lain}${bulanan}</div>`;
+    const cekTeks = k.cek
+      ? (k.cek.cocok ? '✓ Cocok' : (k.izin ? 'Selisih ' + rp(k.cek.selisih) : 'Diperiksa'))
+      : 'Belum dicek';
+    const cekSub = k.cek
+      ? `${tglPendek(k.cek.tanggal)}${!k.cek.cocok && k.izin ? (k.cek.selisih < 0 ? ' · kurang' : ' · lebih') : ''}`
+      : 'Cocokkan uang fisik';
+    const kpis = `<div class="kas-kpis">
+      <div class="kas-kpi utama"><div class="kl">Saldo saat ini</div><div class="kn">${rp(k.saldo)}</div><div class="ks">Total masuk ${rp(k.totalMasuk)}</div></div>
+      <div class="kas-kpi"><div class="kl">Masuk bulan ini</div><div class="kn">${rp(k.masukBulan)}</div><div class="ks">${esc(laBlnNama(k.bulan))}</div></div>
+      <div class="kas-kpi"><div class="kl">Keluar bulan ini</div><div class="kn">${rp(k.keluarBulan)}</div><div class="ks">Total keluar ${rp(k.totalKeluar)}</div></div>
+      <div class="kas-kpi"><div class="kl">Cek uang fisik</div><div class="kn" style="font-size:1.05rem">${esc(cekTeks)}</div><div class="ks">${esc(cekSub)}</div></div>
+    </div>`;
+
+    const tombolList = [];
+    if (k.izin) {
+      tombolList.push('<button class="small" type="button" data-kcatat="1">+ Catat transaksi</button>');
+      tombolList.push('<button class="ghost small" type="button" data-kiuran="1">Iuran siswa</button>');
+      tombolList.push('<button class="ghost small" type="button" data-kriwayat="1">Riwayat &amp; cek saldo</button>');
+    }
+    if (me && (me.role === 'admin' || me.role === 'wali')) {
+      tombolList.push('<button class="ghost small" type="button" data-lapkas="1">Laporan kas PDF</button>');
+    }
+    const tombol = tombolList.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px">${tombolList.join('')}</div>` : '';
+
+    // Tabel 1 (Siswa): Iuranmu
+    const saya = k.saya && k.saya.length
+      ? `<div class="panel"><h3 style="margin:0 0 8px">Iuranmu</h3><div class="ktbl-wrap"><table class="ktbl">
+          <thead><tr><th>Nama Iuran</th><th class="num">Nominal</th><th class="num">Sudah Dibayar</th><th class="ctr">Status</th></tr></thead>
+          <tbody>${k.saya.map(i => `<tr><td><strong>${esc(i.judul)}</strong></td><td class="num">${rp(i.nominal)}</td><td class="num">${rp(i.dibayar)}</td><td class="ctr"><span class="tag ${i.status === 'lunas' ? 'ok' : i.status === 'kurang' ? 'warn' : 'bad'}">${i.status === 'lunas' ? 'Lunas' : i.status === 'kurang' ? 'Kurang ' + rp(i.nominal - i.dibayar) : 'Belum bayar'}</span></td></tr>`).join('')}</tbody>
+        </table></div></div>` : '';
+
+    // Tabel 2: Status Iuran Kelas (dengan 1-klik Catat ke iuran terkait!)
+    const iuranList = k.iuran || [];
+    const iuranPanel = `<div class="panel"><div class="row" style="margin-bottom:6px"><h3 style="margin:0">Status iuran kelas</h3>${k.izin ? '<button class="ghost small" type="button" data-kiuran="1">Kelola iuran</button>' : ''}</div>`
+      + (iuranList.length
+        ? `<div class="ktbl-wrap"><table class="ktbl">
+            <thead><tr><th class="ctr" style="width:36px">No</th><th>Nama Iuran</th><th class="num">Nominal</th><th style="min-width:128px">Lunas</th><th class="num">Terkumpul</th>${k.izin ? '<th class="ctr" style="width:82px">Aksi</th>' : ''}</tr></thead>
+            <tbody>${iuranList.map((i, idx) => {
+              const pct = i.jumlahSiswa ? Math.round(i.lunas / i.jumlahSiswa * 100) : 0;
+              const cls = pct === 100 ? 'ok' : pct >= 70 ? 'warn' : 'bad';
+              return `<tr><td class="ctr muted">${idx + 1}</td><td><strong>${esc(i.judul)}</strong></td><td class="num">${rp(i.nominal)}</td><td><span class="tag ${cls}">${i.lunas}/${i.jumlahSiswa} (${pct}%)</span><div class="kas-prog"><span style="width:${pct}%"></span></div></td><td class="num"><strong>${rp(i.terkumpul)}</strong><div class="muted" style="font-size:.74rem">dari ${rp(i.target)}</div></td>${k.izin ? `<td class="ctr"><button class="ghost small" type="button" data-kiuranid="${esc(i.id)}">Catat</button></td>` : ''}</tr>`;
+            }).join('')}</tbody>
+          </table></div>`
+        : '<p class="muted" style="margin:4px 0 0">Belum ada iuran kas di kelas ini.</p>') + '</div>';
+
+    // Tabel 3: Pengeluaran Terakhir
+    const totKel = k.pengeluaran.reduce((s, x) => s + Number(x.jumlah || 0), 0);
+    const keluarPanel = `<div class="panel"><div class="row" style="margin-bottom:6px"><h3 style="margin:0">Pengeluaran terakhir</h3>${k.izin ? '<button class="ghost small" type="button" data-kcatat="1">+ Catat pengeluaran</button>' : ''}</div>`
+      + (k.pengeluaran.length
+        ? `<div class="ktbl-wrap"><table class="ktbl">
+            <thead><tr><th style="width:118px">Tanggal</th><th>Kategori &amp; Keterangan</th><th class="num">Nominal</th><th>Validasi</th><th class="ctr" style="width:84px">Bukti</th></tr></thead>
+            <tbody>${k.pengeluaran.map(x => `<tr><td style="white-space:nowrap">${esc(tglPendek(x.tanggal))}</td><td>${kasKetBadge(x.ket)}</td><td class="num"><strong>${rp(x.jumlah)}</strong></td><td>${vTag('kas', x.id) || '<span class="muted">–</span>'}${vAlasan('kas', x.id)}${vAksi('kas', x.id)}</td><td class="ctr">${x.adaNota ? `<button class="ghost small" type="button" data-knota="${esc(x.id)}">Nota</button>` : '<span class="muted">–</span>'}</td></tr>`).join('')}</tbody>
+            <tfoot><tr><td colspan="2" style="text-align:right">Total (${k.pengeluaran.length} transaksi terakhir)</td><td class="num">${rp(totKel)}</td><td colspan="2"></td></tr></tfoot>
+          </table></div>`
+        : '<p class="muted" style="margin:4px 0 0">Belum ada pengeluaran kas.</p>') + '</div>';
+
+    // Tabel 4: Pemasukan Lain (jika ada)
+    const lainPanel = k.lain.length
+      ? `<div class="panel"><h3 style="margin:0 0 8px">Pemasukan lain (di luar iuran)</h3><div class="ktbl-wrap"><table class="ktbl">
+          <thead><tr><th style="width:118px">Tanggal</th><th>Keterangan</th><th class="num">Nominal</th><th>Validasi</th></tr></thead>
+          <tbody>${k.lain.map(x => `<tr><td style="white-space:nowrap">${esc(tglPendek(x.tanggal))}</td><td>${esc(x.ket)}</td><td class="num"><strong>${rp(x.jumlah)}</strong></td><td>${vTag('kas', x.id) || '<span class="muted">–</span>'}${vAlasan('kas', x.id)}${vAksi('kas', x.id)}</td></tr>`).join('')}</tbody>
+        </table></div></div>` : '';
+
+    // Panel 5: Ringkasan Kas Bulanan cepat
+    const bulananPanel = `<div class="panel"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">Ringkasan kas per bulan</h3><div class="bar" style="margin:0"><input id="kasBln" type="month" value="${esc(k.bulan)}" style="width:auto;margin:0" aria-label="Bulan"><button class="small" type="button" data-kbulan="1">Tampilkan</button></div></div><div id="kasBulan"><p class="muted" style="margin:0">Pilih bulan lalu klik <strong>Tampilkan</strong> untuk melihat rekap kas bulan tersebut.</p></div></div>`;
+
+    return `<div class="panel"><div class="row"><h2 style="margin:0">Kas kelas</h2></div>${kpis}${tombol}</div>${saya}${iuranPanel}${keluarPanel}${lainPanel}${bulananPanel}`;
   }
   function kasBulanHtml(r) {
-    const baris = (a, b, c) => item(a, b, '', c || '');
-    return baris('Saldo awal', rp(r.saldoAwal)) + baris('Pemasukan iuran', rp(r.masukIuran)) + baris('Pemasukan lain', rp(r.masukLain)) + baris('Pengeluaran', rp(r.keluar)) + baris('Saldo akhir', `<strong>${rp(r.saldoAkhir)}</strong>`)
-      + (r.pengeluaran.length ? '<h3 style="margin:14px 0 4px">Pengeluaran bulan ini</h3>' + r.pengeluaran.map(x => item(esc(tglIndo(x.tanggal)), esc(x.ket), '', `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><strong>${rp(x.jumlah)}</strong>${x.adaNota ? `<button class="ghost small" type="button" data-knota="${esc(x.id)}">Nota</button>` : ''}</div>`)).join('') : '')
-      + (r.iuran.length ? '<h3 style="margin:14px 0 4px">Iuran</h3>' + r.iuran.map(i => item(esc(i.judul), `${i.lunas} dari ${i.jumlahSiswa} siswa lunas`, `<div class="muted">Terkumpul ${rp(i.terkumpul)} dari ${rp(i.target)}</div>`, '')).join('') : '')
-      + (r.dibatalkan ? `<div class="muted" style="margin-top:8px">${r.dibatalkan} transaksi dibatalkan bulan ini (tidak dihitung).</div>` : '');
+    const kpis = `<div class="kas-kpis">
+      <div class="kas-kpi"><div class="kl">Saldo awal</div><div class="kn">${rp(r.saldoAwal)}</div><div class="ks">Awal bulan</div></div>
+      <div class="kas-kpi"><div class="kl">+ Pemasukan</div><div class="kn">${rp((r.masukIuran || 0) + (r.masukLain || 0))}</div><div class="ks">Iuran ${rp(r.masukIuran)}${r.masukLain ? ' · Lain ' + rp(r.masukLain) : ''}</div></div>
+      <div class="kas-kpi"><div class="kl">− Pengeluaran</div><div class="kn">${rp(r.keluar)}</div><div class="ks">${r.pengeluaran.length} transaksi</div></div>
+      <div class="kas-kpi utama"><div class="kl">= Saldo akhir</div><div class="kn">${rp(r.saldoAkhir)}</div><div class="ks">Akhir periode</div></div>
+    </div>`;
+    const pengTbl = r.pengeluaran.length
+      ? `<h4 style="margin:12px 0 4px">Pengeluaran bulan ini</h4><div class="ktbl-wrap"><table class="ktbl">
+          <thead><tr><th style="width:118px">Tanggal</th><th>Kategori &amp; Keterangan</th><th class="num">Nominal</th><th class="ctr" style="width:84px">Bukti</th></tr></thead>
+          <tbody>${r.pengeluaran.map(x => `<tr><td style="white-space:nowrap">${esc(tglPendek(x.tanggal))}</td><td>${kasKetBadge(x.ket)}</td><td class="num"><strong>${rp(x.jumlah)}</strong></td><td class="ctr">${x.adaNota ? `<button class="ghost small" type="button" data-knota="${esc(x.id)}">Nota</button>` : '<span class="muted">–</span>'}</td></tr>`).join('')}</tbody>
+          <tfoot><tr><td colspan="2" style="text-align:right">Total pengeluaran</td><td class="num">${rp(r.keluar)}</td><td></td></tr></tfoot>
+        </table></div>`
+      : '<p class="muted" style="margin:8px 0">Tidak ada pengeluaran pada bulan ini.</p>';
+    const iurTbl = r.iuran.length
+      ? `<h4 style="margin:12px 0 4px">Status iuran</h4><div class="ktbl-wrap"><table class="ktbl">
+          <thead><tr><th>Nama Iuran</th><th class="ctr">Lunas</th><th class="num">Terkumpul</th><th class="num">Target</th></tr></thead>
+          <tbody>${r.iuran.map(i => `<tr><td><strong>${esc(i.judul)}</strong></td><td class="ctr">${i.lunas}/${i.jumlahSiswa} siswa</td><td class="num"><strong>${rp(i.terkumpul)}</strong></td><td class="num">${rp(i.target)}</td></tr>`).join('')}</tbody>
+        </table></div>` : '';
+    return kpis + pengTbl + iurTbl + (r.dibatalkan ? `<div class="muted" style="margin-top:8px">${r.dibatalkan} transaksi dibatalkan bulan ini (tidak dihitung).</div>` : '');
   }
   function jadwalHtml(r) { // jadwal pelajaran + seragam (dibaca semua), tombol briefing dan atur jadwal untuk yang berizin
     const j = r.jadwal; if (!j) return '';
@@ -4441,9 +4537,11 @@
     if (d.jwfoto) return bukaJadwalFoto();
     if (d.ktab) { kelasTab = d.ktab; $(kelasEl).innerHTML = kelasHalaman(kelasData); const isi = $(kelasEl).querySelector('.kpanel'); anim(isi); M.content(isi); const t = $(kelasEl).querySelector('.ftab.on'); if (t) { M.popBtn(t); t.focus(); } window.scrollTo({ top: 0 }); return; }
     if (d.lapkelas) return bukaLapKelas();
+    if (d.lapkas) return bukaLapKelas('kas');
     if (d.atur) return bukaAturKelas();
     if (d.kcatat) return bukaKasTrx();
     if (d.kiuran) return bukaIuran();
+    if (d.kiuranid) return bukaIuran(d.kiuranid);
     if (d.kriwayat) return bukaKasRiwayat();
     if (d.knota) return lihatNota(d.knota);
     if (d.vterima) return vSet(d.vterima, 'diterima');
@@ -4831,10 +4929,10 @@
     try { const r = await api('kasSiswaDetail', { kelas: kelasData.kelas }); iuSisList = r.siswa || []; gambarSiswaIuranList(); }
     catch (e) { $('iuSisDaftar').innerHTML = ''; $('iuErr').textContent = e.message; }
   }
-  async function bukaIuran() {
+  async function bukaIuran(pilihId) {
     try { await muatKas(); } catch (e) { toast(e.message, true); return; }
     iuMode = 'iuran'; iuSisAktif = null;
-    isiIuSel(); $('iuErr').textContent = ''; $('iuCari').value = ''; iuHanyaBelum = false; $('iuTgl').value = hariIni(); $('iuTgl').max = hariIni();
+    isiIuSel(pilihId); $('iuErr').textContent = ''; $('iuCari').value = ''; iuHanyaBelum = false; $('iuTgl').value = hariIni(); $('iuTgl').max = hariIni();
     $('iuFormBaru').hidden = kk.iuran.length > 0; $('iuJudul').value = ''; $('iuNominal').value = ''; $('iuMinggu').value = '1';
     if (!$('dlgIuran').open) $('dlgIuran').showModal();
     syncIuMode(); await muatDetailIuran();
@@ -5032,9 +5130,16 @@
     try { lapData = await api('laporanKelas', { kelas: lapState.kelas, mode: lapState.mode, tanggal: lapState.tanggal, bulan: lapState.bulan }); el.innerHTML = lapHtml(lapData); }
     catch (e) { el.innerHTML = galat(e.message || 'Coba lagi sebentar.', 'lap'); }
   }
-  function bukaLapKelas() {
-    lapState.kelas = me.role === 'admin' && kelasData ? kelasData.kelas : undefined;
-    if (me.role === 'admin') goAdmin('pLapKelas'); else goSiswa('sLapKelas');
+  function bukaLapKelas(preset) {
+    if (me.role === 'admin' || me.role === 'wali') {
+      lbKelasAuto = kelasData ? kelasData.kelas : '';
+      lbPresetAuto = typeof preset === 'string' ? preset : '';
+      lbMode = 'bulan';
+      return goAdmin('pLapor');
+    }
+    lapState.kelas = undefined;
+    lapState.mode = 'bulan';
+    goSiswa('sLapKelas');
   }
   function lapGeser(arah) {
     if (lapState.mode === 'bulan') { const [y, m] = lapState.bulan.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + arah, 1)); lapState.bulan = d.toISOString().slice(0, 7); }
@@ -5050,7 +5155,7 @@
     if (d.lcetak) return window.print();
     if (d.lback) return me.role === 'admin' ? goAdmin('pKelas') : goSiswa('sKelas');
   }
-  $('sLapKelasBody').onclick = $('pLapKelasBody').onclick = lapKlik;
+  $('sLapKelasBody').onclick = lapKlik;
 
   /* ---------------- Class briefing (teks harian untuk WhatsApp channel kelas) dan jadwal pelajaran ---------------- */
   const KECIL = { a: 'ᴀ', b: 'ʙ', c: 'ᴄ', d: 'ᴅ', e: 'ᴇ', f: 'ꜰ', g: 'ɢ', h: 'ʜ', i: 'ɪ', j: 'ᴊ', k: 'ᴋ', l: 'ʟ', m: 'ᴍ', n: 'ɴ', o: 'ᴏ', p: 'ᴘ', q: 'ǫ', r: 'ʀ', s: 'ꜱ', t: 'ᴛ', u: 'ᴜ', v: 'ᴠ', w: 'ᴡ', x: 'x', y: 'ʏ', z: 'ᴢ' };
@@ -5990,12 +6095,13 @@
 
   /* ---------------- Admin ---------------- */
   function tab(id) {
-    ['pHome', 'pTugas', 'pRekap', 'pNilai', 'pSiswa', 'pInfo', 'pAbsen', 'pProfil', 'pLapor', 'pKelas', 'pLapKelas'].forEach(p => $(p).hidden = p !== id);
+    ['pHome', 'pTugas', 'pRekap', 'pNilai', 'pSiswa', 'pInfo', 'pAbsen', 'pProfil', 'pLapor', 'pKelas'].forEach(p => $(p).hidden = p !== id);
     setActive(id); msg('adminMsg'); window.scrollTo(0, 0); anim($(id));
   }
   function goAdmin(id) {
+    if (id === 'pLapKelas') id = 'pLapor';
     tab(id); catatNav({ r: 'a', v: id });
-    return ({ pHome: loadDash, pTugas: loadTugasAdmin, pNilai: loadNilaiOpsi, pAbsen: loadAbsenOpsi, pSiswa: loadSiswa, pInfo: loadInfo, pLapor: loadLaporan, pKelas: () => loadKelas('pKelasBody', kelasData && kelasData.kelas), pLapKelas: () => loadLapKelas('pLapKelasBody') })[id](); // nilai balik boleh diabaikan (sebagian besar pemanggil tidak menunggunya) atau di-await kalau perlu urut
+    return ({ pHome: loadDash, pTugas: loadTugasAdmin, pNilai: loadNilaiOpsi, pAbsen: loadAbsenOpsi, pSiswa: loadSiswa, pInfo: loadInfo, pLapor: loadLaporan, pKelas: () => loadKelas('pKelasBody', kelasData && kelasData.kelas) })[id](); // nilai balik boleh diabaikan (sebagian besar pemanggil tidak menunggunya) atau di-await kalau perlu urut
   }
 
   function drawTugasAdmin() {
