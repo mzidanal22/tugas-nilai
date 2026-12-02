@@ -768,6 +768,139 @@
     body.has-nav main, main { margin-left: 0 !important; padding: 0 !important; max-width: none !important; }
     body.has-nav header, body.has-nav .navbar, .side-brand, .side-foot { display: none !important; }
   }
+
+  /* ===== Chatbot Asisten AI Siswa (mengambang + teaser popup) ===== */
+  .ai-root { position: fixed; right: 20px; bottom: 20px; z-index: 45; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+  .ai-root > * { pointer-events: auto; }
+  .ai-teaser {
+    position: relative; display: flex; align-items: flex-start; gap: 8px; max-width: 265px;
+    background: var(--panel); color: var(--ink); border: 2px solid var(--edge); border-radius: 16px;
+    padding: 10px 12px 10px 14px; box-shadow: 4px 4px 0 var(--shd); cursor: pointer;
+    font-size: .88rem; line-height: 1.35; font-weight: 600;
+    animation: aiPopIn .28s cubic-bezier(.16, 1, .3, 1) both;
+  }
+  .ai-teaser::after {
+    content: ''; position: absolute; right: 22px; bottom: -8px; width: 12px; height: 12px;
+    background: var(--panel); border-right: 2px solid var(--edge); border-bottom: 2px solid var(--edge);
+    transform: rotate(45deg);
+  }
+  .ai-teaser-txt { flex: 1; }
+  .ai-teaser-txt b { color: var(--ok); font-weight: 800; }
+  .ai-teaser-x {
+    flex: none; min-height: 24px; width: 24px; height: 24px; padding: 0; border-radius: 99px;
+    border: 1.5px solid var(--line); background: var(--bg); color: var(--muted); box-shadow: none;
+    font-size: .78rem; line-height: 1; display: grid; place-items: center;
+  }
+  .ai-teaser-x:hover { color: var(--ink); border-color: var(--edge); transform: none !important; box-shadow: none !important; }
+  .ai-fab {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 18px 0 15px;
+    border-radius: 99px; background: var(--lime); color: var(--lime-ink);
+    border: 2px solid var(--shd); box-shadow: 4px 4px 0 var(--shd);
+    font-weight: 800; font-size: .95rem; letter-spacing: -.01em;
+  }
+  .ai-fab svg { width: 20px; height: 20px; flex: none; }
+  .ai-panel {
+    position: absolute; right: 0; bottom: 62px; width: min(390px, calc(100vw - 28px));
+    height: min(540px, calc(100dvh - 110px)); display: flex; flex-direction: column; overflow: hidden;
+    background: var(--panel); color: var(--ink); border: 2px solid var(--edge); border-radius: 20px;
+    box-shadow: 6px 6px 0 var(--shd); overscroll-behavior: contain;
+    animation: aiPopIn .22s cubic-bezier(.16, 1, .3, 1) both;
+  }
+  .ai-head {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+    background: var(--panel); border-bottom: 2px solid var(--line); flex: none;
+  }
+  .ai-badge {
+    width: 36px; height: 36px; border-radius: 12px; flex: none; display: grid; place-items: center;
+    background: var(--lime); color: var(--lime-ink); border: 2px solid var(--shd); box-shadow: 2px 2px 0 var(--shd);
+  }
+  .ai-badge svg { width: 20px; height: 20px; }
+  .ai-head-info { flex: 1; min-width: 0; }
+  .ai-head-info strong { display: block; font-size: .98rem; line-height: 1.15; }
+  .ai-head-info span { display: block; font-size: .78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ai-head-acts { display: flex; gap: 6px; flex: none; }
+  .ai-ibtn {
+    min-height: 32px; width: 32px; height: 32px; padding: 0; border-radius: 10px;
+    background: var(--bg); color: var(--ink); border: 1.5px solid var(--edge); box-shadow: none;
+    display: grid; place-items: center; font-size: .9rem; font-weight: 700;
+  }
+  .ai-ibtn:hover { background: var(--lime); color: var(--lime-ink); border-color: var(--shd); transform: none !important; box-shadow: none !important; }
+  .ai-ctx {
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    background: var(--bg); border-bottom: 1px solid var(--line); flex: none; font-size: .82rem;
+  }
+  .ai-ctx label { margin: 0; font-size: .78rem; color: var(--muted); white-space: nowrap; }
+  .ai-ctx select {
+    flex: 1; min-width: 0; width: 100%; padding: 5px 8px; margin: 0; font-size: .82rem;
+    border-radius: 8px; border-width: 1.5px; min-height: 32px;
+  }
+  .ai-msgs {
+    flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px;
+    background: var(--panel); overscroll-behavior: contain;
+  }
+  .ai-m {
+    max-width: 88%; padding: 10px 13px; border-radius: 16px; font-size: .9rem; line-height: 1.48;
+    word-wrap: break-word; overflow-wrap: anywhere;
+  }
+  .ai-m.bot {
+    align-self: flex-start; background: var(--bg); color: var(--ink);
+    border: 1.5px solid var(--edge); border-bottom-left-radius: 5px;
+  }
+  .ai-m.user {
+    align-self: flex-end; background: var(--accent); color: var(--accent-ink);
+    border: 1.5px solid var(--shd); border-bottom-right-radius: 5px; font-weight: 500;
+  }
+  .ai-m.err {
+    align-self: flex-start; background: var(--panel); color: var(--bad);
+    border: 1.5px solid var(--bad); border-bottom-left-radius: 5px; font-size: .85rem; font-weight: 600;
+  }
+  .ai-m p { margin: 0 0 6px; max-width: none; }
+  .ai-m p:last-child { margin-bottom: 0; }
+  .ai-m ul, .ai-m ol { margin: 4px 0 6px; padding-left: 1.25rem; }
+  .ai-m ul:last-child, .ai-m ol:last-child { margin-bottom: 0; }
+  .ai-m li { margin: 2px 0; }
+  .ai-m code { font-family: ui-monospace, Consolas, monospace; font-size: .84em; padding: 1px 5px; border-radius: 5px; background: color-mix(in srgb, var(--edge) 14%, transparent); }
+  .ai-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .ai-qbtn {
+    min-height: 32px; padding: 6px 11px; border-radius: 99px; font-size: .8rem; font-weight: 600;
+    background: var(--panel); color: var(--ink); border: 1.5px solid var(--edge); box-shadow: 2px 2px 0 var(--shd);
+    text-align: left; line-height: 1.25;
+  }
+  .ai-qbtn:hover { background: var(--lime); color: var(--lime-ink); border-color: var(--shd); }
+  .ai-typing { display: inline-flex; align-items: center; gap: 5px; padding: 10px 14px; }
+  .ai-typing i { width: 7px; height: 7px; border-radius: 99px; background: var(--muted); display: inline-block; animation: aiDot 1.1s infinite ease-in-out; }
+  .ai-typing i:nth-child(2) { animation-delay: .18s; }
+  .ai-typing i:nth-child(3) { animation-delay: .36s; }
+  .ai-form {
+    display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px 8px;
+    border-top: 2px solid var(--line); background: var(--panel); flex: none;
+  }
+  .ai-form textarea {
+    flex: 1; min-height: 40px; max-height: 96px; margin: 0; padding: 8px 11px;
+    font-size: .9rem; line-height: 1.35; resize: none; border-radius: 12px;
+  }
+  .ai-send {
+    min-height: 40px; width: 42px; height: 40px; padding: 0; flex: none; border-radius: 12px;
+    display: grid; place-items: center; background: var(--lime); color: var(--lime-ink);
+    border: 2px solid var(--shd); box-shadow: 2px 2px 0 var(--shd);
+  }
+  .ai-send svg { width: 18px; height: 18px; }
+  .ai-foot {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 0 13px 8px; font-size: .72rem; color: var(--muted); background: var(--panel); flex: none;
+  }
+  @keyframes aiPopIn { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes aiDot { 0%, 80%, 100% { transform: scale(.65); opacity: .45; } 40% { transform: scale(1); opacity: 1; } }
+  @media (max-width: 720px) {
+    .ai-root { right: 14px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+    .ai-panel {
+      position: fixed; left: 12px; right: 12px; width: auto;
+      bottom: calc(134px + env(safe-area-inset-bottom, 0px));
+      height: min(68dvh, 490px);
+    }
+    .ai-fab { min-height: 46px; padding: 0 15px 0 13px; font-size: .9rem; }
+  }
+  @media print { .ai-root { display: none !important; } }
 </style>
 </head>
 <body>
@@ -1510,6 +1643,47 @@
   <div class="actions"><button class="ghost" id="siTutup" type="button">Tutup</button><button id="siSimpan" type="button" hidden>Impor siswa</button></div>
 </dialog>
 
+<div id="aiChatRoot" class="ai-root noprint" hidden>
+  <section id="aiPanel" class="ai-panel" role="dialog" aria-label="Asisten AI Zidan Labs" hidden>
+    <div class="ai-head">
+      <div class="ai-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
+      </div>
+      <div class="ai-head-info">
+        <strong>Asisten Zidan Labs</strong>
+        <span>Bantu cara pakai web &amp; pahami tugas</span>
+      </div>
+      <div class="ai-head-acts">
+        <button id="aiReset" class="ai-ibtn" type="button" title="Mulai obrolan baru" aria-label="Mulai obrolan baru">↺</button>
+        <button id="aiClose" class="ai-ibtn" type="button" title="Tutup" aria-label="Tutup asisten AI">✕</button>
+      </div>
+    </div>
+    <div id="aiCtxBar" class="ai-ctx">
+      <label for="aiTugasSel">Topik:</label>
+      <select id="aiTugasSel"><option value="">Umum (web &amp; semua tugas)</option></select>
+    </div>
+    <div id="aiMsgs" class="ai-msgs" role="log" aria-live="polite"></div>
+    <form id="aiForm" class="ai-form">
+      <textarea id="aiInput" rows="1" maxlength="500" placeholder="Tanya cara pakai web atau instruksi tugas…" aria-label="Ketik pertanyaan untuk asisten AI"></textarea>
+      <button id="aiSend" class="ai-send" type="submit" aria-label="Kirim pertanyaan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      </button>
+    </form>
+    <div class="ai-foot">
+      <span>AI bantu memahami, bukan mengerjakan tugas</span>
+      <span id="aiQuota"></span>
+    </div>
+  </section>
+  <div id="aiTeaser" class="ai-teaser" role="button" tabindex="0" aria-label="Buka asisten AI" hidden>
+    <span id="aiTeaserTxt" class="ai-teaser-txt">Gak paham cara kumpulin tugas? <b>Tanya aku!</b></span>
+    <button id="aiTeaserX" class="ai-teaser-x" type="button" aria-label="Tutup pesan bantuan">✕</button>
+  </div>
+  <button id="aiFab" class="ai-fab" type="button" aria-expanded="false" aria-controls="aiPanel" aria-label="Buka asisten AI">
+    <svg id="aiFabIc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    <span id="aiFabTxt">Tanya AI</span>
+  </button>
+</div>
+
 <script src="config.js"></script>
 <script>
   // CLIENT_ID dan API_URL dibaca dari config.js (diisi sekali, tidak ikut berubah saat aplikasi diperbarui)
@@ -1538,6 +1712,10 @@
     ai_file_besar: 'File terlalu besar untuk dibaca AI (maks. 4 MB).',
     ai_file_hilang: 'File tugasnya tidak ditemukan di Drive.',
     ai_batas_harian: 'Batas saran AI hari ini sudah habis. Coba lagi besok.',
+    ai_chat_batas_siswa: 'Jatah chat AI kamu untuk sesi ini sudah habis (maks. 20 pesan). Coba lagi nanti atau tanya guru ya.',
+    ai_chat_batas_harian: 'Kuota chatbot AI sekolah hari ini sudah penuh. Coba lagi besok ya.',
+    chat_kosong: 'Ketik dulu pertanyaanmu ya.',
+    chat_terlalu_panjang: 'Pertanyaan terlalu panjang (maks. 500 huruf). Persingkat sedikit ya.',
     ai_key_salah: 'API key ditolak. Cek GEMINI_API_KEY di Script properties.',
     ai_sibuk: 'Layanan AI sedang sibuk. Coba lagi sebentar lagi.',
     ai_gagal: 'Saran AI gagal dibuat. Coba lagi. Detailnya ada di menu Executions Apps Script.',
@@ -1615,7 +1793,7 @@
     server_error: 'Terjadi kesalahan di server. Coba lagi sebentar.'
   };
   const $ = id => document.getElementById(id);
-  const VERSI_WEB = '2026.12.01-a'; // harus sama dengan VERSI di Code.gs
+  const VERSI_WEB = '2026.12.02-a'; // harus sama dengan VERSI di Code.gs
   // ----- Mesin animasi GSAP (Snappy & Tactile) + fallback CSS otomatis saat offline / prefers-reduced-motion -----
   const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
   const isReduce = () => reduceMQ.matches;
@@ -2054,6 +2232,7 @@
     if (typeof pushSudahSinkron !== 'undefined') pushSudahSinkron = false;
     if (typeof imgCache !== 'undefined' && imgCache) { Object.keys(imgCache).forEach(k => { delete imgCache[k]; }); }
     ['sRiwWrap', 'sDash', 'sList', 'sNilaiBody', 'kBody', 'sKelasBody', 'aKelasBody', 'alRiw'].forEach(id => { const el = $(id); if (el) el.innerHTML = ''; });
+    if (typeof aiChatReset === 'function') aiChatReset(true);
     try { sessionStorage.removeItem('tok'); } catch (e) {}
     try { if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); } catch (e) {}
     $('who').hidden = true; $('btnBell').hidden = true; $('navbar').hidden = true; msg('loginMsg', m); show('vLogin');
@@ -2139,6 +2318,7 @@
     $('avatar').textContent = String(m.nama || m.email || '?').trim().charAt(0).toUpperCase();
     if (m.role === 'nonaktif') return logout('Akun ini sudah tidak aktif karena kamu sudah naik ke kelas yang tidak diajar guru ini. Hubungi guru kalau ini keliru.');
     if (m.role === 'alumni') {
+      if (typeof aiChatReset === 'function') aiChatReset(true);
       $('navbar').hidden = true;
       $('alHello').textContent = 'Halo, ' + m.nama.split(' ')[0] + '!';
       $('alInfo').textContent = m.kelas + (m.nis ? ' · NIS ' + m.nis : '');
@@ -2153,14 +2333,15 @@
       }).catch(e => { $('alRiw').innerHTML = `<div class="panel"><p class="late" style="margin:0">${esc(e.message || 'Gagal memuat riwayat nilai.')}</p></div>`; });
       return;
     }
-    if (m.role === 'belum_terdaftar') { $('navbar').hidden = true; $('cEmail').textContent = m.email; return show('vClaim'); }
-    if (m.role === 'admin') { $('btnBell').hidden = false; $('btnBell').title = 'Kelola pengumuman'; $('lpBack').hidden = false; buildNav('admin'); show('vAdmin'); pushSinkron(); catatNav({ r: 'a', v: 'pHome' }, true); return goAdmin('pHome'); }
-    if (m.role === 'wali') { buildNav('wali'); show('vAdmin'); $('lpBack').hidden = true; pushSinkron(); catatNav({ r: 'a', v: 'pLapor' }, true); return goAdmin('pLapor'); } // wali kelas: hanya laporan kelasnya
+    if (m.role === 'belum_terdaftar') { if (typeof aiChatReset === 'function') aiChatReset(true); $('navbar').hidden = true; $('cEmail').textContent = m.email; return show('vClaim'); }
+    if (m.role === 'admin') { if (typeof aiChatReset === 'function') aiChatReset(true); $('btnBell').hidden = false; $('btnBell').title = 'Kelola pengumuman'; $('lpBack').hidden = false; buildNav('admin'); show('vAdmin'); pushSinkron(); catatNav({ r: 'a', v: 'pHome' }, true); return goAdmin('pHome'); }
+    if (m.role === 'wali') { if (typeof aiChatReset === 'function') aiChatReset(true); buildNav('wali'); show('vAdmin'); $('lpBack').hidden = true; pushSinkron(); catatNav({ r: 'a', v: 'pLapor' }, true); return goAdmin('pLapor'); } // wali kelas: hanya laporan kelasnya
     salam($('sHello'), greet() + ', ' + m.nama.split(' ')[0]);
     $('sInfo').textContent = 'Kelas ' + m.kelas + (m.role === 'ketua' ? ' · Ketua kelas' : '') + (m.jabatan || []).map(j => ' · ' + (JAB_NAMA[j] || j)).join('');
     $('sTugasMode').hidden = !bisaBantuTugas(m);
     buildNav(bisaBantuTugas(m) ? 'ketua' : 'siswa'); show('vSiswa'); catatNav({ r: 's', v: 'sHome' }, true); goSiswa('sHome'); loadTugasSiswa(); loadPengumumanSiswa();
     pushSinkron(); pushBannerTampil();
+    if (typeof aiChatTampil === 'function') aiChatTampil(m);
   }
 
   $('btnClaim').onclick = async () => {
@@ -2272,6 +2453,7 @@
     }
     if (me && me.email) simpanCache(me.email, { me: me, tugas: tugasSiswa });
     segarBaru(); drawTugasSiswa(); drawDashSiswa(); drawNilaiSiswa(); pasangLencana();
+    if (typeof aiChatSyncTugas === 'function') aiChatSyncTugas();
     if (highlight) {
       const el = $('sList').querySelector(`[data-id="${CSS.escape(highlight)}"]`);
       if (el) { el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); el.classList.add('flash'); }
@@ -6150,6 +6332,223 @@
       </div>
     </article>`;
   }
+
+  /* ---------------- Chatbot Asisten AI Siswa (Gemini) ---------------- */
+  let aiChatHist = [], aiChatSibuk = false, aiTeaserTimer = null, aiChatEm = '';
+  const aiChatKey = em => 'aichat_' + String(em || '').toLowerCase();
+  const aiTeaserOffKey = 'aichat_teaser_off';
+
+  function aiFmt(teks) {
+    const inline = s => esc(s)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    const lines = String(teks || '').replace(/\r\n/g, '\n').split('\n');
+    let out = '', listTag = '', para = [];
+    const flushPara = () => { if (para.length) { out += '<p>' + para.map(inline).join('<br>') + '</p>'; para = []; } };
+    const flushList = () => { if (listTag) { out += '</' + listTag + '>'; listTag = ''; } };
+    for (const raw of lines) {
+      const l = raw.trim();
+      if (!l) { flushPara(); flushList(); continue; }
+      const ul = /^[-*•]\s+(.+)$/.exec(l);
+      const ol = /^\d+[.)]\s+(.+)$/.exec(l);
+      if (ul || ol) {
+        flushPara();
+        const tag = ul ? 'ul' : 'ol';
+        if (listTag && listTag !== tag) flushList();
+        if (!listTag) { listTag = tag; out += '<' + tag + '>'; }
+        out += '<li>' + inline((ul || ol)[1]) + '</li>';
+      } else {
+        flushList();
+        para.push(l);
+      }
+    }
+    flushPara(); flushList();
+    return out || '<p>' + esc(teks) + '</p>';
+  }
+
+  function aiPilihTeaser() {
+    const rev = (tugasSiswa || []).filter(t => t.kumpul && t.kumpul.revisi && !t.kumpul.revisi.dikirim).length;
+    const blm = (tugasSiswa || []).filter(t => statusOf(t) === 'belum').length;
+    if (rev > 0) return 'Ada tugas perlu revisi & bingung? <b>Tanya aku!</b>';
+    if (blm > 0) return 'Gak paham cara kumpulin tugas? <b>Tanya aku!</b>';
+    return 'Bingung soal web atau tugas? <b>Tanya aku!</b>';
+  }
+
+  function aiChatSimpan() {
+    if (!aiChatEm) return;
+    try { sessionStorage.setItem(aiChatKey(aiChatEm), JSON.stringify(aiChatHist.slice(-16))); } catch (e) {}
+  }
+
+  function aiChatRender() {
+    const box = $('aiMsgs'); if (!box) return;
+    const nama = me && me.nama ? me.nama.split(' ')[0] : 'kamu';
+    if (!aiChatHist.length) {
+      const chips = [
+        'Cara kumpulin tugas gimana?',
+        'Tugas apa yang belum kukumpulkan?',
+        'Jelasin maksud instruksi tugasku dong',
+        'Kenapa nilaiku belum muncul?',
+      ];
+      box.innerHTML = `<div class="ai-m bot"><p>Halo <strong>${esc(nama)}</strong>! 👋</p><p>Lagi bingung cara pakai web atau kurang paham instruksi tugas? Pilih pertanyaan di bawah atau ketik langsung ya.</p></div>`
+        + `<div class="ai-quick">${chips.map(q => `<button type="button" class="ai-qbtn" data-aiq="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;
+    } else {
+      box.innerHTML = aiChatHist.map(m => m.err
+        ? `<div class="ai-m err">${esc(m.text)}</div>`
+        : `<div class="ai-m ${m.role === 'user' ? 'user' : 'bot'}">${m.role === 'user' ? esc(m.text).replace(/\n/g, '<br>') : aiFmt(m.text)}</div>`
+      ).join('');
+    }
+    if (aiChatSibuk) {
+      box.innerHTML += '<div class="ai-m bot ai-typing" aria-label="Asisten AI sedang mengetik"><i></i><i></i><i></i></div>';
+    }
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function aiChatSyncTugas() {
+    const sel = $('aiTugasSel'); if (!sel) return;
+    const cur = sel.value;
+    const skor = t => {
+      const k = t.kumpul;
+      if (k && k.revisi && !k.revisi.dikirim) return 0;
+      const st = statusOf(t);
+      return st === 'belum' ? 1 : st === 'terkumpul' ? 2 : 3;
+    };
+    const lblSt = t => {
+      const k = t.kumpul;
+      if (k && k.revisi && !k.revisi.dikirim) return '[Revisi] ';
+      const st = statusOf(t);
+      return st === 'belum' ? '[Belum] ' : '';
+    };
+    const urut = (tugasSiswa || []).slice().sort((a, b) => skor(a) - skor(b) || new Date(b.deadline) - new Date(a.deadline));
+    sel.innerHTML = '<option value="">Umum (web &amp; semua tugas)</option>'
+      + urut.map(t => `<option value="${esc(t.id)}">${esc(lblSt(t) + t.mapel + ' — ' + t.judul)}</option>`).join('');
+    if (cur && urut.some(t => t.id === cur)) sel.value = cur;
+    const tTxt = $('aiTeaserTxt'); if (tTxt) tTxt.innerHTML = aiPilihTeaser();
+  }
+
+  function aiChatBuka(buka) {
+    const panel = $('aiPanel'), fab = $('aiFab'), teaser = $('aiTeaser');
+    if (!panel || !fab) return;
+    panel.hidden = !buka;
+    fab.setAttribute('aria-expanded', buka ? 'true' : 'false');
+    $('aiFabTxt').textContent = buka ? 'Tutup' : 'Tanya AI';
+    if (buka) {
+      if (teaser) teaser.hidden = true;
+      aiChatSyncTugas();
+      aiChatRender();
+      setTimeout(() => { const inp = $('aiInput'); if (inp) inp.focus(); }, 60);
+    }
+  }
+
+  function aiChatTampil(m) {
+    if (!m || (m.role !== 'siswa' && m.role !== 'ketua')) return aiChatReset(true);
+    const root = $('aiChatRoot'); if (!root) return;
+    const em = String(m.email || m.nis || '').toLowerCase();
+    if (aiChatEm !== em) {
+      aiChatEm = em; aiChatHist = [];
+      try {
+        const s = JSON.parse(sessionStorage.getItem(aiChatKey(em)) || '[]');
+        if (Array.isArray(s)) aiChatHist = s.filter(x => x && (x.role === 'user' || x.role === 'model') && typeof x.text === 'string').slice(-16);
+      } catch (e) { aiChatHist = []; }
+      if ($('aiQuota')) $('aiQuota').textContent = '';
+    }
+    root.hidden = false;
+    aiChatSyncTugas();
+    aiChatRender();
+    clearTimeout(aiTeaserTimer);
+    let off = false;
+    try { off = sessionStorage.getItem(aiTeaserOffKey) === '1'; } catch (e) {}
+    if (!off && $('aiPanel').hidden) {
+      aiTeaserTimer = setTimeout(() => {
+        if (!$('aiChatRoot').hidden && $('aiPanel').hidden) {
+          $('aiTeaserTxt').innerHTML = aiPilihTeaser();
+          $('aiTeaser').hidden = false;
+        }
+      }, 1100);
+    }
+  }
+
+  function aiChatReset(sembunyikan) {
+    clearTimeout(aiTeaserTimer);
+    if (aiChatEm) { try { sessionStorage.removeItem(aiChatKey(aiChatEm)); } catch (e) {} }
+    aiChatHist = []; aiChatSibuk = false;
+    if (sembunyikan) {
+      aiChatEm = '';
+      if ($('aiPanel')) $('aiPanel').hidden = true;
+      if ($('aiTeaser')) $('aiTeaser').hidden = true;
+      if ($('aiChatRoot')) $('aiChatRoot').hidden = true;
+      if ($('aiFab')) $('aiFab').setAttribute('aria-expanded', 'false');
+      if ($('aiFabTxt')) $('aiFabTxt').textContent = 'Tanya AI';
+      if ($('aiMsgs')) $('aiMsgs').innerHTML = '';
+      if ($('aiInput')) { $('aiInput').value = ''; $('aiInput').style.height = ''; }
+      if ($('aiQuota')) $('aiQuota').textContent = '';
+    } else {
+      aiChatRender();
+    }
+  }
+
+  async function aiChatKirim(teks) {
+    const pesan = String(teks || '').trim();
+    if (!pesan || aiChatSibuk) return;
+    if (pesan.length > 500) { toast('Pertanyaan maksimal 500 huruf ya.', true); return; }
+    const riwayat = aiChatHist.filter(x => !x.err && (x.role === 'user' || x.role === 'model')).slice(-8).map(x => ({ role: x.role, text: x.text }));
+    const tugasId = $('aiTugasSel') ? $('aiTugasSel').value : '';
+    aiChatHist.push({ role: 'user', text: pesan });
+    aiChatSibuk = true;
+    const inp = $('aiInput'), btn = $('aiSend');
+    if (inp) { inp.value = ''; inp.style.height = ''; inp.disabled = true; }
+    if (btn) btn.disabled = true;
+    aiChatRender();
+    try {
+      const r = await api('tanyaAi', { pesan, tugasId, riwayat });
+      aiChatHist.push({ role: 'model', text: r.balasan || '' });
+      aiChatSimpan();
+      if ($('aiQuota') && typeof r.sisa === 'number' && typeof r.batas === 'number') {
+        $('aiQuota').textContent = `Sisa ${r.sisa}/${r.batas}`;
+      }
+    } catch (e) {
+      const m = (e && e.message) ? e.message : 'Gagal menghubungi asisten AI. Coba lagi sebentar ya.';
+      aiChatHist.push({ role: 'model', text: m, err: true });
+    } finally {
+      aiChatSibuk = false;
+      if (inp) { inp.disabled = false; inp.focus(); }
+      if (btn) btn.disabled = false;
+      aiChatRender();
+    }
+  }
+
+  (() => {
+    const fab = $('aiFab'), teaser = $('aiTeaser'), teaserX = $('aiTeaserX');
+    const closeBtn = $('aiClose'), resetBtn = $('aiReset'), form = $('aiForm'), inp = $('aiInput'), msgs = $('aiMsgs');
+    if (!fab) return;
+    fab.onclick = () => aiChatBuka($('aiPanel').hidden);
+    if (closeBtn) closeBtn.onclick = () => { aiChatBuka(false); fab.focus(); };
+    if (resetBtn) resetBtn.onclick = () => { if (!aiChatSibuk) aiChatReset(false); };
+    if (teaser) {
+      teaser.onclick = e => { if (e.target && e.target.closest('#aiTeaserX')) return; aiChatBuka(true); };
+      teaser.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aiChatBuka(true); } };
+    }
+    if (teaserX) {
+      teaserX.onclick = e => {
+        e.stopPropagation();
+        if (teaser) teaser.hidden = true;
+        try { sessionStorage.setItem(aiTeaserOffKey, '1'); } catch (err) {}
+      };
+    }
+    if (msgs) {
+      msgs.onclick = e => {
+        const b = e.target && e.target.closest('[data-aiq]');
+        if (b) aiChatKirim(b.dataset.aiq);
+      };
+    }
+    if (form) form.onsubmit = e => { e.preventDefault(); aiChatKirim(inp ? inp.value : ''); };
+    if (inp) {
+      inp.oninput = () => { inp.style.height = 'auto'; inp.style.height = Math.min(96, inp.scrollHeight) + 'px'; };
+      inp.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); aiChatKirim(inp.value); } };
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && $('aiPanel') && !$('aiPanel').hidden) { aiChatBuka(false); fab.focus(); }
+    });
+  })();
 
   let googleSiap = false;
   function initGoogle() {
