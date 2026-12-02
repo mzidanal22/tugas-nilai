@@ -393,6 +393,19 @@
   .doc-sheets:not(.per-lembar) .doc-sheet:not([hidden]) ~ .doc-sheet:not([hidden]) { margin-top: 16px; padding-top: 12px; border-top: 1px solid #E2E8F0; }
   .doc-sheet .doc-sec { margin-top: 0; padding-top: 0; border-top: 0; }
   .doc-sheet-badge { display: inline-block; font-size: 10.5px; font-weight: 700; color: #334155; background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 4px; padding: 1px 7px; margin-bottom: 4px; }
+  .doc-lamp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+  .doc-lamp-grid.tunggal { grid-template-columns: minmax(0, 1fr); max-width: 520px; margin-inline: auto; }
+  @media (max-width: 640px) { .doc-lamp-grid { grid-template-columns: minmax(0, 1fr); } }
+  .doc-lamp-card { border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; overflow: hidden; display: flex; flex-direction: column; break-inside: avoid; page-break-inside: avoid; }
+  .doc-lamp-head { background: #F8FAFC; border-bottom: 1px solid #E2E8F0; padding: 7px 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 11.5px; }
+  .doc-lamp-head strong { color: #0F172A; display: block; line-height: 1.3; }
+  .doc-lamp-meta { font-size: 10.5px; color: #475569; margin-top: 1px; }
+  .doc-lamp-imgwrap { padding: 8px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; min-height: 170px; }
+  .doc-lamp-imgwrap img { display: block; max-width: 100%; max-height: 360px; width: auto; height: auto; object-fit: contain; border-radius: 4px; border: 1px solid #E2E8F0; }
+  .doc-lamp-grid.tunggal .doc-lamp-imgwrap img { max-height: 520px; }
+  .doc-lamp-ph { font-size: 11.5px; color: #64748B; text-align: center; padding: 28px 12px; }
+  .doc-lamp-ph.err { color: #991B1B; }
+  .doc-lamp-stat { font-size: 11.5px; color: #475569; font-weight: 600; }
   /* ===== Tabel & KPI Kas Kelas (mode terang & gelap di Kelas Wali) ===== */
   .kas-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
   @media (min-width: 720px) { .kas-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -423,6 +436,12 @@
     body:not(.cetak-absen) .doc-twrap { overflow: visible !important; }
     body:not(.cetak-absen) .doc-tbl thead { display: table-header-group; }
     body:not(.cetak-absen) .doc-tbl tr { break-inside: avoid; page-break-inside: avoid; }
+    body:not(.cetak-absen) .doc-lamp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+    body:not(.cetak-absen) .doc-lamp-grid.tunggal { grid-template-columns: minmax(0, 1fr) !important; max-width: 100% !important; }
+    body:not(.cetak-absen) .doc-lamp-card { break-inside: avoid !important; page-break-inside: avoid !important; }
+    body:not(.cetak-absen) .doc-lamp-imgwrap { min-height: 0 !important; padding: 6px !important; }
+    body:not(.cetak-absen) .doc-lamp-imgwrap img { max-height: 330px !important; }
+    body:not(.cetak-absen) .doc-lamp-grid.tunggal .doc-lamp-imgwrap img { max-height: 620px !important; }
     body:not(.cetak-absen) .doc-paper * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     body.pf-ringkas .pf-det { display: none !important; }
   }
@@ -2403,6 +2422,7 @@
     if (typeof lpData !== 'undefined') lpData = null;
     if (typeof pushSudahSinkron !== 'undefined') pushSudahSinkron = false;
     if (typeof imgCache !== 'undefined' && imgCache) { Object.keys(imgCache).forEach(k => { delete imgCache[k]; }); }
+    if (typeof lbBuktiCache !== 'undefined' && lbBuktiCache) { Object.keys(lbBuktiCache).forEach(k => { delete lbBuktiCache[k]; }); }
     ['sRiwWrap', 'sDash', 'sList', 'sNilaiBody', 'kBody', 'sKelasBody', 'aKelasBody', 'alRiw'].forEach(id => { const el = $(id); if (el) el.innerHTML = ''; });
     if (typeof aiChatReset === 'function') aiChatReset(true);
     if (typeof tourTutup === 'function') tourTutup(false);
@@ -3737,6 +3757,8 @@
     const el = $('lbCatatanPrint'), tx = $('lbCatatanTxt');
     if (el && tx) el.textContent = tx.value.trim() || 'Tidak ada catatan tambahan.';
   }
+  const lbBuktiCache = {};
+  let lbLampSeq = 0, lbLampJanji = null;
   function lbSyncSheets() {
     const wrap = $('lbSheets'); if (!wrap) return;
     const perLembar = !$('lbPerLembarChk') || $('lbPerLembarChk').checked;
@@ -3751,26 +3773,102 @@
     });
     const ttd = $('lbTtdBox');
     if (ttd && visible.length) {
-      visible[visible.length - 1].appendChild(ttd);
+      const utama = visible.filter(s => s.dataset.lbwrap !== 'lampSurat' && s.dataset.lbwrap !== 'lampNota');
+      (utama.length ? utama[utama.length - 1] : visible[visible.length - 1]).appendChild(ttd);
       ttd.hidden = false;
     } else if (ttd) {
       ttd.hidden = true;
     }
   }
+  function lbUpdLampStat() {
+    const upd = (jenis, statId) => {
+      const el = $(statId); if (!el) return;
+      const cards = Array.from(document.querySelectorAll(`[data-lblamp="${jenis}"]`));
+      if (!cards.length) { el.textContent = ''; return; }
+      const ok = cards.filter(c => c.dataset.lbstate === 'ok').length;
+      const err = cards.filter(c => c.dataset.lbstate === 'err').length;
+      if (ok === cards.length) el.textContent = `✓ ${ok} foto siap cetak`;
+      else if (err && ok + err === cards.length) el.textContent = `${ok}/${cards.length} siap · ${err} gagal`;
+      else el.textContent = `Memuat foto (${ok}/${cards.length})…`;
+    };
+    upd('surat', 'lbLampSuratStat');
+    upd('nota', 'lbLampNotaStat');
+  }
+  async function lbMuatSatuKartu(card, seq) {
+    if (!card || !lbData) return;
+    const key = card.dataset.lbkey, jenis = card.dataset.lblamp, box = card.querySelector('.doc-lamp-imgwrap');
+    if (!box) return;
+    const pasang = url => {
+      box.innerHTML = `<img src="${url}" alt="${esc(card.dataset.lbalt || 'Foto bukti')}" loading="eager">`;
+      card.dataset.lbstate = 'ok';
+      lbUpdLampStat();
+    };
+    if (lbBuktiCache[key]) { pasang(lbBuktiCache[key]); return; }
+    card.dataset.lbstate = 'load';
+    box.innerHTML = `<div class="doc-lamp-ph">Memuat foto ${jenis === 'nota' ? 'nota' : 'surat'}…</div>`;
+    try {
+      const r = jenis === 'nota'
+        ? await api('kasNota', { kelas: lbData.kelas, id: card.dataset.lbid })
+        : await api('suratFoto', { id: card.dataset.lbid, nis: card.dataset.lbnis });
+      if (seq !== lbLampSeq || !card.isConnected) return;
+      lbBuktiCache[key] = r.dataUrl;
+      pasang(r.dataUrl);
+    } catch (e) {
+      if (seq !== lbLampSeq || !card.isConnected) return;
+      card.dataset.lbstate = 'err';
+      box.innerHTML = '<div class="doc-lamp-ph err">Gagal memuat foto. <button class="doc-linkbtn noprint" type="button" data-lbretry="1">Coba lagi</button></div>';
+      lbUpdLampStat();
+    }
+  }
+  async function lbMuatLampiran(paksaUlang) {
+    if (!lbData) return;
+    const seq = lbLampSeq;
+    const cards = Array.from(document.querySelectorAll('#lbSheets .doc-sheet:not([hidden]) [data-lblamp]'))
+      .filter(c => c.dataset.lbstate !== 'ok' && (paksaUlang || c.dataset.lbstate !== 'load'));
+    lbUpdLampStat();
+    if (!cards.length) return;
+    let idx = 0;
+    const worker = async () => {
+      while (idx < cards.length && seq === lbLampSeq) {
+        const c = cards[idx++];
+        if (c && c.dataset.lbstate !== 'ok') await lbMuatSatuKartu(c, seq);
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(3, cards.length) }, worker));
+  }
+  async function lbCetakSekarang(btn) {
+    const labelAsli = btn ? btn.textContent : '';
+    const adaBelum = () => Array.from(document.querySelectorAll('#lbSheets .doc-sheet:not([hidden]) [data-lblamp]')).some(c => c.dataset.lbstate !== 'ok');
+    if (adaBelum()) {
+      if (btn) { btn.disabled = true; btn.textContent = 'Menyiapkan foto lampiran…'; }
+      try {
+        if (lbLampJanji) await lbLampJanji;
+        if (adaBelum()) await lbMuatLampiran(true);
+        const imgs = Array.from(document.querySelectorAll('#lbSheets .doc-sheet:not([hidden]) .doc-lamp-imgwrap img'));
+        await Promise.all(imgs.map(img => img.complete ? (img.decode ? img.decode().catch(() => {}) : Promise.resolve())
+          : new Promise(res => { img.onload = img.onerror = res; setTimeout(res, 4000); })));
+      } catch (e) {}
+      if (btn) { btn.disabled = false; btn.textContent = labelAsli; }
+    }
+    lbSyncCatatanPrint();
+    lbSyncSheets();
+    window.print();
+  }
   function lbTerapkanPreset(pr) {
-    const set = pr === 'ortu' ? new Set(['absensi', 'kas', 'pengeluaran', 'catatan'])
-      : pr === 'kas' ? new Set(['kas', 'pengeluaran', 'catatan'])
-      : new Set(['absensi', 'kas', 'pengeluaran', 'piket', 'sikap', 'tugas', 'catatan']);
+    const set = pr === 'ortu' ? new Set(['absensi', 'kas', 'pengeluaran', 'catatan', 'lampSurat', 'lampNota'])
+      : pr === 'kas' ? new Set(['kas', 'pengeluaran', 'catatan', 'lampNota'])
+      : new Set(['absensi', 'kas', 'pengeluaran', 'piket', 'sikap', 'tugas', 'catatan', 'lampSurat', 'lampNota']);
     document.querySelectorAll('[data-lbsec]').forEach(c => {
       c.checked = set.has(c.dataset.lbsec);
       const w = document.querySelector(`[data-lbwrap="${c.dataset.lbsec}"]`);
       if (w) w.hidden = !c.checked;
     });
     lbSyncSheets();
+    lbLampJanji = lbMuatLampiran(false);
     document.querySelectorAll('[data-lbpr]').forEach(b => b.classList.toggle('on', b.dataset.lbpr === pr));
   }
   document.querySelectorAll('[data-lbpr]').forEach(b => b.onclick = () => lbTerapkanPreset(b.dataset.lbpr));
-  $('lbCetakAtas').onclick = () => { lbSyncCatatanPrint(); lbSyncSheets(); window.print(); };
+  $('lbCetakAtas').onclick = () => lbCetakSekarang($('lbCetakAtas'));
 
   function lbHtml(d) {
     const periodeLabel = d.mode === 'rentang'
@@ -3998,9 +4096,38 @@
       <section class="doc-sec"><div class="doc-sec-h"><h3>${title}</h3>${opts.aksi || ''}</div>${body}</section>
     </article>`;
 
+    const suratAdaList = bolehLihatBukti ? suratList.filter(x => x.surat) : [];
+    const notaAdaList = bolehLihatBukti ? d.kas.pengeluaran.filter(x => x.adaNota && x.id) : [];
+    const lampSuratBody = suratAdaList.length
+      ? `<p class="doc-note">Lampiran bukti foto surat izin/sakit periode ${esc(periodeLabel)} (${suratAdaList.length} surat).</p><div class="doc-lamp-grid${suratAdaList.length === 1 ? ' tunggal' : ''}">${suratAdaList.map((x, idx) => {
+          const key = `s:${x.id}|${x.nis}`, cached = lbBuktiCache[key];
+          const stLabel = STN_L[x.status] || x.status;
+          const stCls = x.status === 'S' ? 'warn' : x.status === 'A' ? 'bad' : 'mut';
+          const alt = `Surat ${stLabel} ${x.nama} (${tglPendek(x.tanggal)})`;
+          return `<figure class="doc-lamp-card" style="margin:0" data-lblamp="surat" data-lbkey="${esc(key)}" data-lbid="${esc(x.id)}" data-lbnis="${esc(x.nis)}" data-lbalt="${esc(alt)}" data-lbstate="${cached ? 'ok' : ''}">
+            <figcaption class="doc-lamp-head">
+              <div><strong>${idx + 1}. ${esc(x.nama)}</strong><div class="doc-lamp-meta">${esc(tglPendek(x.tanggal))}</div></div>
+              <span class="doc-b ${stCls}">${esc(stLabel)}</span>
+            </figcaption>
+            <div class="doc-lamp-imgwrap">${cached ? `<img src="${cached}" alt="${esc(alt)}" loading="eager">` : '<div class="doc-lamp-ph">Memuat foto surat…</div>'}</div>
+          </figure>`;
+        }).join('')}</div>` : '';
+    const lampNotaBody = notaAdaList.length
+      ? `<p class="doc-note">Lampiran bukti foto nota pengeluaran kas periode ${esc(periodeLabel)} (${notaAdaList.length} nota).</p><div class="doc-lamp-grid${notaAdaList.length === 1 ? ' tunggal' : ''}">${notaAdaList.map((x, idx) => {
+          const key = `n:${d.kelas}|${x.id}`, cached = lbBuktiCache[key];
+          const alt = `Nota ${x.ket} (${tglPendek(x.tanggal)})`;
+          return `<figure class="doc-lamp-card" style="margin:0" data-lblamp="nota" data-lbkey="${esc(key)}" data-lbid="${esc(x.id)}" data-lbalt="${esc(alt)}" data-lbstate="${cached ? 'ok' : ''}">
+            <figcaption class="doc-lamp-head">
+              <div><strong>${idx + 1}. ${esc(x.ket)}</strong><div class="doc-lamp-meta">${esc(tglPendek(x.tanggal))}</div></div>
+              <strong style="white-space:nowrap">${rp(x.jumlah)}</strong>
+            </figcaption>
+            <div class="doc-lamp-imgwrap">${cached ? `<img src="${cached}" alt="${esc(alt)}" loading="eager">` : '<div class="doc-lamp-ph">Memuat foto nota…</div>'}</div>
+          </figure>`;
+        }).join('')}</div>` : '';
+
     return `${tbPanelHtml}<div class="noprint" style="margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 0">
       <span class="muted" style="font-size:.85rem;margin-right:10px">Tampilkan / cetak:</span>
-      ${chk('absensi', 'Absensi & Surat')}${chk('kas', 'Kas & Iuran')}${kasSisList.length && d.kas.iuran && d.kas.iuran.length ? '<label class="noprint" style="display:inline-flex;align-items:center;gap:5px;margin:0 12px 4px 0;font-weight:500;font-size:.875rem"><input type="checkbox" data-lbsec="kasSiswa" style="width:auto;margin:0"> Detail iuran per siswa</label>' : ''}${chk('pengeluaran', 'Penggunaan Kas')}${chk('piket', 'Piket')}${pkHarian.length ? '<label class="noprint" style="display:inline-flex;align-items:center;gap:5px;margin:0 12px 4px 0;font-weight:500;font-size:.875rem"><input type="checkbox" data-lbsec="piketDetail" style="width:auto;margin:0"> Detail piket per tanggal</label>' : ''}${chk('sikap', 'Keamanan')}${chk('tugas', 'Tugas')}${chk('catatan', 'Catatan')}
+      ${chk('absensi', 'Absensi & Surat')}${chk('kas', 'Kas & Iuran')}${kasSisList.length && d.kas.iuran && d.kas.iuran.length ? '<label class="noprint" style="display:inline-flex;align-items:center;gap:5px;margin:0 12px 4px 0;font-weight:500;font-size:.875rem"><input type="checkbox" data-lbsec="kasSiswa" style="width:auto;margin:0"> Detail iuran per siswa</label>' : ''}${chk('pengeluaran', 'Penggunaan Kas')}${chk('piket', 'Piket')}${pkHarian.length ? '<label class="noprint" style="display:inline-flex;align-items:center;gap:5px;margin:0 12px 4px 0;font-weight:500;font-size:.875rem"><input type="checkbox" data-lbsec="piketDetail" style="width:auto;margin:0"> Detail piket per tanggal</label>' : ''}${chk('sikap', 'Keamanan')}${chk('tugas', 'Tugas')}${chk('catatan', 'Catatan')}${suratAdaList.length ? chk('lampSurat', `Foto Surat (${suratAdaList.length})`) : ''}${notaAdaList.length ? chk('lampNota', `Foto Nota (${notaAdaList.length})`) : ''}
       <label class="noprint" style="display:inline-flex;align-items:center;gap:5px;margin:0 0 4px auto;font-weight:600;font-size:.85rem"><input type="checkbox" id="lbPerLembarChk" checked style="width:auto;margin:0"> 1 lembar per bagan</label>
     </div>
     <div class="doc-sheets per-lembar" id="lbSheets">
@@ -4011,6 +4138,8 @@
       ${sheet('sikap', 'Catatan Keamanan Kelas', sikapBody, { sub: true })}
       ${sheet('tugas', 'Ketuntasan Tugas', tugasBody, { sub: true })}
       ${sheet('catatan', 'Catatan &amp; Rekomendasi Wali Kelas', catBody, { sub: true })}
+      ${suratAdaList.length ? sheet('lampSurat', `Lampiran Foto Surat Izin &amp; Sakit (${suratAdaList.length})`, lampSuratBody, { sub: true, aksi: '<span class="doc-lamp-stat noprint" id="lbLampSuratStat"></span>' }) : ''}
+      ${notaAdaList.length ? sheet('lampNota', `Lampiran Foto Nota Kas (${notaAdaList.length})`, lampNotaBody, { sub: true, aksi: '<span class="doc-lamp-stat noprint" id="lbLampNotaStat"></span>' }) : ''}
       <div class="doc-ttd" id="lbTtdBox">
         <div><div>Mengetahui,</div><div>Kepala Sekolah / Waka Kesiswaan</div><div class="sp"></div><div class="nm">&nbsp;</div></div>
         <div><div>${esc(cetakTgl)}</div><div>Wali Kelas ${esc(d.kelas)}</div><div class="sp"></div><div class="nm">${d.wali ? esc(d.wali) : '&nbsp;'}</div></div>
@@ -4033,6 +4162,7 @@
       req.bulan = $('lbBulan').value;
       if (!req.bulan) { $('lbErr').textContent = 'Pilih bulan dulu.'; return; }
     }
+    lbLampSeq++;
     $('lbPresetWrap').hidden = true;
     $('lbIsi').innerHTML = skBerisi(skKartu(2));
     try {
@@ -4043,12 +4173,14 @@
       $('lbCatatanTxt').value = (lbData.catatan && lbData.catatan.teks) || '';
       lbSyncCatatanPrint();
       lbSyncSheets();
+      lbLampJanji = lbMuatLampiran(false);
       $('lbCatatanTxt').oninput = lbSyncCatatanPrint;
       document.querySelectorAll('[data-lbsec]').forEach(c => {
         c.onchange = () => {
           const w = document.querySelector(`[data-lbwrap="${c.dataset.lbsec}"]`);
           if (w) w.hidden = !c.checked;
           lbSyncSheets();
+          if (c.checked && (c.dataset.lbsec === 'lampSurat' || c.dataset.lbsec === 'lampNota')) lbLampJanji = lbMuatLampiran(false);
           document.querySelectorAll('[data-lbpr]').forEach(b => b.classList.remove('on'));
         };
       });
@@ -4071,8 +4203,8 @@
         } catch (e) { $('lbCatatanErr').textContent = e.message; }
         $('lbCatatanSimpan').disabled = false;
       };
-      $('lbCetak').onclick = () => { lbSyncCatatanPrint(); window.print(); };
-      if ($('lbCetakTb')) $('lbCetakTb').onclick = () => { lbSyncCatatanPrint(); window.print(); };
+      $('lbCetak').onclick = () => lbCetakSekarang($('lbCetak'));
+      if ($('lbCetakTb')) $('lbCetakTb').onclick = () => lbCetakSekarang($('lbCetakTb'));
       if ($('lbTutupBulan')) $('lbTutupBulan').onclick = async () => {
         const bln = lbData && lbData.tutupBulan && lbData.tutupBulan.bulan; if (!bln) return;
         if (!(await konfirmasi(`Tutup buku bulan ${laBlnNama(bln)} untuk kelas ${kelas}? Data absensi, piket, keamanan, dan kas bulan ini akan dikunci agar tidak berubah setelah dicetak.`, { ya: 'Tutup buku bulan ini' }))) return;
@@ -4093,12 +4225,20 @@
   $('lbTampil').onclick = $('lbTampilR').onclick = lbTampilkan;
   $('lbKelas').onchange = lbTampilkan;
   $('lbIsi').onclick = async e => {
+    const br = e.target.closest('[data-lbretry]');
+    if (br) {
+      const card = br.closest('[data-lblamp]');
+      if (card) await lbMuatSatuKartu(card, lbLampSeq);
+      return;
+    }
     const bs = e.target.closest('[data-lbsurat]');
     if (bs) {
       const [id, nis] = bs.dataset.lbsurat.split('|'); bs.disabled = true;
       try {
-        const r = await api('suratFoto', { id, nis });
-        $('srHead').textContent = 'Surat ' + (bs.dataset.lbnama || ''); $('srInfo').textContent = 'Diunggah ' + fmt(r.waktu); $('srImg').src = r.dataUrl; $('dlgSurat').showModal();
+        const key = `s:${id}|${nis}`;
+        const r = lbBuktiCache[key] ? { dataUrl: lbBuktiCache[key], waktu: '' } : await api('suratFoto', { id, nis });
+        lbBuktiCache[key] = r.dataUrl;
+        $('srHead').textContent = 'Surat ' + (bs.dataset.lbnama || ''); $('srInfo').textContent = r.waktu ? 'Diunggah ' + fmt(r.waktu) : ''; $('srImg').src = r.dataUrl; $('dlgSurat').showModal();
       } catch (err) { toast(err.message, true); }
       bs.disabled = false; return;
     }
@@ -4106,7 +4246,10 @@
     if (bn && lbData) {
       bn.disabled = true;
       try {
-        const r = await api('kasNota', { kelas: lbData.kelas, id: bn.dataset.lbnota });
+        const id = bn.dataset.lbnota, key = `n:${lbData.kelas}|${id}`;
+        const x = (lbData.kas && lbData.kas.pengeluaran || []).find(p => p.id === id);
+        const r = lbBuktiCache[key] && x ? { dataUrl: lbBuktiCache[key], ket: x.ket, tanggal: x.tanggal, jumlah: x.jumlah } : await api('kasNota', { kelas: lbData.kelas, id });
+        lbBuktiCache[key] = r.dataUrl;
         $('srHead').textContent = 'Nota: ' + r.ket; $('srInfo').textContent = `${tglIndo(r.tanggal)} · ${rp(r.jumlah)}`; $('srImg').src = r.dataUrl; $('dlgSurat').showModal();
       } catch (err) { toast(err.message, true); }
       bn.disabled = false;
