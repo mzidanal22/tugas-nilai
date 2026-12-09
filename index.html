@@ -69,7 +69,7 @@
   .tag { font-size: 0.8125rem; border: 1px solid var(--line); border-radius: 99px; padding: 1px 10px; display: inline-block; white-space: nowrap; }
   .tag.ok { color: var(--ok); border-color: var(--ok); }
   .tag.warn { color: var(--warn); border-color: var(--warn); }
-  .tag.bad { color: var(--bad); border-color: var(--bad); }
+  .tag.bad { color: var(--bad); border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--panel)); }
   .tag.me { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
   button.danger { color: var(--bad); border-color: var(--bad); background: transparent; }
   button.danger.solid { background: var(--bad); color: var(--bad-ink); border-color: var(--bad); }
@@ -122,6 +122,9 @@
   .banner { border-radius: 8px; padding: 12px 14px; margin: 10px 0 12px; background: color-mix(in srgb, var(--ok) 12%, var(--panel)); border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--line)); }
   .banner.warn { background: color-mix(in srgb, var(--bad) 10%, var(--panel)); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
   .banner.nilai { background: var(--bg); border-color: var(--line); }
+  .banner.nilai.bad { background: color-mix(in srgb, var(--bad) 10%, var(--panel)); border-color: var(--bad); }
+  .banner.nilai.bad .nilai-big { color: var(--bad); }
+  .panel.bad { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 4%, var(--panel)); }
   .nilai-big { font-size: 2.6rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; }
   .cerr { color: var(--bad); font-weight: 600; min-height: 1.4em; margin: 0 0 8px; }
   .due-soon { color: var(--bad); font-weight: 600; }
@@ -142,8 +145,10 @@
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 12px; margin: 18px 0 16px; }
   button.stat { display: block; width: 100%; text-align: left; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 16px; font: inherit; min-height: 0; }
   button.stat.hot { border-color: var(--accent); }
+  button.stat.bad { border-color: var(--bad); }
   .stat .n { font-size: 2.3rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
   .stat.hot .n { color: var(--accent); }
+  .stat.bad .n { color: var(--bad); }
   .stat .l { color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
   .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 16px; align-items: start; margin-bottom: 4px; }
   .panel h2 { margin: 0 0 6px; font-size: 1.1rem; }
@@ -154,6 +159,7 @@
   .meter { height: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 99px; overflow: hidden; margin-top: 6px; }
   .meter > i { display: block; height: 100%; background: var(--accent); }
   .nilai-pill { font-weight: 800; font-size: 1.3rem; min-width: 2.5rem; text-align: right; }
+  .nilai-pill.bad { color: var(--bad); }
   @media (max-width: 720px) {
     .navbar { position: fixed; left: 0; right: 0; bottom: 0; max-width: none; margin: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--panel); border-top: 1px solid var(--line); z-index: 30; }
     .nav { flex-wrap: nowrap; justify-content: space-around; }
@@ -2593,17 +2599,18 @@
   }
   function card(t) {
     const k = t.kumpul, st = statusOf(t), lewat = new Date() > new Date(t.deadline);
-    const rev = !!(k && k.revisi && !k.revisi.dikirim), tag = rev ? 'Perlu revisi' : { belum: lewat ? 'Lewat deadline' : 'Belum dikumpulkan', terkumpul: 'Terkumpul', menunggu: 'Belum dinilai', dinilai: 'Dinilai' }[st];
+    const kkm = aturanMapel(t.mapel).kkm, kurang = st === 'dinilai' && typeof k.nilai === 'number' && k.nilai < kkm;
+    const rev = !!(k && k.revisi && !k.revisi.dikirim), tag = rev ? 'Perlu revisi' : { belum: lewat ? 'Lewat deadline' : 'Belum dikumpulkan', terkumpul: 'Terkumpul', menunggu: 'Belum dinilai', dinilai: kurang ? 'Perlu perbaikan' : 'Dinilai' }[st];
     const dl = t.bentuk === 'nilai' ? '' : `<p class="muted">Deadline ${fmt(t.deadline)}${st === 'belum' ? ` · <span class="${lewat || new Date(t.deadline) - Date.now() < 864e5 ? 'due-soon' : ''}">${rel(t.deadline)}</span>` : ''}</p>`;
     const kalH = st === 'belum' && t.bentuk !== 'nilai' && new Date(t.deadline) > Date.now() ? `<p class="muted" style="margin-top:-6px"><a href="${linkKalender(t)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:44px;padding:0 4px">Tambahkan ke Google Kalender</a></p>` : '';
     let body;
-    if (st === 'dinilai') body = `<div class="banner nilai"><div class="muted">Nilai</div><div class="nilai-big">${esc(k.nilai)}</div>${k.catatanGuru ? `<p style="margin:8px 0 0">${esc(k.catatanGuru)}</p>` : ''}</div>${t.bentuk !== 'nilai' ? `<div class="muted">${ringkas(k, t)}</div>` : ''}`;
+    if (st === 'dinilai') body = `<div class="banner nilai${kurang ? ' bad' : ''}"><div class="muted">Nilai</div><div class="nilai-big">${esc(k.nilai)}</div>${kurang ? `<div class="due-soon" style="margin-top:6px">Nilai di bawah ${kkm}. Segera perbaiki dan hubungi guru mapel ${esc(t.mapel)}.</div>` : ''}${k.catatanGuru ? `<p style="margin:8px 0 0">${esc(k.catatanGuru)}</p>` : ''}</div>${t.bentuk !== 'nilai' ? `<div class="muted">${ringkas(k, t)}</div>` : ''}`;
     else if (st === 'menunggu') body = '<p class="muted">Belum ada nilai dari guru.</p>';
     else if (st === 'terkumpul') body = `<div class="banner${k.terlambat ? ' warn' : ''}"><strong>${k.terlambat ? '✓ Terkumpul, tapi terlambat' : '✓ Berhasil dikumpulkan'}</strong>
         <div class="muted">${fmt(k.waktu)}</div>${ringkas(k, t)}<div class="muted" style="margin-top:6px">${k.kunci ? 'Sudah diperiksa guru. Nilai akan muncul setelah dirilis.' : k.revisi ? 'Revisi terkirim. Menunggu guru menilai ulang.' : 'Nilai akan muncul di sini setelah guru menilai.'}</div></div>${k.kunci ? '' : `<button class="ghost small" data-act="ubah">Ubah pengumpulan</button><div class="form" hidden style="margin-top:14px">${formHtml(t)}</div>`}`;
     else { const buka = rev || tugasSiswa.filter(x => statusOf(x) === 'belum').length === 1; // form dilipat kalau tugas belum dikumpulkan banyak
       body = (rev ? `<div class="banner warn"><strong>Perlu revisi</strong><div>${esc(k.revisi.catatan)}</div></div>` : '') + (buka ? `<div class="form">${formHtml(t)}</div>` : `<button type="button" data-act="buka">Kumpulkan tugas</button><div class="form" hidden style="margin-top:12px">${formHtml(t)}</div>`); }
-    return `<div class="panel card" data-id="${esc(t.id)}"><div class="row"><span class="muted">${esc(t.mapel)}${jenisTag(t.jenis)}</span><span><span class="tag">${tag}</span>${baru.tugas.has(t.id) || (rev && baru.tugas.has('rev:' + t.id + ':' + k.revisi.pada)) ? ' <span class="tag baru">Baru</span>' : ''}</span></div>
+    return `<div class="panel card${kurang ? ' bad' : ''}" data-id="${esc(t.id)}"><div class="row"><span class="muted">${esc(t.mapel)}${jenisTag(t.jenis)}</span><span><span class="tag${kurang ? ' bad' : ''}">${tag}</span>${baru.tugas.has(t.id) || (rev && baru.tugas.has('rev:' + t.id + ':' + k.revisi.pada)) ? ' <span class="tag baru">Baru</span>' : ''}</span></div>
       <h3>${esc(t.judul)}</h3>${t.deskripsi ? `<p>${esc(t.deskripsi)}</p>` : ''}${dl}${kalH}${body}</div>`;
   }
 
@@ -2965,14 +2972,22 @@
     const by = { belum: [], menunggu: [], terkumpul: [], dinilai: [] };
     tugasSiswa.forEach(t => by[statusOf(t)].push(t));
     const nilaiT = tugasSiswa.filter(t => t.kumpul && t.kumpul.kunci && typeof t.kumpul.nilai === 'number');
-    const rata = avg(Object.values(akhirPerMapel()).map(x => x.akhir).filter(x => x !== null)); // rata-rata nilai akhir semua mapel
-    const stat = (n, l, go, hot) => `<button class="stat${hot ? ' hot' : ''}" data-go="${go}"><div class="n">${n}</div><div class="l">${l}</div></button>`;
+    const akMapel = akhirPerMapel();
+    const mapelKurang = Object.keys(akMapel).filter(m => akMapel[m].akhir !== null && akMapel[m].akhir < aturanMapel(m).kkm);
+    const tugasKurang = nilaiT.filter(t => t.kumpul.nilai < aturanMapel(t.mapel).kkm);
+    const rata = avg(Object.values(akMapel).map(x => x.akhir).filter(x => x !== null)); // rata-rata nilai akhir semua mapel
+    const bannerNilaiKurang = (mapelKurang.length || tugasKurang.length)
+      ? `<div class="panel bad"><div class="row"><div><strong class="due-soon">Ada nilai yang belum tuntas — segera perbaiki</strong><div class="muted">${[mapelKurang.length ? `${mapelKurang.length} mapel nilai akhirnya di bawah KKM` : '', tugasKurang.length ? `${tugasKurang.length} tugas nilainya kurang dari KKM` : ''].filter(Boolean).join(' · ')}. Segera hubungi guru mapel untuk perbaikan.</div></div><button class="small danger" data-go="sNilai">Lihat nilai</button></div></div>` : '';
+    const stat = (n, l, go, cls) => `<button class="stat${cls ? ' ' + cls : ''}" data-go="${go}"><div class="n">${n}</div><div class="l">${l}</div></button>`;
     const segera = [...by.belum].sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
     const rows = segera.slice(0, 3).map(t => {
       const lewat = new Date(t.deadline) < Date.now(), dekat = lewat || new Date(t.deadline) - Date.now() < 864e5;
       return item(esc(t.mapel), esc(t.judul), `<div class="${dekat ? 'due-soon' : 'muted'}">${t.kumpul && t.kumpul.revisi && !t.kumpul.revisi.dikirim ? 'Perlu revisi, ' : ''}${rel(t.deadline)}</div>`, `<button class="small" data-go="sTugas" data-sorot="${esc(t.id)}">Kumpulkan</button>`);
     }).join('');
-    const baru = [...nilaiT].sort(desc).slice(0, 3).map(t => item(esc(t.mapel), esc(t.judul), '', `<div class="nilai-pill">${esc(t.kumpul.nilai)}</div>`)).join('');
+    const baru = [...nilaiT].sort(desc).slice(0, 3).map(t => {
+      const kkm = aturanMapel(t.mapel).kkm, kr = t.kumpul.nilai < kkm;
+      return item(esc(t.mapel), esc(t.judul), kr ? `<div class="due-soon" style="font-size:.85rem">Di bawah ${kkm} · segera perbaiki, hubungi guru mapel</div>` : '', `<div class="nilai-pill${kr ? ' bad' : ''}">${esc(t.kumpul.nilai)}</div>`);
+    }).join('');
     const mp = {};
     tugasSiswa.forEach(t => {
       const m = mp[t.mapel] = mp[t.mapel] || { total: 0, kumpul: 0, nil: [] };
@@ -2981,8 +2996,8 @@
     });
     const prog = Object.keys(mp).sort().map(n => { const m = mp[n], p = m.total ? Math.round(m.kumpul / m.total * 100) : 0, r = avg(m.nil);
       return `<div class="item"><div class="grow"><div class="t">${esc(n)}</div><div class="muted">${m.total ? `${m.kumpul} dari ${m.total} tugas dikumpulkan` : 'Dinilai langsung oleh guru'}${r !== null ? ` · rata-rata nilai ${r}` : ''}</div>${m.total ? `<div class="meter"><i style="width:${p}%"></i></div>` : ''}</div></div>`; }).join('');
-    $('sDash').innerHTML = bannerSurat
-      + `<div class="stats s3">${stat(by.belum.length, 'perlu dikumpulkan', 'sTugas', by.belum.length > 0)}${stat(by.terkumpul.length + by.menunggu.length, 'menunggu nilai', 'sTugas')}${stat(rata === null ? '–' : rata, 'rata-rata nilai akhir', 'sNilai')}</div>`
+    $('sDash').innerHTML = bannerSurat + bannerNilaiKurang
+      + `<div class="stats s3">${stat(by.belum.length, 'perlu dikumpulkan', 'sTugas', by.belum.length > 0 ? 'hot' : '')}${stat(by.terkumpul.length + by.menunggu.length, 'menunggu nilai', 'sTugas')}${stat(rata === null ? '–' : rata, 'rata-rata nilai akhir', 'sNilai', mapelKurang.length || (rata !== null && rata < 75) ? 'bad' : '')}</div>`
       + `<div class="dash-bento"><div class="dash-col">`
       + `<div class="panel"><h2>Segera dikumpulkan</h2>${rows || '<p class="muted">Semua tugas sudah beres. Mantap!</p>'}${segera.length > 3 ? `<button class="ghost small" style="margin-top:10px" data-go="sTugas">Lihat semua (${segera.length})</button>` : ''}</div>`
       + `<div class="panel"><h2>Progres per mapel</h2>${prog}</div>`
@@ -3003,9 +3018,14 @@
     tugasSiswa.filter(t => t.kumpul && t.kumpul.kunci && typeof t.kumpul.nilai === 'number').sort(desc).forEach(t => (g[t.mapel] = g[t.mapel] || []).push(t));
     const nama = Object.keys(g).sort();
     $('sNilaiBody').innerHTML = nama.length ? '<div class="cards-grid">' + nama.map(m => {
-      const at = aturanMapel(m), a = ak[m].akhir, tuntas = a !== null && a >= at.kkm;
-      return `<div class="panel"><div class="row"><h2>${esc(m)}</h2><span class="muted">nilai akhir <strong>${a ?? '–'}</strong>${a !== null ? ` <span class="tag ${tuntas ? 'ok' : 'warn'}">${tuntas ? 'Tuntas' : 'Di bawah KKM ' + at.kkm}</span>` : ''}</span></div><div class="sum" style="margin:0 0 6px">${kompChips(ak[m].komp)}</div>`
-        + g[m].map(t => item((baru.nilai.has(t.id) ? '<span class="tag baru">Baru</span>' : '') + jenisTag(t.jenis), esc(t.judul), t.kumpul.catatanGuru ? `<div class="muted">${esc(t.kumpul.catatanGuru)}</div>` : '', `<div class="nilai-pill">${esc(t.kumpul.nilai)}</div>`)).join('') + '</div>';
+      const at = aturanMapel(m), a = ak[m].akhir, tuntas = a !== null && a >= at.kkm, kurangAkhir = a !== null && !tuntas;
+      const warnAkhir = kurangAkhir ? `<div class="banner warn" style="margin:8px 0 10px"><strong class="due-soon">Nilai akhir di bawah KKM (${at.kkm})</strong><div>Segera perbaiki nilai dan hubungi guru mapel ${esc(m)}.</div></div>` : '';
+      return `<div class="panel${kurangAkhir ? ' bad' : ''}"><div class="row"><h2>${esc(m)}</h2><span class="muted">nilai akhir <strong${kurangAkhir ? ' class="due-soon"' : ''}>${a ?? '–'}</strong>${a !== null ? ` <span class="tag ${tuntas ? 'ok' : 'bad'}">${tuntas ? 'Tuntas' : 'Di bawah KKM ' + at.kkm}</span>` : ''}</span></div>${warnAkhir}<div class="sum" style="margin:0 0 6px">${kompChips(ak[m].komp)}</div>`
+        + g[m].map(t => {
+          const kr = t.kumpul.nilai < at.kkm;
+          const sub = (kr ? `<div class="due-soon" style="font-size:.875rem">Nilai kurang dari ${at.kkm}. Segera perbaiki, hubungi guru mapel.</div>` : '') + (t.kumpul.catatanGuru ? `<div class="muted">${esc(t.kumpul.catatanGuru)}</div>` : '');
+          return item((baru.nilai.has(t.id) ? '<span class="tag baru">Baru</span>' : '') + jenisTag(t.jenis) + (kr ? ' <span class="tag bad">Perlu perbaikan</span>' : ''), esc(t.judul), sub, `<div class="nilai-pill${kr ? ' bad' : ''}">${esc(t.kumpul.nilai)}</div>`);
+        }).join('') + '</div>';
     }).join('') + '</div>'
       : '<div class="panel"><strong>Belum ada nilai.</strong><br><span class="muted">Nilai akan muncul di sini setelah guru menilai.</span></div>';
     M.content($('sNilaiBody'));
