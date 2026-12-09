@@ -1325,14 +1325,17 @@
       <div class="chips-q" id="rChips"></div>
       <div class="toolbar"><button class="small" id="btnNilaiCepat" type="button">Mulai menilai</button><button class="small" id="btnSimpanUbah" type="button" hidden>Simpan perubahan</button><button class="ghost small" id="btnSetujuAi" type="button" hidden>Setujui semua nilai AI</button><button class="ghost small" id="btnEdit">Edit tugas</button><button class="ghost small" id="btnBagi">Bagikan ke WhatsApp</button><button class="ghost small" id="btnIngat">Ingatkan yang belum kumpul</button><button class="ghost small" id="btnHapus">Hapus tugas</button><button id="btnSimpanSemua" hidden>Simpan semua nilai</button></div>
       <div class="panel card" id="fEdit" hidden>
+        <div class="form-grid2">
+          <div><label for="eMapel">Mapel</label><select id="eMapel" style="width:100%;margin-bottom:14px"></select></div>
+          <div><label for="eJenis">Jenis penilaian</label><select id="eJenis" style="width:100%;margin-bottom:14px"><option value="penugasan">Tugas</option><option value="sumatif">Sumatif</option><option value="sts">STS (Sumatif Tengah Semester)</option><option value="sas">SAS / UAS (Sumatif Akhir Semester)</option></select></div>
+        </div>
         <label for="eJudul">Judul</label><input id="eJudul" maxlength="150">
         <label for="eDesk">Deskripsi</label><textarea id="eDesk"></textarea>
         <div class="form-grid2">
-          <div><label for="eJenis">Jenis penilaian</label><select id="eJenis" style="width:100%;margin-bottom:14px"><option value="penugasan">Tugas</option><option value="sumatif">Sumatif</option><option value="sts">STS (Sumatif Tengah Semester)</option><option value="sas">SAS / UAS (Sumatif Akhir Semester)</option></select></div>
           <div><label for="eBentuk">Bentuk pengumpulan</label><select id="eBentuk" style="width:100%;margin-bottom:14px"><option value="link">Link</option><option value="file">File (maks. 5 MB: JPG, PNG, WEBP, PDF, ZIP)</option><option value="link+file">Link atau file</option><option value="nilai">Tanpa pengumpulan (guru input nilai langsung)</option></select></div>
+          <div><label for="eDl">Deadline (WIB)</label><input id="eDl" type="datetime-local"></div>
         </div>
         <label class="cek" id="eAiWrap" hidden><input type="checkbox" id="eAi"> Nilai otomatis oleh AI <span class="muted">AI mengisi nilai dari file siswa. Komentar tetap kamu tulis, dan nilai baru terlihat siswa setelah kamu merilis.</span></label>
-        <label for="eDl">Deadline (WIB)</label><input id="eDl" type="datetime-local">
         <label>Kelas tujuan</label><div id="eKelas" style="margin-bottom:14px"></div>
         <p class="muted">Status terlambat dihitung ulang otomatis dari waktu kumpul pertama siswa.</p>
         <button id="btnSimpanEdit">Simpan perubahan</button>
@@ -6514,18 +6517,27 @@
 
   /* edit & hapus tugas */
   const wibLocal = iso => new Date(iso).toLocaleString('sv-SE', { timeZone: 'Asia/Jakarta' }).slice(0, 16).replace(' ', 'T');
-  $('btnEdit').onclick = () => {
-    const t = curTugas, m = opsi.mapel.find(x => x.nama === t.mapel);
-    $('eJudul').value = t.judul; $('eDesk').value = t.deskripsi || ''; $('eBentuk').value = t.bentuk || 'link'; $('eJenis').value = t.jenis || 'penugasan'; $('eAi').checked = !!t.aiNilai; syncAiForm(); $('eDl').value = wibLocal(t.deadline);
+  function drawEditKelasBox(pilih) {
+    const m = opsi.mapel.find(x => x.nama === $('eMapel').value);
+    const cek = pilih || [...document.querySelectorAll('#eKelas input:checked')].map(i => i.value);
     $('eKelas').innerHTML = opsi.kelas.filter(k => m && k.tingkat === m.tingkat)
-      .map(k => `<label class="chk"><input type="checkbox" value="${esc(k.nama)}" ${t.kelas.includes(k.nama) ? 'checked' : ''}> ${esc(k.nama)}</label>`).join('');
+      .map(k => `<label class="chk"><input type="checkbox" value="${esc(k.nama)}" ${cek.includes(k.nama) ? 'checked' : ''}> ${esc(k.nama)}</label>`).join('');
+  }
+  $('eMapel').onchange = () => drawEditKelasBox();
+  $('btnEdit').onclick = async () => {
+    if (!opsi.mapel.length) { try { opsi = await api('listTugas'); } catch (e) { return msg('adminMsg', e.message); } }
+    const t = curTugas;
+    $('eMapel').innerHTML = opsi.mapel.map(m => `<option>${esc(m.nama)}</option>`).join('');
+    $('eMapel').value = t.mapel;
+    $('eJudul').value = t.judul; $('eDesk').value = t.deskripsi || ''; $('eBentuk').value = t.bentuk || 'link'; $('eJenis').value = t.jenis || 'penugasan'; $('eAi').checked = !!t.aiNilai; syncAiForm(); $('eDl').value = wibLocal(t.deadline);
+    drawEditKelasBox(t.kelas);
     $('fEdit').hidden = !$('fEdit').hidden;
     if (!$('fEdit').hidden) M.reveal($('fEdit'));
   };
   $('btnSimpanEdit').onclick = async () => {
     const b = $('btnSimpanEdit'); b.disabled = true; msg('adminMsg');
     try {
-      await api('editTugas', { id: rekapId, judul: $('eJudul').value, deskripsi: $('eDesk').value, bentuk: $('eBentuk').value, jenis: $('eJenis').value, aiNilai: $('eAi').checked && !$('eAiWrap').hidden, deadline: $('eDl').value,
+      await api('editTugas', { id: rekapId, mapel: $('eMapel').value, judul: $('eJudul').value, deskripsi: $('eDesk').value, bentuk: $('eBentuk').value, jenis: $('eJenis').value, aiNilai: $('eAi').checked && !$('eAiWrap').hidden, deadline: $('eDl').value,
         kelas: [...document.querySelectorAll('#eKelas input:checked')].map(i => i.value) });
       await openRekap(rekapId); toast('Perubahan disimpan.');
     } catch (e) { msg('adminMsg', e.message); }
