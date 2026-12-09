@@ -1294,7 +1294,7 @@
     </div>
 
     <div id="pTugas" hidden>
-      <div class="pg-head"><div><h1>Tugas</h1></div><div class="pg-acts"><button id="btnBaru">+ Tugas baru</button></div></div>
+      <div class="pg-head"><div><h1>Tugas</h1></div><div class="pg-acts"><button class="ghost" id="btnRilisSemua" type="button" hidden>Rilis semua nilai</button><button id="btnBaru">+ Tugas baru</button></div></div>
       <div class="panel card" id="fBaru" hidden style="margin-top:0">
         <div class="form-grid2">
           <div><label for="tMapel">Mapel</label><select id="tMapel" style="width:100%;margin-bottom:14px"></select></div>
@@ -6341,11 +6341,15 @@
     return ({ pHome: loadDash, pTugas: loadTugasAdmin, pNilai: loadNilaiOpsi, pAbsen: loadAbsenOpsi, pSiswa: loadSiswa, pInfo: loadInfo, pLapor: loadLaporan, pKelas: () => loadKelas('pKelasBody', kelasData && kelasData.kelas) })[id](); // nilai balik boleh diabaikan (sebagian besar pemanggil tidak menunggunya) atau di-await kalau perlu urut
   }
 
+  let tugasBelumRilis = [];
   function drawTugasAdmin() {
     if (fjAdmin !== 'semua' && !tugasAdmin.some(t => jenisDari(t) === fjAdmin)) fjAdmin = 'semua';
     const fm = $('tFilMapel').value, fk = $('tFilKelas').value, fq = $('tFilCari').value.trim().toLowerCase();
     const dasar = tugasAdmin.filter(t => (!fm || t.mapel === fm) && (!fk || (t.kelas || []).includes(fk)) && (!fq || (t.judul + ' ' + t.mapel).toLowerCase().includes(fq)));
     const daftar = fjAdmin === 'semua' ? dasar : dasar.filter(t => jenisDari(t) === fjAdmin);
+    tugasBelumRilis = daftar.filter(t => !t.rilis);
+    $('btnRilisSemua').hidden = !tugasBelumRilis.length;
+    $('btnRilisSemua').textContent = `Rilis semua nilai (${tugasBelumRilis.length})`;
     $('tList').innerHTML = fjBar(dasar, fjAdmin, 'fja') + (daftar.length ? '<div class="cards-grid">' + daftar.map(t => `<div class="panel card"><div class="row">
         <div><div class="muted">${esc(t.mapel)} · ${esc(t.kelas.join(', '))}${jenisTag(t.jenis)}${t.belumDinilai > 0 ? ` <span class="tag warn">${t.belumDinilai} perlu dinilai</span>` : ''}</div><h3>${esc(t.judul)}</h3>
         <div class="muted">${t.bentuk === 'nilai' ? 'Dinilai langsung' : 'Deadline ' + fmt(t.deadline)} · ${t.kumpul} dari ${t.total} ${t.bentuk === 'nilai' ? 'sudah dinilai' : 'sudah kumpul'}</div>${!t.rilis && t.kumpul - t.belumDinilai > 0 ? '<div class="due-soon">Nilai belum dirilis ke siswa</div>' : ''}</div>
@@ -6353,6 +6357,21 @@
       : `<p class="muted">${tugasAdmin.length ? 'Tidak ada tugas yang cocok dengan filter ini.' : 'Belum ada tugas. Klik "Tugas baru" untuk membuat yang pertama.'}</p>`);
     M.content($('tList'));
   }
+  $('btnRilisSemua').onclick = async () => {
+    if (!tugasBelumRilis.length) return;
+    const adaFilter = !!($('tFilMapel').value || $('tFilKelas').value || $('tFilCari').value.trim() || fjAdmin !== 'semua');
+    const teks = adaFilter
+      ? `Rilis nilai untuk ${tugasBelumRilis.length} tugas yang sedang ditampilkan? Siswa di kelas terkait akan langsung bisa melihat nilai dan catatan guru.`
+      : `Rilis nilai untuk semua ${tugasBelumRilis.length} tugas yang belum dirilis? Siswa di kelas terkait akan langsung bisa melihat nilai dan catatan guru.`;
+    if (!(await konfirmasi(teks, { ya: `Rilis ${tugasBelumRilis.length} tugas` }))) return;
+    const b = $('btnRilisSemua'); b.disabled = true; msg('adminMsg');
+    try {
+      const r = await api('rilisSemuaNilai', { ids: tugasBelumRilis.map(t => t.id) });
+      await loadTugasAdmin();
+      toast(r.jumlah ? `Nilai ${r.jumlah} tugas berhasil dirilis ke siswa.` : 'Semua tugas sudah dirilis.');
+    } catch (e) { msg('adminMsg', e.message); }
+    b.disabled = false;
+  };
   async function loadTugasAdmin() {
     if (!$('tList').innerHTML) $('tList').innerHTML = skBerisi(skKartu(3));
     const semReq = !$('tFilSem').hidden && $('tFilSem').value ? $('tFilSem').value : undefined;
