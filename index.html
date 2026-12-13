@@ -1047,6 +1047,37 @@
   @media (prefers-reduced-motion: reduce) {
     .tour-spot, .tour-card, .tour-backdrop, .tour-dots i { transition: none !important; }
   }
+
+  /* ---------------- Remedial & Panduan per menu ---------------- */
+  .ai-hint-note {
+    margin-top: 10px; padding: 8px 11px; border-radius: 10px; font-size: .84rem;
+    background: color-mix(in srgb, var(--lime) 18%, var(--panel));
+    border: 1.5px dashed color-mix(in srgb, var(--edge) 45%, transparent);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .ai-hint-note .link-ai {
+    min-height: 30px; padding: 4px 10px; font-size: .8rem; font-weight: 700;
+    background: var(--lime); color: var(--lime-ink); border: 1.5px solid var(--shd);
+    border-radius: 99px; box-shadow: 2px 2px 0 var(--shd); cursor: pointer;
+  }
+  .ai-hint-note .link-ai:hover { transform: translate(-1px, -1px); }
+  .rem-thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+  .rem-thumb {
+    position: relative; width: 78px; height: 78px; border-radius: 10px; overflow: hidden;
+    border: 1.5px solid var(--line); background: var(--bg); display: grid; place-items: center;
+    font-size: .72rem; text-align: center; padding: 4px; color: var(--muted);
+  }
+  .rem-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .code-prev {
+    margin: 0; padding: 12px 14px; border-radius: 10px; border: 1.5px solid var(--line);
+    background: var(--bg); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .82rem; line-height: 1.5; max-height: 60vh; overflow: auto; white-space: pre-wrap; word-break: break-word;
+  }
+  .btn-panduan { font-weight: 700; }
+  .rem-instr-box {
+    background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; margin: 10px 0 14px; white-space: pre-wrap; font-size: .92rem; line-height: 1.5;
+  }
 </style>
 </head>
 <body>
@@ -1139,21 +1170,21 @@
   <!-- Siswa / ketua kelas -->
   <section id="vSiswa" hidden>
     <div id="sHome">
-      <div class="pg-head"><div><h1 id="sHello" style="margin-bottom:4px"></h1><p class="muted" id="sInfo"></p></div></div>
+      <div class="pg-head"><div><h1 id="sHello" style="margin-bottom:4px"></h1><p class="muted" id="sInfo"></p></div><div class="pg-acts"><button class="ghost small btn-panduan" type="button" data-tour-menu="sHome">? Panduan</button></div></div>
       <div id="sDash"></div>
     </div>
     <div id="sTugas" hidden>
-      <div class="pg-head"><div><h1>Tugas</h1></div><div class="pg-acts"><div class="seg" id="sTugasMode" role="group" aria-label="Tampilan tugas" style="margin:0" hidden><button class="ghost small on" type="button" data-stmode="sTugas">Tugas saya</button><button class="ghost small" type="button" data-stmode="kBlock">Rekap kelas</button></div></div></div>
+      <div class="pg-head"><div><h1>Tugas</h1></div><div class="pg-acts"><button class="ghost small btn-panduan" type="button" data-tour-menu="sTugas">? Panduan</button><div class="seg" id="sTugasMode" role="group" aria-label="Tampilan tugas" style="margin:0" hidden><button class="ghost small on" type="button" data-stmode="sTugas">Tugas saya</button><button class="ghost small" type="button" data-stmode="kBlock">Rekap kelas</button></div></div></div>
       <div class="toolbar" id="sFilterBar" hidden>
         <select id="sFilMapel" aria-label="Filter mapel" style="width:auto;margin:0"><option value="">Semua mapel</option></select>
         <input id="sFilCari" type="search" placeholder="Cari judul tugas…" aria-label="Cari judul tugas" style="width:13rem;margin:0">
       </div>
       <div id="sList"></div>
     </div>
-    <div id="sHadir" hidden><div class="pg-head"><div><h1>Kehadiran</h1></div></div><div id="sHadirBody"></div></div>
-    <div id="sKelas" hidden><div class="pg-head"><div><h1>Kelasku</h1></div></div><div id="sKelasBody"></div></div>
+    <div id="sHadir" hidden><div class="pg-head"><div><h1>Kehadiran</h1></div><div class="pg-acts"><button class="ghost small btn-panduan" type="button" data-tour-menu="sHadir">? Panduan</button></div></div><div id="sHadirBody"></div></div>
+    <div id="sKelas" hidden><div class="pg-head"><div><h1>Kelasku</h1></div><div class="pg-acts"><button class="ghost small btn-panduan" type="button" data-tour-menu="sKelas">? Panduan</button></div></div><div id="sKelasBody"></div></div>
     <div id="sLapKelas" hidden><div id="sLapKelasBody"></div></div>
-    <div id="sNilai" hidden><div class="pg-head"><div><h1>Nilai</h1><p class="muted">Nilai akhir = rata-rata dari komponen yang sudah ada: rata-rata tugas, rata-rata sumatif, STS, dan SAS. STS dan SAS baru dihitung setelah ada nilainya. Hanya dari nilai yang sudah dirilis guru.</p></div></div><div id="sNilaiBody"></div><div id="sRiwWrap"></div></div>
+    <div id="sNilai" hidden><div class="pg-head"><div><h1>Nilai</h1><p class="muted">Nilai akhir = rata-rata dari komponen yang sudah ada: rata-rata tugas, rata-rata sumatif, STS, dan SAS. STS dan SAS baru dihitung setelah ada nilainya. Hanya dari nilai yang sudah dirilis guru.</p></div><div class="pg-acts"><button class="ghost small btn-panduan" type="button" data-tour-menu="sNilai">? Panduan</button></div></div><div id="sNilaiBody"></div><div id="sRiwWrap"></div></div>
     <div id="kBlock" hidden>
       <div class="pg-head"><div><h1>Rekap kelas</h1></div><div class="pg-acts"><div class="seg" id="kTugasMode" role="group" aria-label="Tampilan tugas" style="margin:0"><button class="ghost small" type="button" data-stmode="sTugas">Tugas saya</button><button class="ghost small on" type="button" data-stmode="kBlock">Rekap kelas</button></div></div></div>
       <div class="toolbar"><label for="kTugas" style="margin:0">Tugas</label><select id="kTugas"></select><button class="ghost small" id="kSalin" style="margin-left:auto">Salin daftar yang belum kumpul</button></div>
@@ -1303,7 +1334,7 @@
         <label for="tJudul">Judul</label><input id="tJudul" maxlength="150">
         <label for="tDesk">Deskripsi (opsional)</label><textarea id="tDesk"></textarea>
         <div class="form-grid2">
-          <div><label for="tBentuk">Bentuk pengumpulan</label><select id="tBentuk" style="width:100%;margin-bottom:14px"><option value="link">Link</option><option value="file">File (maks. 5 MB: JPG, PNG, WEBP, PDF, ZIP)</option><option value="link+file">Link atau file</option><option value="nilai">Tanpa pengumpulan (guru input nilai langsung)</option></select></div>
+          <div><label for="tBentuk">Bentuk pengumpulan</label><select id="tBentuk" style="width:100%;margin-bottom:14px"><option value="link">Link</option><option value="file">File (maks. 5 MB: JPG, PNG, WEBP, PDF, ZIP, HTML)</option><option value="link+file">Link atau file</option><option value="nilai">Tanpa pengumpulan (guru input nilai langsung)</option></select></div>
           <div><label for="tDl">Deadline (WIB)</label><input id="tDl" type="datetime-local"></div>
         </div>
         <label class="cek" id="tAiWrap" hidden><input type="checkbox" id="tAi"> Nilai otomatis oleh AI <span class="muted">AI mengisi nilai dari file siswa. Komentar tetap kamu tulis, dan nilai baru terlihat siswa setelah kamu merilis.</span></label>
@@ -1329,7 +1360,7 @@
       <div class="seg" id="rFilter" role="group" aria-label="Saring siswa" style="flex-wrap:wrap"></div>
       <div class="bar" id="rChipsBar" style="margin-top:0"><span class="muted">Komentar cepat (klik kolom catatan dulu):</span></div>
       <div class="chips-q" id="rChips"></div>
-      <div class="toolbar"><button class="small" id="btnNilaiCepat" type="button">Mulai menilai</button><button class="small" id="btnSimpanUbah" type="button" hidden>Simpan perubahan</button><button class="ghost small" id="btnSetujuAi" type="button" hidden>Setujui semua nilai AI</button><button class="ghost small" id="btnEdit">Edit tugas</button><button class="ghost small" id="btnBagi">Bagikan ke WhatsApp</button><button class="ghost small" id="btnIngat">Ingatkan yang belum kumpul</button><button class="ghost small" id="btnHapus">Hapus tugas</button><button id="btnSimpanSemua" hidden>Simpan semua nilai</button></div>
+      <div class="toolbar"><button class="small" id="btnNilaiCepat" type="button">Mulai menilai</button><button class="small" id="btnSimpanUbah" type="button" hidden>Simpan perubahan</button><button class="ghost small" id="btnSetujuAi" type="button" hidden>Setujui semua nilai AI</button><button class="ghost small" id="btnAturRemedial" type="button">Atur remedial</button><button class="ghost small" id="btnEdit">Edit tugas</button><button class="ghost small" id="btnBagi">Bagikan ke WhatsApp</button><button class="ghost small" id="btnIngat">Ingatkan yang belum kumpul</button><button class="ghost small" id="btnHapus">Hapus tugas</button><button id="btnSimpanSemua" hidden>Simpan semua nilai</button></div>
       <div class="panel card" id="fEdit" hidden>
         <div class="form-grid2">
           <div><label for="eMapel">Mapel</label><select id="eMapel" style="width:100%;margin-bottom:14px"></select></div>
@@ -1338,7 +1369,7 @@
         <label for="eJudul">Judul</label><input id="eJudul" maxlength="150">
         <label for="eDesk">Deskripsi</label><textarea id="eDesk"></textarea>
         <div class="form-grid2">
-          <div><label for="eBentuk">Bentuk pengumpulan</label><select id="eBentuk" style="width:100%;margin-bottom:14px"><option value="link">Link</option><option value="file">File (maks. 5 MB: JPG, PNG, WEBP, PDF, ZIP)</option><option value="link+file">Link atau file</option><option value="nilai">Tanpa pengumpulan (guru input nilai langsung)</option></select></div>
+          <div><label for="eBentuk">Bentuk pengumpulan</label><select id="eBentuk" style="width:100%;margin-bottom:14px"><option value="link">Link</option><option value="file">File (maks. 5 MB: JPG, PNG, WEBP, PDF, ZIP, HTML)</option><option value="link+file">Link atau file</option><option value="nilai">Tanpa pengumpulan (guru input nilai langsung)</option></select></div>
           <div><label for="eDl">Deadline (WIB)</label><input id="eDl" type="datetime-local"></div>
         </div>
         <label class="cek" id="eAiWrap" hidden><input type="checkbox" id="eAi"> Nilai otomatis oleh AI <span class="muted">AI mengisi nilai dari file siswa. Komentar tetap kamu tulis, dan nilai baru terlihat siswa setelah kamu merilis.</span></label>
@@ -1366,6 +1397,30 @@
       <div id="nvSemua">
         <div class="bar" style="margin:0 0 10px"><label class="chk" style="margin:0"><input type="checkbox" id="nKosongNol"> Hitung belum kumpul (lewat deadline) = 0</label></div>
         <div class="tablewrap"><table class="matrix"><thead id="nHead"></thead><tbody id="nBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <div id="pRemedial" hidden>
+      <div class="pg-head">
+        <div><h1>Remedial &amp; Perbaikan Nilai</h1><p class="muted">Atur instruksi perbaikan per tugas/STS/SAS, pantau kiriman yang lolos cek AI otomatis (KKM 75), dan verifikasi kiriman link/ZIP.</p></div>
+      </div>
+      <div class="toolbar">
+        <select id="rmSem" aria-label="Semester" style="width:auto;margin:0" hidden></select>
+        <div class="seg" role="group" aria-label="Mode remedial" style="margin:0">
+          <button class="ghost small on" type="button" data-rmtab="antre">Antrean kiriman</button>
+          <button class="ghost small" type="button" data-rmtab="instr">Instruksi per tugas</button>
+        </div>
+        <select id="rmFilMapel" aria-label="Filter mapel" style="width:auto;margin:0"><option value="">Semua mapel</option></select>
+        <select id="rmFilKelas" aria-label="Filter kelas" style="width:auto;margin:0"><option value="">Semua kelas</option></select>
+        <input id="rmFilCari" type="search" placeholder="Cari siswa atau tugas…" aria-label="Cari remedial" style="width:13rem;margin:0">
+      </div>
+      <div id="rmStats"></div>
+      <div id="rmAntreWrap">
+        <div class="seg" id="rmStatusBar" role="group" aria-label="Filter status remedial" style="flex-wrap:wrap;margin:10px 0"></div>
+        <div id="rmAntreList"></div>
+      </div>
+      <div id="rmInstrWrap" hidden>
+        <div id="rmInstrList"></div>
       </div>
     </div>
 
@@ -1749,6 +1804,96 @@
   <div id="fsBody" style="margin:8px 0"></div>
   <div class="actions"><a id="fsUnduh" class="tombol" download style="text-decoration:none">Unduh file</a><button class="ghost" id="fsTutup" type="button">Tutup</button></div>
 </dialog>
+<dialog id="dlgRemedialSiswa" aria-labelledby="rmsHead" style="max-width:min(96vw,38rem)">
+  <div class="dlg-head"><strong id="rmsHead">Perbaikan Nilai</strong><button class="ghost small" id="rmsX" type="button" aria-label="Tutup">✕</button></div>
+  <div id="rmsMeta" class="muted" style="margin-top:0"></div>
+  <div id="rmsStatusBox" hidden></div>
+  <div class="rem-instr-box" id="rmsInstr"></div>
+  <div id="rmsLampiran" hidden style="margin:-6px 0 12px;display:flex;gap:8px;flex-wrap:wrap"></div>
+  <div id="rmsFormWrap">
+    <div id="rmsFileWrap">
+      <label for="rmsFiles">Bukti pengerjaan (foto kertas maks. 4 foto, atau 1 file PDF / .html / ZIP)</label>
+      <input id="rmsFiles" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,.zip,.html,.htm" multiple>
+      <p class="muted hint" id="rmsFileHint">Untuk tugas di kertas: tulis Nama &amp; Kelas di pojok kanan atas kertas, lalu foto dengan jelas (boleh sampai 4 foto sekaligus). Untuk tugas HTML: bisa upload file .html langsung.</p>
+      <div class="rem-thumbs" id="rmsThumbs"></div>
+    </div>
+    <div id="rmsLinkWrap" hidden>
+      <label for="rmsLink">Atau tempel link hasil kerja (Google Drive / Figma / Canva)</label>
+      <input id="rmsLink" type="url" inputmode="url" autocomplete="off" placeholder="https://">
+      <p class="muted hint">Catatan: kiriman berupa link atau ZIP akan diperiksa manual oleh guru (tidak langsung auto 75).</p>
+    </div>
+    <label for="rmsCatatan">Catatan singkat (opsional)</label>
+    <input id="rmsCatatan" maxlength="300" placeholder="Mis. dikerjakan di kertas karena tidak ada laptop">
+  </div>
+  <div class="ai-hint-note">
+    <span>Bingung cara mengerjakan perbaikan nilai ini?</span>
+    <button type="button" class="link-ai" id="rmsAskAi">Tanya Kak Zidan AI</button>
+  </div>
+  <div class="cerr" id="rmsErr" role="alert" style="margin-top:8px"></div>
+  <div class="actions">
+    <button class="ghost" id="rmsBatal" type="button">Tutup</button>
+    <button id="rmsKirim" type="button">Kirim perbaikan nilai</button>
+  </div>
+</dialog>
+<dialog id="dlgRemInstr" aria-labelledby="rmiHead" style="max-width:min(96vw,40rem)">
+  <div class="dlg-head"><strong id="rmiHead">Atur Instruksi Remedial</strong><button class="ghost small" id="rmiX" type="button" aria-label="Tutup">✕</button></div>
+  <p class="muted" id="rmiSub" style="margin-top:0"></p>
+  <label class="chk" style="margin:6px 0 12px"><input type="checkbox" id="rmiAktif"> <strong>Buka perbaikan nilai (remedial) untuk tugas/ujian ini</strong></label>
+  <div class="bar" style="margin:0 0 8px;gap:6px">
+    <span class="muted" style="font-size:.82rem">Template cepat:</span>
+    <button class="ghost small" type="button" data-rmtpl="kertas">Soal di kertas (foto)</button>
+    <button class="ghost small" type="button" data-rmtpl="html">Hybrid HTML (laptop / kertas)</button>
+    <button class="ghost small" type="button" data-rmtpl="poster">Hybrid Poster (digital / kertas)</button>
+  </div>
+  <div class="bar" id="rmiCopyWrap" style="margin:0 0 10px;gap:6px" hidden>
+    <select id="rmiCopySel" aria-label="Salin instruksi dari tugas lain" style="width:auto;max-width:100%;margin:0;flex:1"></select>
+    <button class="ghost small" type="button" id="rmiCopyBtn">Salin instruksi</button>
+  </div>
+  <label for="rmiTeks">Instruksi perbaikan nilai (dibaca siswa &amp; jadi acuan cek AI)</label>
+  <textarea id="rmiTeks" maxlength="2000" style="min-height:8rem" placeholder="Jelaskan soal/tugas yang harus dikerjakan siswa dan syarat fotonya..."></textarea>
+  <div class="form-grid2">
+    <div><label for="rmiBentuk">Bentuk bukti pengumpulan</label><select id="rmiBentuk" style="width:100%;margin-bottom:12px"><option value="link+file">Fleksibel (Foto/File/.html atau Link)</option><option value="file">Wajib Foto / File / .html (tanpa link)</option></select></div>
+    <div><label for="rmiTarget">Nilai setelah lulus (default KKM)</label><input id="rmiTarget" type="number" min="0" max="100" step="1" inputmode="numeric"></div>
+  </div>
+  <div class="form-grid2">
+    <div><label for="rmiDl">Deadline remedial (opsional, WIB)</label><input id="rmiDl" type="datetime-local"></div>
+    <div><label for="rmiLampLink">Link soal eksternal (opsional)</label><input id="rmiLampLink" type="url" placeholder="https://"></div>
+  </div>
+  <label for="rmiLampFile">Lampiran file soal (opsional, PDF/JPG/PNG/WEBP maks. 5 MB)</label>
+  <input id="rmiLampFile" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf">
+  <div id="rmiLampAda" class="muted" style="font-size:.85rem;margin:-8px 0 10px" hidden></div>
+  <label class="chk" id="rmiHapusLampWrap" hidden style="margin:-4px 0 10px"><input type="checkbox" id="rmiHapusLamp"> Hapus lampiran file saat ini</label>
+  <div class="cerr" id="rmiErr" role="alert"></div>
+  <div class="actions"><button class="ghost" id="rmiBatal" type="button">Batal</button><button id="rmiSimpan" type="button">Simpan instruksi</button></div>
+</dialog>
+<dialog id="dlgRemBukti" aria-labelledby="rmbHead" style="max-width:min(96vw,56rem)">
+  <div class="dlg-head"><strong id="rmbHead">Bukti Remedial</strong><button class="ghost small" id="rmbX" type="button" aria-label="Tutup">✕</button></div>
+  <div id="rmbInfo" class="muted" style="margin:0 0 8px"></div>
+  <div id="rmbNav" class="bar" style="margin:0 0 8px" hidden>
+    <button class="ghost small" id="rmbPrev" type="button">← Foto sebelumnya</button>
+    <span class="muted" id="rmbHal"></span>
+    <button class="ghost small" id="rmbNext" type="button">Foto berikutnya →</button>
+  </div>
+  <div id="rmbHtmlMode" class="seg" style="margin:0 0 8px" hidden>
+    <button class="ghost small on" type="button" data-htmlmode="kode">Source Code (.html)</button>
+    <button class="ghost small" type="button" data-htmlmode="pratinjau">Pratinjau Aman (tanpa JS)</button>
+  </div>
+  <div id="rmbBody" style="margin:8px 0"></div>
+  <div class="actions" id="rmbActs">
+    <a id="rmbUnduh" class="tombol" download style="text-decoration:none;margin-right:auto" hidden>Unduh file</a>
+    <button class="ghost" id="rmbTolak" type="button" hidden>Batalkan / Tolak</button>
+    <button id="rmbAcc" type="button" hidden>ACC → 75</button>
+    <button class="ghost" id="rmbTutup" type="button">Tutup</button>
+  </div>
+</dialog>
+<dialog id="dlgRemTolak" aria-labelledby="rmtHead">
+  <div class="dlg-head"><strong id="rmtHead">Batalkan / Tolak Remedial</strong><button class="ghost small" id="rmtX" type="button" aria-label="Tutup">✕</button></div>
+  <p class="muted" id="rmtSub" style="margin-top:0">Jika dibatalkan, nilai siswa akan kembali ke nilai awal sebelum remedial dan siswa diminta mengirim ulang.</p>
+  <label for="rmtAlasan">Alasan penolakan (dibaca siswa)</label>
+  <textarea id="rmtAlasan" maxlength="300" style="min-height:5rem" placeholder="Contoh: Foto terlalu buram tidak terbaca / file tidak sesuai instruksi..."></textarea>
+  <div class="cerr" id="rmtErr" role="alert"></div>
+  <div class="actions"><button class="ghost" id="rmtBatal" type="button">Batal</button><button class="danger" id="rmtKirim" type="button">Tolak &amp; kembalikan nilai</button></div>
+</dialog>
 <dialog id="dlgKomentar" aria-labelledby="kmqHead">
   <div class="dlg-head"><strong id="kmqHead">Atur komentar cepat</strong><button class="ghost small" id="kmqX" type="button" aria-label="Tutup">✕</button></div>
   <p class="muted" style="margin-top:0">Ubah atau hapus komentar cepat yang tersimpan di perangkat ini.</p>
@@ -1968,7 +2113,16 @@
     tanggal_tidak_valid: 'Tanggal tidak valid.',
     pengumuman_tidak_ada: 'Pengumuman tidak ditemukan.',
     file_terlalu_besar: 'File terlalu besar. Maksimal 5 MB.',
-    tipe_file_tidak_didukung: 'Tipe file tidak didukung. Pakai JPG, PNG, WEBP, PDF, atau ZIP.',
+    tipe_file_tidak_didukung: 'Tipe file tidak didukung. Pakai JPG, PNG, WEBP, PDF, ZIP, atau HTML.',
+    remedial_instruksi_kosong: 'Tulis instruksi perbaikan nilai dulu (minimal 5 huruf) sebelum mengaktifkan remedial.',
+    remedial_belum_dibuka: 'Perbaikan nilai untuk tugas/ujian ini belum dibuka oleh guru.',
+    remedial_lewat_deadline: 'Batas waktu perbaikan nilai sudah lewat. Hubungi guru mapel ya.',
+    remedial_sudah_tuntas: 'Perbaikan nilai untuk tugas/ujian ini sudah tuntas.',
+    remedial_tidak_perlu: 'Tugas/ujian ini tidak memerlukan perbaikan nilai.',
+    remedial_butuh_file: 'Perbaikan nilai ini wajib melampirkan foto/file bukti pengerjaan.',
+    remedial_terlalu_banyak_file: 'Maksimal 4 foto/file dalam satu kiriman remedial.',
+    remedial_multi_khusus_foto: 'Upload lebih dari 1 file hanya untuk foto (JPG/PNG/WEBP). Untuk PDF/HTML/ZIP pilih 1 file saja.',
+    remedial_tidak_ada: 'Data perbaikan nilai tidak ditemukan.',
     file_rusak: 'File tidak terbaca. Coba pilih ulang.',
     file_tidak_ada: 'File tidak ditemukan.',
     file_tidak_diminta: 'Tugas ini tidak menerima file.',
@@ -1991,7 +2145,7 @@
     server_error: 'Terjadi kesalahan di server. Coba lagi sebentar.'
   };
   const $ = id => document.getElementById(id);
-  const VERSI_WEB = '2026.12.02-b'; // harus sama dengan VERSI di Code.gs
+  const VERSI_WEB = '2026.12.12-a'; // harus sama dengan VERSI di Code.gs
   // ----- Mesin animasi GSAP (Snappy & Tactile) + fallback CSS otomatis saat offline / prefers-reduced-motion -----
   const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
   const isReduce = () => reduceMQ.matches;
@@ -2366,7 +2520,7 @@
   $('sesiOut').onclick = () => { if (sesiSelesai) sesiSelesai(false); };
   $('dlgSesi').oncancel = e => { e.preventDefault(); if (sesiSelesai) sesiSelesai(false); };
 
-  const AKSI_LAMA = new Set(['tanyaAi', 'saranKomentar', 'bacaJadwalFoto', 'suratPdfTanggal', 'suratRapikanDrive', 'kumpul', 'uploadSuratKelas', 'simpanPiketLapor', 'kasSimpan', 'kasGantiNota', 'cadangSekarang', 'naikKelas', 'tutupSemester', 'simpanSiswaBanyak', 'simpanAbsenKelasBanyak']);
+  const AKSI_LAMA = new Set(['tanyaAi', 'saranKomentar', 'bacaJadwalFoto', 'suratPdfTanggal', 'suratRapikanDrive', 'kumpul', 'kumpulRemedial', 'uploadSuratKelas', 'simpanPiketLapor', 'kasSimpan', 'kasGantiNota', 'cadangSekarang', 'naikKelas', 'tutupSemester', 'simpanSiswaBanyak', 'simpanAbsenKelasBanyak']);
   // Server dibatasi 30 permintaan serentak, jadi saat banyak siswa mengakses bersamaan sebagian permintaan bisa gagal sementara.
   // Permintaan yang aman diulang dikirim ulang otomatis (dengan jeda acak supaya tidak serentak lagi) sebelum menyerah.
   async function apiInti(action, data, opt) {
@@ -2590,28 +2744,53 @@
       <input id="l-${id}" data-f="link" type="url" inputmode="url" autocomplete="off" placeholder="https://" value="${esc(k ? k.link : '')}">
       <p class="muted hint">Pastikan link bisa dibuka guru (atur akses ke "siapa saja yang memiliki link").</p>` : '';
     const fileF = b !== 'link' ? `<label for="f-${id}">${b === 'file' ? 'File tugas' : 'Atau upload file'}</label>
-      <input id="f-${id}" data-f="file" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,.zip">
-      <p class="muted hint" data-f="fileinfo">${k && k.fileNama ? 'File sekarang: ' + esc(k.fileNama) + '. Pilih lagi untuk mengganti. ' : ''}Maks. 5 MB: JPG, PNG, WEBP, PDF, ZIP.</p>` : '';
+      <input id="f-${id}" data-f="file" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,.zip,.html,.htm">
+      <p class="muted hint" data-f="fileinfo">${k && k.fileNama ? 'File sekarang: ' + esc(k.fileNama) + '. Pilih lagi untuk mengganti. ' : ''}Maks. 5 MB: JPG, PNG, WEBP, PDF, ZIP, HTML.</p>` : '';
     return `${linkF}${fileF}<label for="c-${id}">Catatan untuk guru (opsional)</label>
       <input id="c-${id}" data-f="catatan" maxlength="300" value="${esc(k ? k.catatan : '')}">
       <div class="cerr" role="alert"></div>
       <button data-act="kumpul" data-id="${id}">${k && k.revisi && !k.revisi.dikirim ? 'Kirim revisi' : k ? 'Simpan perubahan' : 'Kumpulkan'}</button>`;
   }
+  function remAksiHtml(t, kkm) {
+    const rm = t.remedial || {}, ins = rm.instruksi, kir = rm.kiriman;
+    const nilai = t.kumpul && typeof t.kumpul.nilai === 'number' ? t.kumpul.nilai : null;
+    if (kir && (kir.status === 'lolos_ai' || kir.status === 'sah')) {
+      return `<div class="banner" style="margin-top:8px"><strong>✓ Perbaikan nilai tuntas (${esc(kir.nilaiAwal)} → ${esc(kir.nilaiTarget)})</strong>${kir.catatanAi ? `<div class="muted">${esc(kir.catatanAi)}</div>` : ''}${kir.jumlahFile > 0 ? `<button class="ghost small" type="button" data-rem-bukti="${esc(kir.id)}" style="margin-top:6px">Lihat bukti</button>` : ''}</div>`;
+    }
+    if (nilai === null || nilai >= kkm) return '';
+    if (kir && kir.status === 'menunggu') {
+      return `<div class="banner warn" style="margin-top:8px"><strong>Remedial terkirim · Menunggu verifikasi guru</strong>${kir.catatanAi ? `<div class="muted">${esc(kir.catatanAi)}</div>` : ''}<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${ins && ins.aktif ? `<button class="ghost small" type="button" data-rem-open="${esc(t.id)}">Ubah kiriman</button>` : ''}${kir.jumlahFile > 0 ? `<button class="ghost small" type="button" data-rem-bukti="${esc(kir.id)}">Lihat bukti</button>` : ''}</div></div>`;
+    }
+    if (kir && kir.status === 'ditolak') {
+      return `<div class="banner warn" style="margin-top:8px"><strong class="due-soon">Perbaikan nilai perlu diulang</strong><div>${esc(kir.alasanTolak || kir.catatanAi || 'Periksa kembali bukti pengerjaanmu.')}</div>${ins && ins.aktif ? `<button class="small danger" type="button" data-rem-open="${esc(t.id)}" style="margin-top:8px">Perbaiki Nilai Lagi</button>` : ''}</div>`;
+    }
+    if (ins && ins.aktif) {
+      const lewatDl = ins.deadline && Date.now() > new Date(ins.deadline).getTime();
+      return lewatDl
+        ? `<div class="muted" style="margin-top:6px">Batas waktu perbaikan nilai sudah lewat. Hubungi guru mapel.</div>`
+        : `<div style="margin-top:8px"><button class="small danger" type="button" data-rem-open="${esc(t.id)}">Perbaiki Nilai</button>${ins.deadline ? ` <span class="muted" style="font-size:.82rem">Batas: ${fmt(ins.deadline)}</span>` : ''}</div>`;
+    }
+    return `<div class="muted" style="margin-top:6px">Menunggu guru membuka instruksi perbaikan nilai.</div>`;
+  }
   function card(t) {
     const k = t.kumpul, st = statusOf(t), lewat = new Date() > new Date(t.deadline);
     const kkm = aturanMapel(t.mapel).kkm, kurang = st === 'dinilai' && typeof k.nilai === 'number' && k.nilai < kkm;
-    const rev = !!(k && k.revisi && !k.revisi.dikirim), tag = rev ? 'Perlu revisi' : { belum: lewat ? 'Lewat deadline' : 'Belum dikumpulkan', terkumpul: 'Terkumpul', menunggu: 'Belum dinilai', dinilai: kurang ? 'Perlu perbaikan' : 'Dinilai' }[st];
+    const belumLewat = st === 'belum' && lewat && t.bentuk !== 'nilai';
+    const rmKir = t.remedial && t.remedial.kiriman;
+    const remTuntas = !!(rmKir && (rmKir.status === 'lolos_ai' || rmKir.status === 'sah'));
+    const rev = !!(k && k.revisi && !k.revisi.dikirim), tag = rev ? 'Perlu revisi' : { belum: lewat ? 'Lewat deadline' : 'Belum dikumpulkan', terkumpul: 'Terkumpul', menunggu: 'Belum dinilai', dinilai: kurang ? 'Perlu perbaikan' : remTuntas ? 'Tuntas (Remedial)' : 'Dinilai' }[st];
     const dl = t.bentuk === 'nilai' ? '' : `<p class="muted">Deadline ${fmt(t.deadline)}${st === 'belum' ? ` · <span class="${lewat || new Date(t.deadline) - Date.now() < 864e5 ? 'due-soon' : ''}">${rel(t.deadline)}</span>` : ''}</p>`;
     const kalH = st === 'belum' && t.bentuk !== 'nilai' && new Date(t.deadline) > Date.now() ? `<p class="muted" style="margin-top:-6px"><a href="${linkKalender(t)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:44px;padding:0 4px">Tambahkan ke Google Kalender</a></p>` : '';
     let body;
-    if (st === 'dinilai') body = `<div class="banner nilai${kurang ? ' bad' : ''}"><div class="muted">Nilai</div><div class="nilai-big">${esc(k.nilai)}</div>${kurang ? `<div class="due-soon" style="margin-top:6px">Nilai di bawah ${kkm}. Segera perbaiki dan hubungi guru mapel ${esc(t.mapel)}.</div>` : ''}${k.catatanGuru ? `<p style="margin:8px 0 0">${esc(k.catatanGuru)}</p>` : ''}</div>${t.bentuk !== 'nilai' ? `<div class="muted">${ringkas(k, t)}</div>` : ''}`;
+    if (st === 'dinilai') body = `<div class="banner nilai${kurang ? ' bad' : ''}"><div class="muted">Nilai</div><div class="nilai-big">${esc(k.nilai)}</div>${kurang ? `<div class="due-soon" style="margin-top:6px">Nilai di bawah ${kkm}. Segera lakukan perbaikan nilai.</div>` : ''}${k.catatanGuru ? `<p style="margin:8px 0 0">${esc(k.catatanGuru)}</p>` : ''}</div>${remAksiHtml(t, kkm)}${t.bentuk !== 'nilai' ? `<div class="muted" style="margin-top:6px">${ringkas(k, t)}</div>` : ''}`;
     else if (st === 'menunggu') body = '<p class="muted">Belum ada nilai dari guru.</p>';
     else if (st === 'terkumpul') body = `<div class="banner${k.terlambat ? ' warn' : ''}"><strong>${k.terlambat ? '✓ Terkumpul, tapi terlambat' : '✓ Berhasil dikumpulkan'}</strong>
         <div class="muted">${fmt(k.waktu)}</div>${ringkas(k, t)}<div class="muted" style="margin-top:6px">${k.kunci ? 'Sudah diperiksa guru. Nilai akan muncul setelah dirilis.' : k.revisi ? 'Revisi terkirim. Menunggu guru menilai ulang.' : 'Nilai akan muncul di sini setelah guru menilai.'}</div></div>${k.kunci ? '' : `<button class="ghost small" data-act="ubah">Ubah pengumpulan</button><div class="form" hidden style="margin-top:14px">${formHtml(t)}</div>`}`;
     else { const buka = rev || tugasSiswa.filter(x => statusOf(x) === 'belum').length === 1; // form dilipat kalau tugas belum dikumpulkan banyak
-      body = (rev ? `<div class="banner warn"><strong>Perlu revisi</strong><div>${esc(k.revisi.catatan)}</div></div>` : '') + (buka ? `<div class="form">${formHtml(t)}</div>` : `<button type="button" data-act="buka">Kumpulkan tugas</button><div class="form" hidden style="margin-top:12px">${formHtml(t)}</div>`); }
-    return `<div class="panel card${kurang ? ' bad' : ''}" data-id="${esc(t.id)}"><div class="row"><span class="muted">${esc(t.mapel)}${jenisTag(t.jenis)}</span><span><span class="tag${kurang ? ' bad' : ''}">${tag}</span>${baru.tugas.has(t.id) || (rev && baru.tugas.has('rev:' + t.id + ':' + k.revisi.pada)) ? ' <span class="tag baru">Baru</span>' : ''}</span></div>
-      <h3>${esc(t.judul)}</h3>${t.deskripsi ? `<p>${esc(t.deskripsi)}</p>` : ''}${dl}${kalH}${body}</div>`;
+      body = (rev ? `<div class="banner warn"><strong>Perlu revisi</strong><div>${esc(k.revisi.catatan)}</div></div>` : '') + (buka ? `<div class="form">${formHtml(t)}</div>` : `<button type="button" data-act="buka"${belumLewat ? ' class="danger"' : ''}>Kumpulkan tugas</button><div class="form" hidden style="margin-top:12px">${formHtml(t)}</div>`); }
+    const aiNote = `<div class="ai-hint-note"><span>Bingung dengan ${kurang ? 'perbaikan nilai' : 'tugas'} ini?</span><button type="button" class="link-ai" data-ask-ai="${esc(t.id)}">Tanya Kak Zidan AI</button></div>`;
+    return `<div class="panel card${kurang || belumLewat ? ' bad' : ''}" data-id="${esc(t.id)}"><div class="row"><span class="muted">${esc(t.mapel)}${jenisTag(t.jenis)}</span><span><span class="tag${kurang || belumLewat ? ' bad' : remTuntas ? ' ok' : ''}">${tag}</span>${baru.tugas.has(t.id) || (rev && baru.tugas.has('rev:' + t.id + ':' + k.revisi.pada)) ? ' <span class="tag baru">Baru</span>' : ''}</span></div>
+      <h3>${esc(t.judul)}</h3>${t.deskripsi ? `<p>${esc(t.deskripsi)}</p>` : ''}${dl}${kalH}${body}${aiNote}</div>`;
   }
 
   function drawTugasSiswa() {
@@ -2688,10 +2867,16 @@
       try {
         const r = await api('fileSaya', { id: btn.dataset.id });
         $('fsHead').textContent = r.nama || 'File saya';
-        $('fsUnduh').href = r.dataUrl; $('fsUnduh').download = r.nama || 'file';
-        if (/^image\//i.test(r.mime)) $('fsBody').innerHTML = `<img src="${r.dataUrl}" alt="${esc(r.nama)}" style="max-width:100%;max-height:70vh;border-radius:8px;display:block;margin:0 auto">`;
-        else if (r.mime === 'application/pdf') $('fsBody').innerHTML = `<iframe src="${r.dataUrl}" title="${esc(r.nama)}" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:8px"></iframe>`;
-        else $('fsBody').innerHTML = `<p class="muted">Pratinjau langsung tidak tersedia untuk format ini (${esc(r.mime || 'berkas')}). Klik <strong>Unduh file</strong> di bawah untuk memeriksa filenya.</p>`;
+        if (r.mime === 'text/html' && typeof r.teks === 'string') {
+          const blobUrl = URL.createObjectURL(new Blob([r.teks], { type: 'text/plain;charset=utf-8' }));
+          $('fsUnduh').href = blobUrl; $('fsUnduh').download = r.nama || 'index.html';
+          $('fsBody').innerHTML = `<pre class="code-prev">${esc(r.teks)}</pre>`;
+        } else {
+          $('fsUnduh').href = r.dataUrl; $('fsUnduh').download = r.nama || 'file';
+          if (/^image\//i.test(r.mime)) $('fsBody').innerHTML = `<img src="${r.dataUrl}" alt="${esc(r.nama)}" style="max-width:100%;max-height:70vh;border-radius:8px;display:block;margin:0 auto">`;
+          else if (r.mime === 'application/pdf') $('fsBody').innerHTML = `<iframe src="${r.dataUrl}" title="${esc(r.nama)}" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:8px"></iframe>`;
+          else $('fsBody').innerHTML = `<p class="muted">Pratinjau langsung tidak tersedia untuk format ini (${esc(r.mime || 'berkas')}). Klik <strong>Unduh file</strong> di bawah untuk memeriksa filenya.</p>`;
+        }
         $('dlgFileSaya').showModal();
       } catch (err) { toast(err.message || 'Gagal membuka file.', true); }
       btn.disabled = false; btn.textContent = lb;
@@ -2710,7 +2895,7 @@
     if (t.bentuk === 'link' && !link) return fail('Isi link tugasmu dulu.');
     if (t.bentuk === 'file' && !adaFile) return fail('Pilih file tugasmu dulu.');
     if (t.bentuk === 'link+file' && !link && !adaFile) return fail('Isi link atau pilih file dulu.');
-    const EXT_OK = /\.(jpe?g|png|webp|pdf|zip)$/i;
+    const EXT_OK = /\.(jpe?g|png|webp|pdf|zip|html?)$/i;
     if (fl && !EXT_OK.test(fl.name)) return fail(ERR.tipe_file_tidak_didukung);
     if (fl && fl.size > 5 * 1024 * 1024) return fail(ERR.file_terlalu_besar);
     const sebelumnya = !!t.kumpul, adaRevisi = !!(t.kumpul && t.kumpul.revisi && !t.kumpul.revisi.dikirim);
@@ -2731,7 +2916,7 @@
     const f = e.target.files[0], c = e.target.closest('.card'), info = c.querySelector('[data-f=fileinfo]'), errEl = c.querySelector('.cerr');
     errEl.textContent = '';
     if (!f) return;
-    if (!/\.(jpe?g|png|webp|pdf|zip)$/i.test(f.name)) { errEl.textContent = ERR.tipe_file_tidak_didukung; e.target.value = ''; return; }
+    if (!/\.(jpe?g|png|webp|pdf|zip|html?)$/i.test(f.name)) { errEl.textContent = ERR.tipe_file_tidak_didukung; e.target.value = ''; return; }
     if (f.size > 5 * 1024 * 1024) { errEl.textContent = ERR.file_terlalu_besar; e.target.value = ''; return; }
     info.textContent = `Dipilih: ${f.name} (${(f.size / 1048576).toFixed(1)} MB)`;
   };
@@ -2811,12 +2996,13 @@
     absen: '<path d="M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4 M9 15l2 2 4-4"/>',
     kelas: '<path d="M5 21V4 M5 4h11l-2.5 4 2.5 4H5"/>',
     lapor: '<path d="M6 3h9l4 4v14H6z M15 3v4h4 M9 12h6 M9 16h6"/>',
-    users: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6 M16 5.5a3 3 0 0 1 0 5.5 M18 14c2 .6 3.5 2.5 3.5 5"/>'
+    users: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6 M16 5.5a3 3 0 0 1 0 5.5 M18 14c2 .6 3.5 2.5 3.5 5"/>',
+    rem: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5 M12 8v4l3 2"/>'
   };
   const ico = n => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
   const NAV = {
     admin: [
-      { g: 'Akademik', items: [['pHome', 'Beranda', 'home'], ['pTugas', 'Tugas', 'tugas'], ['pAbsen', 'Kehadiran', 'absen'], ['pNilai', 'Nilai', 'nilai'], ['pSiswa', 'Siswa', 'users']] },
+      { g: 'Akademik', items: [['pHome', 'Beranda', 'home'], ['pTugas', 'Tugas', 'tugas'], ['pRemedial', 'Remedial', 'rem'], ['pAbsen', 'Kehadiran', 'absen'], ['pNilai', 'Nilai', 'nilai'], ['pSiswa', 'Siswa', 'users']] },
       { g: 'Kelas & Info', items: [['pKelas', 'Kelas wali', 'kelas', true], ['pLapor', 'Laporan kelas', 'lapor', true], ['pInfo', 'Pengumuman', 'info', true]] }
     ],
     siswa: [
@@ -2831,7 +3017,7 @@
     ]
   };
   const PAGE_TITLE = {
-    pHome: 'Beranda', pTugas: 'Tugas', pRekap: 'Rekap Tugas', pAbsen: 'Kehadiran Mapel', pNilai: 'Matriks Nilai',
+    pHome: 'Beranda', pTugas: 'Tugas', pRekap: 'Rekap Tugas', pRemedial: 'Remedial', pAbsen: 'Kehadiran Mapel', pNilai: 'Matriks Nilai',
     pSiswa: 'Daftar Siswa', pProfil: 'Profil Siswa', pKelas: 'Kelas Wali', pLapKelas: 'Laporan Kelas', pLapor: 'Laporan Kelas', pInfo: 'Pengumuman',
     sHome: 'Beranda', sTugas: 'Tugas Saya', kBlock: 'Rekap Kelas', sNilai: 'Nilai Saya', sHadir: 'Kehadiran', sKelas: 'Kelasku', sLapKelas: 'Laporan Kelas'
   };
@@ -2964,6 +3150,9 @@
     if (e.target.dataset.retry) { tugasSiswa = []; return loadTugasSiswa(); }
     const b = e.target.closest('[data-go]'); if (b) goSiswa(b.dataset.go, b.dataset.sorot);
   };
+  $('sNilaiBody').onclick = e => {
+    const b = e.target.closest('[data-go]'); if (b) goSiswa(b.dataset.go, b.dataset.sorot);
+  };
 
   function drawDashSiswa() {
     const bannerSurat = suratBelum > 0 ? `<div class="panel"><div class="row"><div><strong>Upload surat sakit</strong><div class="late">${suratBelum} hari tercatat sakit, tapi suratnya belum diupload.</div></div><button class="small" data-go="sKelas">Upload</button></div></div>` : '';
@@ -2977,7 +3166,7 @@
     const tugasKurang = nilaiT.filter(t => t.kumpul.nilai < aturanMapel(t.mapel).kkm);
     const rata = avg(Object.values(akMapel).map(x => x.akhir).filter(x => x !== null)); // rata-rata nilai akhir semua mapel
     const bannerNilaiKurang = (mapelKurang.length || tugasKurang.length)
-      ? `<div class="panel bad"><div class="row"><div><strong class="due-soon">Ada nilai yang belum tuntas — segera perbaiki</strong><div class="muted">${[mapelKurang.length ? `${mapelKurang.length} mapel nilai akhirnya di bawah KKM` : '', tugasKurang.length ? `${tugasKurang.length} tugas nilainya kurang dari KKM` : ''].filter(Boolean).join(' · ')}. Segera hubungi guru mapel untuk perbaikan.</div></div><button class="small danger" data-go="sNilai">Lihat nilai</button></div></div>` : '';
+      ? `<div class="panel bad"><div class="row"><div><strong class="due-soon">Ada nilai yang belum tuntas — segera perbaiki</strong><div class="muted">${[mapelKurang.length ? `${mapelKurang.length} mapel nilai akhirnya di bawah KKM` : '', tugasKurang.length ? `${tugasKurang.length} tugas/ujian nilainya kurang dari KKM` : ''].filter(Boolean).join(' · ')}. Buka menu Nilai untuk menekan tombol Perbaiki Nilai.</div></div><button class="small danger" data-go="sNilai">Perbaiki nilai</button></div></div>` : '';
     const stat = (n, l, go, cls) => `<button class="stat${cls ? ' ' + cls : ''}" data-go="${go}"><div class="n">${n}</div><div class="l">${l}</div></button>`;
     const segera = [...by.belum].sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
     const rows = segera.slice(0, 3).map(t => {
@@ -3014,17 +3203,35 @@
     const o = {}; Object.keys(g).forEach(m => { o[m] = hitungAkhir(g[m], aturanMapel(m)); }); return o;
   }
   function drawNilaiSiswa() {
-    const g = {}, ak = akhirPerMapel();
-    tugasSiswa.filter(t => t.kumpul && t.kumpul.kunci && typeof t.kumpul.nilai === 'number').sort(desc).forEach(t => (g[t.mapel] = g[t.mapel] || []).push(t));
+    const g = {}, ak = akhirPerMapel(), nowMs = Date.now();
+    // Sertakan tugas yang sudah dinilai DAN tugas yang belum dikumpulkan padahal sudah lewat deadline (tampil merah '-' dengan tombol Kumpulkan Tugas)
+    tugasSiswa.filter(t => {
+      const dinilai = t.kumpul && t.kumpul.kunci && typeof t.kumpul.nilai === 'number';
+      const lewatBelum = t.bentuk !== 'nilai' && !t.kumpul && t.deadline && new Date(t.deadline).getTime() < nowMs;
+      return dinilai || lewatBelum;
+    }).sort(desc).forEach(t => (g[t.mapel] = g[t.mapel] || []).push(t));
     const nama = Object.keys(g).sort();
     $('sNilaiBody').innerHTML = nama.length ? '<div class="cards-grid">' + nama.map(m => {
-      const at = aturanMapel(m), a = ak[m].akhir, tuntas = a !== null && a >= at.kkm, kurangAkhir = a !== null && !tuntas;
-      const warnAkhir = kurangAkhir ? `<div class="banner warn" style="margin:8px 0 10px"><strong class="due-soon">Nilai akhir di bawah KKM (${at.kkm})</strong><div>Segera perbaiki nilai dan hubungi guru mapel ${esc(m)}.</div></div>` : '';
-      return `<div class="panel${kurangAkhir ? ' bad' : ''}"><div class="row"><h2>${esc(m)}</h2><span class="muted">nilai akhir <strong${kurangAkhir ? ' class="due-soon"' : ''}>${a ?? '–'}</strong>${a !== null ? ` <span class="tag ${tuntas ? 'ok' : 'bad'}">${tuntas ? 'Tuntas' : 'Di bawah KKM ' + at.kkm}</span>` : ''}</span></div>${warnAkhir}<div class="sum" style="margin:0 0 6px">${kompChips(ak[m].komp)}</div>`
+      const at = aturanMapel(m), a = ak[m] ? ak[m].akhir : null, tuntas = a !== null && a >= at.kkm, kurangAkhir = a !== null && !tuntas;
+      const warnAkhir = kurangAkhir ? `<div class="banner warn" style="margin:8px 0 10px"><strong class="due-soon">Nilai akhir di bawah KKM (${at.kkm})</strong><div>Klik tombol <strong>Perbaiki Nilai</strong> pada item yang merah di bawah ini.</div></div>` : '';
+      return `<div class="panel${kurangAkhir ? ' bad' : ''}"><div class="row"><h2>${esc(m)}</h2><span class="muted">nilai akhir <strong${kurangAkhir ? ' class="due-soon"' : ''}>${a ?? '–'}</strong>${a !== null ? ` <span class="tag ${tuntas ? 'ok' : 'bad'}">${tuntas ? 'Tuntas' : 'Di bawah KKM ' + at.kkm}</span>` : ''}</span></div>${warnAkhir}${ak[m] ? `<div class="sum" style="margin:0 0 6px">${kompChips(ak[m].komp)}</div>` : ''}`
         + g[m].map(t => {
+          const dinilai = t.kumpul && t.kumpul.kunci && typeof t.kumpul.nilai === 'number';
+          if (!dinilai) {
+            // Tugas belum kumpul lewat deadline: tanda '-' merah, aksi = Kumpulkan tugas (bukan perbaikan nilai)
+            const sub = `<div class="due-soon" style="font-size:.875rem">Belum dikumpulkan (lewat deadline ${fmt(t.deadline)}).</div>`
+              + `<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="small danger" type="button" data-go="sTugas" data-sorot="${esc(t.id)}">Kumpulkan tugas</button><button class="ghost small" type="button" data-ask-ai="${esc(t.id)}">Bingung? Tanya Kak Zidan AI</button></div>`;
+            return item(jenisTag(t.jenis) + ' <span class="tag bad">Belum kumpul</span>', esc(t.judul), sub, `<div class="nilai-pill bad">–</div>`);
+          }
           const kr = t.kumpul.nilai < at.kkm;
-          const sub = (kr ? `<div class="due-soon" style="font-size:.875rem">Nilai kurang dari ${at.kkm}. Segera perbaiki, hubungi guru mapel.</div>` : '') + (t.kumpul.catatanGuru ? `<div class="muted">${esc(t.kumpul.catatanGuru)}</div>` : '');
-          return item((baru.nilai.has(t.id) ? '<span class="tag baru">Baru</span>' : '') + jenisTag(t.jenis) + (kr ? ' <span class="tag bad">Perlu perbaikan</span>' : ''), esc(t.judul), sub, `<div class="nilai-pill${kr ? ' bad' : ''}">${esc(t.kumpul.nilai)}</div>`);
+          const rmKir = t.remedial && t.remedial.kiriman;
+          const remTuntas = !!(rmKir && (rmKir.status === 'lolos_ai' || rmKir.status === 'sah'));
+          const remHtml = remAksiHtml(t, at.kkm);
+          const aiBtn = kr ? `<div class="ai-hint-note" style="margin-top:8px"><span>Bingung cara perbaikan nilai ini?</span><button type="button" class="link-ai" data-ask-ai="${esc(t.id)}">Tanya Kak Zidan AI</button></div>` : '';
+          const sub = (kr ? `<div class="due-soon" style="font-size:.875rem">Nilai kurang dari KKM (${at.kkm}).</div>` : '')
+            + (t.kumpul.catatanGuru ? `<div class="muted">${esc(t.kumpul.catatanGuru)}</div>` : '')
+            + remHtml + aiBtn;
+          return item((baru.nilai.has(t.id) ? '<span class="tag baru">Baru</span>' : '') + jenisTag(t.jenis) + (kr ? ' <span class="tag bad">Perlu perbaikan</span>' : remTuntas ? ' <span class="tag ok">Remedial tuntas</span>' : ''), esc(t.judul), sub, `<div class="nilai-pill${kr ? ' bad' : ''}">${esc(t.kumpul.nilai)}</div>`);
         }).join('') + '</div>';
     }).join('') + '</div>'
       : '<div class="panel"><strong>Belum ada nilai.</strong><br><span class="muted">Nilai akan muncul di sini setelah guru menilai.</span></div>';
@@ -6332,13 +6539,13 @@
 
   /* ---------------- Admin ---------------- */
   function tab(id) {
-    ['pHome', 'pTugas', 'pRekap', 'pNilai', 'pSiswa', 'pInfo', 'pAbsen', 'pProfil', 'pLapor', 'pKelas'].forEach(p => $(p).hidden = p !== id);
+    ['pHome', 'pTugas', 'pRekap', 'pRemedial', 'pNilai', 'pSiswa', 'pInfo', 'pAbsen', 'pProfil', 'pLapor', 'pKelas'].forEach(p => $(p).hidden = p !== id);
     setActive(id); msg('adminMsg'); window.scrollTo(0, 0); anim($(id));
   }
   function goAdmin(id) {
     if (id === 'pLapKelas') id = 'pLapor';
     tab(id); catatNav({ r: 'a', v: id });
-    return ({ pHome: loadDash, pTugas: loadTugasAdmin, pNilai: loadNilaiOpsi, pAbsen: loadAbsenOpsi, pSiswa: loadSiswa, pInfo: loadInfo, pLapor: loadLaporan, pKelas: () => loadKelas('pKelasBody', kelasData && kelasData.kelas) })[id](); // nilai balik boleh diabaikan (sebagian besar pemanggil tidak menunggunya) atau di-await kalau perlu urut
+    return ({ pHome: loadDash, pTugas: loadTugasAdmin, pRemedial: loadRemedialAdmin, pNilai: loadNilaiOpsi, pAbsen: loadAbsenOpsi, pSiswa: loadSiswa, pInfo: loadInfo, pLapor: loadLaporan, pKelas: () => loadKelas('pKelasBody', kelasData && kelasData.kelas) })[id](); // nilai balik boleh diabaikan (sebagian besar pemanggil tidak menunggunya) atau di-await kalau perlu urut
   }
 
   let tugasBelumRilis = [];
@@ -7216,9 +7423,9 @@
     });
   })();
 
-  /* ---------------- Walkthrough / Panduan pertama kali (1x per akun setelah update) ---------------- */
-  const TOUR_VER = 'v1';
-  let tourSteps = [], tourIdx = 0, tourAktif = false, tourTimer = null, tourDijadwal = '';
+  /* ---------------- Walkthrough / Panduan pertama kali & panduan per menu ---------------- */
+  const TOUR_VER = 'v2';
+  let tourSteps = [], tourIdx = 0, tourAktif = false, tourTimer = null, tourDijadwal = '', tourModeMenu = false;
   const tourKunci = m => 'zl_tour_' + TOUR_VER + '_' + String((m && m.email) || 'guest').toLowerCase();
   const tourSudah = m => { try { return localStorage.getItem(tourKunci(m)) === '1'; } catch (e) { return false; } };
   const tourTandai = m => { try { if (m) localStorage.setItem(tourKunci(m), '1'); } catch (e) {} };
@@ -7238,6 +7445,7 @@
       return [
         { title: 'Selamat datang di Zidan Labs!', body: `${sapa}Yuk kenalan singkat sama tampilan & menu utama guru. Cuma butuh beberapa detik — kamu bisa klik "Lewati" kapan saja.` },
         { sel: '#nav [data-go="pTugas"]', title: 'Kelola Tugas & Penilaian', body: 'Buat tugas baru, cek siapa yang sudah kumpul, nilai karya siswa, rilis nilai, hingga minta revisi langsung dari sini.' },
+        { sel: '#nav [data-go="pRemedial"]', title: 'Remedial & Perbaikan Nilai', body: 'Atur instruksi perbaikan per tugas/STS/SAS, pantau kiriman yang lolos cek AI otomatis (KKM 75), dan verifikasi kiriman link/ZIP.' },
         { sel: '#nav [data-go="pNilai"]', title: 'Kehadiran & Matriks Nilai', body: 'Pantau rekap nilai ala spreadsheet lengkap dengan bobot KKM, impor nilai Excel STS/SAS, dan cetak laporan PDF.' },
         { sel: () => tourElTerlihat('#nav [data-go="pKelas"]') || tourElTerlihat('#nav [data-go="pSiswa"]'), title: 'Kelas Wali & Data Siswa', body: 'Kelola daftar siswa, absensi harian kelas, kas kelas, piket, surat izin/sakit, dan laporan bulanan dalam satu tempat.' },
         { sel: () => tourElTerlihat('#btnBell') || tourElTerlihat('#avatar'), title: 'Pengumuman & Info Akun', body: 'Kirim pengumuman ke siswa lewat ikon lonceng, dan cek info sistem atau ulangi panduan ini kapan saja dari ikon profil.' }
@@ -7252,18 +7460,67 @@
     }
     const pengurus = bisaBantuTugas(m);
     const list = [
-      { title: 'Selamat datang di Zidan Labs!', body: `${sapa}Biar makin gampang pakai aplikasi ini, yuk kenalan singkat sama menu-menunya. Cuma ~20 detik — atau bisa klik "Lewati".` },
-      { sel: '#nav [data-go="sTugas"]', title: 'Kumpulkan Tugas', body: 'Cek semua tugas aktif & deadline di sini. Kirim link atau upload file dengan cepat.' + (pengurus ? ' Sebagai pengurus, kamu juga bisa buka Rekap kelas untuk bantu teman yang kendala.' : '') },
-      { sel: '#nav [data-go="sNilai"]', title: 'Pantau Nilai & KKM', body: 'Lihat nilai tugas, sumatif, STS, SAS, sampai rata-rata nilai akhirmu otomatis dibanding KKM.' },
+      { title: 'Selamat datang di Zidan Labs!', body: `${sapa}Biar makin gampang pakai aplikasi ini, yuk ikuti panduan singkat tiap menunya. Di setiap halaman juga ada tombol "? Panduan" kalau mau mengulang lagi.` },
+      { sel: '#nav [data-go="sTugas"]', title: 'Kumpulkan Tugas', body: 'Cek semua tugas aktif & deadline di sini. Bisa kirim link, foto, PDF, ZIP, atau file .html langsung. Kalau merah lewat deadline, langsung klik "Kumpulkan tugas".' + (pengurus ? ' Sebagai pengurus, kamu juga bisa buka Rekap kelas untuk bantu teman.' : '') },
+      { sel: '#nav [data-go="sNilai"]', title: 'Nilai & Perbaikan Nilai (Remedial)', body: 'Lihat nilai tugas, sumatif, STS, SAS, dan nilai akhir dibanding KKM. Kalau ada nilai merah di bawah KKM, langsung klik tombol "Perbaiki Nilai" di sana.' },
       m.modulKelas
         ? { sel: '#nav [data-go="sKelas"]', title: 'Kelasku & Kehadiran', body: 'Cek absensi harian, upload surat sakit/izin, jadwal piket, jadwal pelajaran, hingga transparansi kas kelas.' }
         : { sel: '#nav [data-go="sHadir"]', title: 'Rekap Kehadiran', body: 'Pantau catatan kehadiranmu di setiap mata pelajaran dengan mudah.' }
     ];
     if (tourElTerlihat('#aiFab')) {
-      list.push({ sel: '#aiFab', title: 'Tanya Kak Zidan AI', body: 'Bingung cara pakai web atau kurang paham instruksi tugas? Klik Kak Zidan AI kapan saja untuk tanya langsung!' });
+      list.push({ sel: '#aiFab', title: 'Bingung? Tanya Kak Zidan AI', body: 'Di setiap kartu tugas dan perbaikan nilai ada tombol "Tanya Kak Zidan AI". Klik kapan saja kalau bingung cara mengerjakan atau cara pakai web.' });
     }
     list.push({ sel: '#avatar', title: 'Info Akun & Tema', body: 'Klik profil untuk cek info akun, atur notifikasi, atau ulangi panduan ini lagi nanti. Tombol di sebelahnya untuk ganti tema terang/gelap.' });
     return list;
+  }
+  function tourMenuLangkah(menuId, m) {
+    if (menuId === 'sHome') {
+      return [
+        { sel: '#sHome .stats', title: 'Ringkasan Cepat', body: 'Angka di sini merangkum tugas yang perlu dikumpulkan, yang menunggu dinilai guru, dan rata-rata nilai akhirmu. Klik kotaknya untuk langsung pindah menu.' },
+        { sel: () => tourElTerlihat('#sDash .panel.bad') || tourElTerlihat('#sDash .dash-bento'), title: 'Tugas Mendesak & Nilai Kurang', body: 'Kalau muncul kotak merah "Ada nilai yang belum tuntas", klik tombol "Perbaiki nilai" untuk langsung cek item mana yang perlu remedial.' },
+        { sel: '#aiFab', title: 'Tanya Kak Zidan AI', body: 'Kalau masih bingung mau mulai dari mana, klik Kak Zidan AI di pojok bawah untuk tanya langkah-langkahnya.' }
+      ];
+    }
+    if (menuId === 'sTugas') {
+      return [
+        { sel: () => tourElTerlihat('#sFilterBar') || tourElTerlihat('#sTugas h1'), title: 'Cari & Filter Tugas', body: 'Pakai filter mapel, kotak pencarian, atau tombol jenis (Tugas / Sumatif / STS / SAS) supaya cepat menemukan tugas yang dicari.' },
+        { sel: () => tourElTerlihat('#sList .card') || tourElTerlihat('#sList'), title: 'Cara Mengumpulkan Tugas', body: 'Klik "Kumpulkan tugas" di kartu tugas. Kamu bisa kirim link, foto, PDF, ZIP, atau file .html langsung. Kalau tugasnya berwarna merah karena lewat deadline, tetap kumpulkan lewat tombol "Kumpulkan tugas".' },
+        { sel: () => tourElTerlihat('#sList .ai-hint-note') || tourElTerlihat('#aiFab'), title: 'Bingung Instruksi Tugas?', body: 'Di bagian bawah setiap kartu tugas ada tombol "Tanya Kak Zidan AI". Klik tombol itu supaya Kak Zidan AI langsung membaca instruksi tugas tersebut dan membantumu.' }
+      ];
+    }
+    if (menuId === 'sNilai') {
+      return [
+        { sel: () => tourElTerlihat('#sNilaiBody .panel') || tourElTerlihat('#sNilaiBody'), title: 'Cek Nilai & KKM', body: 'Setiap mapel menampilkan Nilai Akhir dan status Tuntas atau Di bawah KKM (75). Item yang nilainya kurang ditandai warna merah.' },
+        { sel: () => tourElTerlihat('#sNilaiBody [data-rem-open]') || tourElTerlihat('#sNilaiBody .nilai-pill.bad') || tourElTerlihat('#sNilaiBody'), title: 'Beda "Perbaiki Nilai" vs "Kumpulkan Tugas"', body: 'Kalau nilainya angka merah (kurang dari KKM), klik tombol "Perbaiki Nilai" lalu ikuti instruksi guru. Kalau tandanya "–" merah (belum kumpul lewat deadline), klik "Kumpulkan tugas".' },
+        { title: 'Cara Kirim Perbaikan Nilai (Auto 75)', body: 'Untuk tugas di kertas: tulis Nama & Kelas di pojok atas kertas lalu foto jelas (boleh sampai 4 foto). Untuk HTML: boleh upload file .html langsung. Foto/PDF/.html diperiksa otomatis oleh AI; jika lolos, nilaimu langsung naik ke 75. Jika kirim link/ZIP, tunggu verifikasi guru.' },
+        { sel: '#aiFab', title: 'Masih Bingung?', body: 'Klik tombol "Tanya Kak Zidan AI" di dalam item nilai atau form perbaikan nilai kalau kamu belum paham instruksi remedialnya.' }
+      ];
+    }
+    if (menuId === 'sHadir') {
+      return [
+        { sel: () => tourElTerlihat('#sHadirBody .panel') || tourElTerlihat('#sHadirBody'), title: 'Rekap Kehadiran Mapel', body: 'Di sini kamu bisa melihat catatan Hadir (H), Sakit (S), Izin (I), dan Alpa (A) per mata pelajaran.' },
+        { sel: '#aiFab', title: 'Ada Salah Catat?', body: 'Jika ada catatan kehadiran yang terasa keliru, segera konfirmasi ke guru mapel di kelas.' }
+      ];
+    }
+    if (menuId === 'sKelas') {
+      return [
+        { sel: () => tourElTerlihat('#sKelasBody .panel') || tourElTerlihat('#sKelasBody'), title: 'Menu Kelasku', body: 'Kelasku berisi absensi harian kelas, upload surat sakit/izin, jadwal piket, jadwal pelajaran harian, dan transparansi kas kelas.' },
+        { sel: '#aiFab', title: 'Upload Surat Sakit & Tanya AI', body: 'Jika tercatat sakit, langsung upload foto surat dokter/orang tua di bagian kehadiran harian. Kalau bingung caranya, klik Kak Zidan AI.' }
+      ];
+    }
+    return tourBangunLangkah(m);
+  }
+  function tourMulaiMenu(menuId) {
+    if (!me) return;
+    tourSteps = tourMenuLangkah(menuId, me);
+    if (!tourSteps.length) return;
+    if ($('aiTeaser')) $('aiTeaser').hidden = true;
+    tourModeMenu = true;
+    tourIdx = 0;
+    tourAktif = true;
+    $('tourRoot').hidden = false;
+    tourRender();
+    setTimeout(() => { if ($('tourNext')) $('tourNext').focus(); }, 40);
   }
   function tourPosisi() {
     if (!tourAktif) return;
@@ -7325,14 +7582,15 @@
     $('tourBody').textContent = st.body;
     $('tourDots').innerHTML = tourSteps.map((_, i) => `<i${i === tourIdx ? ' class="on"' : ''}></i>`).join('');
     $('tourPrev').hidden = tourIdx === 0;
-    $('tourNext').textContent = tourIdx === tourSteps.length - 1 ? 'Mulai pakai!' : 'Lanjut';
+    $('tourNext').textContent = tourIdx === tourSteps.length - 1 ? (tourModeMenu ? 'Paham!' : 'Mulai pakai!') : 'Lanjut →';
     tourPosisi();
     requestAnimationFrame(tourPosisi);
   }
   function tourTutup(simpan) {
     clearTimeout(tourTimer); tourTimer = null;
     tourDijadwal = '';
-    if (simpan && me) tourTandai(me);
+    if (simpan && !tourModeMenu && me) tourTandai(me);
+    tourModeMenu = false;
     if (!tourAktif) return;
     tourAktif = false;
     $('tourRoot').hidden = true;
@@ -7345,6 +7603,7 @@
     tourSteps = tourBangunLangkah(m);
     if (!tourSteps.length) return;
     if ($('aiTeaser')) $('aiTeaser').hidden = true;
+    tourModeMenu = false;
     tourIdx = 0;
     tourAktif = true;
     $('tourRoot').hidden = false;
@@ -7381,6 +7640,445 @@
     else if (e.key === 'ArrowRight') { e.preventDefault(); $('tourNext').click(); }
     else if (e.key === 'ArrowLeft' && tourIdx > 0) { e.preventDefault(); $('tourPrev').click(); }
   });
+
+  /* ---------------- Remedial / Perbaikan Nilai (Siswa & Guru) + Pintasan Kak Zidan AI ---------------- */
+  let rmAdminData = null, rmTabAktif = 'antre', rmStatusFil = 'menunggu', rmInstrTugasId = null;
+  let rmSiswaTugasId = null, rmBuktiCtx = null, rmTolakId = null;
+
+  function tanyaAiUntukTugas(tugasId) {
+    if ($('dlgRemedialSiswa') && $('dlgRemedialSiswa').open) $('dlgRemedialSiswa').close();
+    if (typeof aiChatBuka === 'function') {
+      aiChatBuka(true);
+      if (tugasId && $('aiTugasSel')) {
+        aiChatSyncTugas();
+        if ([...$('aiTugasSel').options].some(o => o.value === tugasId)) $('aiTugasSel').value = tugasId;
+      }
+      const inp = $('aiInput');
+      if (inp) inp.focus();
+    }
+  }
+
+  document.addEventListener('click', e => {
+    const tBtn = e.target.closest('[data-tour-menu]');
+    if (tBtn) { tourMulaiMenu(tBtn.dataset.tourMenu); return; }
+    const aiBtn = e.target.closest('[data-ask-ai]');
+    if (aiBtn) { tanyaAiUntukTugas(aiBtn.dataset.askAi); return; }
+    const remBtn = e.target.closest('[data-rem-open]');
+    if (remBtn) { bukaRemedialSiswa(remBtn.dataset.remOpen); return; }
+    const bkBtn = e.target.closest('[data-rem-bukti]');
+    if (bkBtn) { bukaBuktiRemedial({ id: bkBtn.dataset.remBukti, admin: false }); return; }
+  });
+
+  // ---- Sisi Siswa: Form Perbaikan Nilai ----
+  function bukaRemedialSiswa(idTugas) {
+    const t = tugasSiswa.find(x => x.id === idTugas);
+    if (!t || !t.remedial || !t.remedial.instruksi || !t.remedial.instruksi.aktif) {
+      toast('Instruksi perbaikan nilai belum tersedia.', true);
+      return;
+    }
+    rmSiswaTugasId = t.id;
+    const ins = t.remedial.instruksi, kir = t.remedial.kiriman;
+    const kkm = aturanMapel(t.mapel).kkm, targetN = ins.targetNilai || kkm;
+    const nilaiSk = t.kumpul ? t.kumpul.nilai : '-';
+    $('rmsHead').textContent = 'Perbaikan Nilai: ' + t.judul;
+    $('rmsMeta').innerHTML = `${esc(t.mapel)}${jenisTag(t.jenis)} · Nilai sekarang: <strong class="due-soon">${esc(nilaiSk)}</strong> → Target KKM: <strong>${esc(targetN)}</strong>`
+      + (ins.deadline ? ` · Batas: <strong>${fmt(ins.deadline)}</strong>` : '');
+    $('rmsInstr').textContent = ins.teks || 'Ikuti instruksi perbaikan dari guru.';
+
+    const lampWrap = $('rmsLampiran');
+    const lampParts = [];
+    if (ins.adaLampiran) lampParts.push(`<button class="ghost small" type="button" id="rmsLampFileBtn">Lihat lampiran soal (${esc(ins.lampiranNama || 'soal')})</button>`);
+    const uLamp = safeUrl(ins.lampiranLink);
+    if (uLamp) lampParts.push(`<a class="tombol ghost small" href="${esc(uLamp)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Buka link soal</a>`);
+    lampWrap.innerHTML = lampParts.join('');
+    lampWrap.hidden = !lampParts.length;
+    if ($('rmsLampFileBtn')) $('rmsLampFileBtn').onclick = () => lihatLampiranRemedial(t.id, $('rmsLampFileBtn'));
+
+    const sb = $('rmsStatusBox');
+    if (kir && kir.status === 'ditolak') {
+      sb.hidden = false;
+      sb.innerHTML = `<div class="banner warn" style="margin:8px 0"><strong class="due-soon">Kiriman sebelumnya perlu diperbaiki</strong><div>${esc(kir.alasanTolak || kir.catatanAi || '')}</div></div>`;
+    } else if (kir && kir.status === 'menunggu') {
+      sb.hidden = false;
+      sb.innerHTML = `<div class="banner" style="margin:8px 0"><strong>Kiriman sedang menunggu verifikasi guru</strong><div>${esc(kir.catatanAi || 'Kamu bisa mengganti bukti kiriman jika perlu.')}</div></div>`;
+    } else {
+      sb.hidden = true; sb.innerHTML = '';
+    }
+
+    $('rmsFiles').value = '';
+    $('rmsThumbs').innerHTML = '';
+    $('rmsLink').value = kir && kir.link ? kir.link : '';
+    $('rmsLinkWrap').hidden = ins.bentuk === 'file';
+    $('rmsCatatan').value = kir && kir.catatan ? kir.catatan : '';
+    $('rmsErr').textContent = '';
+    $('rmsKirim').disabled = false;
+    $('rmsKirim').textContent = 'Kirim perbaikan nilai';
+    $('dlgRemedialSiswa').showModal();
+  }
+
+  async function lihatLampiranRemedial(idTugas, btn) {
+    const lb = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Memuat…'; }
+    try {
+      const r = await api('remedialLampiran', { idTugas });
+      $('fsHead').textContent = r.nama || 'Lampiran soal';
+      $('fsUnduh').href = r.dataUrl; $('fsUnduh').download = r.nama || 'soal';
+      if (/^image\//i.test(r.mime)) $('fsBody').innerHTML = `<img src="${r.dataUrl}" alt="${esc(r.nama)}" style="max-width:100%;max-height:70vh;border-radius:8px;display:block;margin:0 auto">`;
+      else if (r.mime === 'application/pdf') $('fsBody').innerHTML = `<iframe src="${r.dataUrl}" title="${esc(r.nama)}" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:8px"></iframe>`;
+      else $('fsBody').innerHTML = `<p class="muted">Klik <strong>Unduh file</strong> di bawah untuk membuka lampiran.</p>`;
+      $('dlgFileSaya').showModal();
+    } catch (e) { toast(e.message || 'Gagal membuka lampiran.', true); }
+    if (btn) { btn.disabled = false; btn.textContent = lb; }
+  }
+
+  $('rmsFiles').onchange = () => {
+    $('rmsErr').textContent = '';
+    const files = [...($('rmsFiles').files || [])];
+    if (files.length > 4) { $('rmsErr').textContent = ERR.remedial_terlalu_banyak_file; $('rmsFiles').value = ''; $('rmsThumbs').innerHTML = ''; return; }
+    const extOk = /\.(jpe?g|png|webp|pdf|zip|html?)$/i;
+    for (const f of files) {
+      if (!extOk.test(f.name)) { $('rmsErr').textContent = ERR.tipe_file_tidak_didukung; $('rmsFiles').value = ''; $('rmsThumbs').innerHTML = ''; return; }
+      if (files.length > 1 && !/\.(jpe?g|png|webp)$/i.test(f.name)) { $('rmsErr').textContent = ERR.remedial_multi_khusus_foto; $('rmsFiles').value = ''; $('rmsThumbs').innerHTML = ''; return; }
+      if (f.size > 5 * 1024 * 1024 && !/\.(jpe?g|png|webp)$/i.test(f.name)) { $('rmsErr').textContent = ERR.file_terlalu_besar; $('rmsFiles').value = ''; $('rmsThumbs').innerHTML = ''; return; }
+    }
+    $('rmsThumbs').innerHTML = files.map((f, i) => {
+      if (/\.(jpe?g|png|webp)$/i.test(f.name)) {
+        const u = URL.createObjectURL(f);
+        return `<div class="rem-thumb"><img src="${u}" alt="Foto ${i + 1}"></div>`;
+      }
+      return `<div class="rem-thumb"><span>${esc(f.name.slice(0, 22))}</span></div>`;
+    }).join('');
+  };
+
+  $('rmsAskAi').onclick = () => tanyaAiUntukTugas(rmSiswaTugasId);
+  $('rmsX').onclick = $('rmsBatal').onclick = () => $('dlgRemedialSiswa').close();
+
+  $('rmsKirim').onclick = async () => {
+    const t = tugasSiswa.find(x => x.id === rmSiswaTugasId);
+    if (!t) return;
+    const ins = t.remedial && t.remedial.instruksi;
+    $('rmsErr').textContent = '';
+    const rawFiles = [...($('rmsFiles').files || [])];
+    let link = $('rmsLinkWrap').hidden ? '' : $('rmsLink').value.trim();
+    if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
+    if (link && !/^https?:\/\/\S+$/i.test(link)) { $('rmsErr').textContent = ERR.link_tidak_valid; return; }
+    if (ins && ins.bentuk === 'file' && !rawFiles.length) { $('rmsErr').textContent = ERR.remedial_butuh_file; return; }
+    if (!rawFiles.length && !link) { $('rmsErr').textContent = 'Pilih foto/file bukti atau isi link dulu.'; return; }
+
+    const btn = $('rmsKirim');
+    btn.disabled = true; btn.textContent = 'Memeriksa bukti… jangan tutup halaman';
+    try {
+      const files = [];
+      for (const f of rawFiles) {
+        if (/\.(jpe?g|png|webp)$/i.test(f.name)) {
+          const dataUrl = await kecilkan(f, 1280, 1600, 900000);
+          files.push({ name: f.name.replace(/\.[^.]+$/, '') + '.jpg', data: String(dataUrl).split(',')[1] });
+        } else {
+          files.push({ name: f.name, data: await toB64(f) });
+        }
+      }
+      const res = await api('kumpulRemedial', {
+        idTugas: t.id, files, link, catatan: $('rmsCatatan').value.trim(), rid: newRid()
+      }, { onRetry: (n, m) => { btn.textContent = `Server ramai, mencoba lagi (${n}/${m})…`; } });
+
+      await loadTugasSiswa();
+      if (res.status === 'lolos_ai') {
+        rayakan(btn);
+        $('dlgRemedialSiswa').close();
+        toast(`Perbaikan nilai lolos! Nilaimu naik jadi ${res.nilaiBaru}.`);
+      } else if (res.status === 'ditolak') {
+        $('rmsStatusBox').hidden = false;
+        $('rmsStatusBox').innerHTML = `<div class="banner warn" style="margin:8px 0"><strong class="due-soon">Belum lolos pemeriksaan otomatis</strong><div>${esc(res.catatanAi || 'Perbaiki foto/file lalu kirim ulang.')}</div></div>`;
+        toast('Belum lolos pemeriksaan. Cek catatan lalu kirim ulang ya.', true);
+      } else {
+        $('dlgRemedialSiswa').close();
+        toast(res.catatanAi || 'Remedial terkirim, menunggu verifikasi guru.');
+      }
+    } catch (e) {
+      $('rmsErr').textContent = e.message || 'Gagal mengirim perbaikan nilai.';
+    } finally {
+      btn.disabled = false; btn.textContent = 'Kirim perbaikan nilai';
+    }
+  };
+
+  // ---- Sisi Guru: Panel Remedial, Instruksi, & Verifikasi ----
+  const RM_TPL = {
+    kertas: 'Kerjakan soal perbaikan nilai di kertas folio/bergaris dengan tulisan rapi.\nWajib tulis Nama Lengkap & Kelas dengan pulpen di pojok kanan atas setiap halaman.\nFoto hasil pekerjaan dengan jelas dan terang (boleh upload sampai 4 foto sekaligus).',
+    html: 'Buat struktur dasar HTML sederhana (<!DOCTYPE html>, html, head, title, body, heading, paragraf, dan minimal 1 daftar/gambar) di laptop/komputer lalu upload file .html langsung ke sini.\nJika tidak memiliki komputer/laptop, tulis kode HTML dengan rapi di kertas bergaris, tulis Nama Lengkap & Kelas di pojok kanan atas kertas, lalu foto dengan jelas dan upload.',
+    poster: 'Buat poster bebas sesuai materi di Canva/Figma/Corel/aplikasi desain lalu export sebagai JPG/PNG/PDF dan upload ke sini (atau tempel link jika tidak bisa export).\nJika tidak memiliki laptop/aplikasi desain, gambar poster secara manual di kertas gambar/HVS, tulis Nama Lengkap & Kelas di pojok kanan atas, lalu foto dengan jelas dan upload.'
+  };
+
+  async function loadRemedialAdmin() {
+    if (!$('rmAntreList').innerHTML && !$('rmInstrList').innerHTML) $('rmAntreList').innerHTML = skBerisi(skKartu(3));
+    const semReq = !$('rmSem').hidden && $('rmSem').value ? $('rmSem').value : undefined;
+    try {
+      const r = await api('remedialDaftarAdmin', semReq ? { semester: semReq } : {});
+      rmAdminData = r;
+      if (r.semesterDaftar) semDaftar = r.semesterDaftar;
+      isiSemSelect($('rmSem'), r.semester || semReq);
+      const mapels = [...new Set((r.tugas || []).map(t => t.mapel))].sort();
+      const kelass = [...new Set((r.tugas || []).flatMap(t => t.kelas || []))].sort();
+      const curM = $('rmFilMapel').value, curK = $('rmFilKelas').value;
+      $('rmFilMapel').innerHTML = '<option value="">Semua mapel</option>' + mapels.map(m => `<option>${esc(m)}</option>`).join('');
+      $('rmFilKelas').innerHTML = '<option value="">Semua kelas</option>' + kelass.map(k => `<option>${esc(k)}</option>`).join('');
+      if (mapels.includes(curM)) $('rmFilMapel').value = curM;
+      if (kelass.includes(curK)) $('rmFilKelas').value = curK;
+      drawRemedialAdmin();
+    } catch (e) { msg('adminMsg', e.message); }
+  }
+
+  function drawRemedialAdmin() {
+    if (!rmAdminData) return;
+    const fm = $('rmFilMapel').value, fk = $('rmFilKelas').value, fq = $('rmFilCari').value.trim().toLowerCase();
+    const allKir = (rmAdminData.kiriman || []).filter(x =>
+      (!fm || x.mapel === fm) && (!fk || x.kelas === fk)
+      && (!fq || (x.nama + ' ' + x.judulTugas + ' ' + x.mapel + ' ' + x.kelas).toLowerCase().includes(fq))
+    );
+    const cnt = { menunggu: 0, lolos_ai: 0, sah: 0, ditolak: 0, semua: allKir.length };
+    allKir.forEach(x => { if (cnt[x.status] !== undefined) cnt[x.status]++; });
+
+    $('rmStats').innerHTML = `<div class="sum" style="margin:8px 0">`
+      + `<span class="chip"><b>${cnt.menunggu}</b> perlu dicek guru</span>`
+      + `<span class="chip"><b>${cnt.lolos_ai}</b> lolos AI (auto 75)</span>`
+      + `<span class="chip"><b>${cnt.sah}</b> sah</span>`
+      + `<span class="chip"><b>${cnt.ditolak}</b> ditolak</span>`
+      + `</div>`;
+
+    document.querySelectorAll('[data-rmtab]').forEach(b => b.classList.toggle('on', b.dataset.rmtab === rmTabAktif));
+    $('rmAntreWrap').hidden = rmTabAktif !== 'antre';
+    $('rmInstrWrap').hidden = rmTabAktif !== 'instr';
+
+    if (rmTabAktif === 'antre') {
+      const labs = [['menunggu', 'Perlu dicek guru'], ['lolos_ai', 'Lolos AI (Auto 75)'], ['sah', 'Sah'], ['ditolak', 'Ditolak'], ['semua', 'Semua']];
+      $('rmStatusBar').innerHTML = labs.map(([k, l]) => `<button class="ghost small${rmStatusFil === k ? ' on' : ''}" type="button" data-rmst="${k}">${l} (${cnt[k]})</button>`).join('');
+      const list = rmStatusFil === 'semua' ? allKir : allKir.filter(x => x.status === rmStatusFil);
+      const stBadge = s => ({ menunggu: '<span class="tag warn">Perlu dicek</span>', lolos_ai: '<span class="tag ok">Lolos AI · Auto 75</span>', sah: '<span class="tag ok">Sah</span>', ditolak: '<span class="tag bad">Ditolak</span>' }[s] || esc(s));
+      $('rmAntreList').innerHTML = list.length ? '<div class="cards-grid">' + list.map(x => {
+        const uLink = safeUrl(x.link);
+        return `<div class="panel card"><div class="row"><span class="muted">${esc(x.kelas)} · ${esc(x.mapel)}${jenisTag(x.jenis)}</span>${stBadge(x.status)}</div>`
+          + `<h3 style="margin:6px 0 2px">${esc(x.nama)}</h3>`
+          + `<div class="muted">${esc(x.judulTugas)} · Nilai awal <strong>${esc(x.nilaiAwal ?? '–')}</strong> → Sekarang <strong>${esc(x.nilaiSekarang ?? '–')}</strong> (target ${esc(x.nilaiTarget)})</div>`
+          + `<div class="muted" style="font-size:.82rem;margin-top:2px">Dikirim ${fmt(x.waktu)}${x.fileNama ? ' · ' + esc(x.fileNama) : ''}</div>`
+          + (x.catatan ? `<div style="margin-top:6px;font-size:.88rem"><strong>Catatan siswa:</strong> ${esc(x.catatan)}</div>` : '')
+          + (x.catatanAi ? `<div class="muted" style="margin-top:4px;font-size:.85rem"><strong>Catatan AI:</strong> ${esc(x.catatanAi)}</div>` : '')
+          + (x.alasanTolak && x.status === 'ditolak' ? `<div class="due-soon" style="margin-top:4px;font-size:.85rem"><strong>Alasan tolak:</strong> ${esc(x.alasanTolak)}</div>` : '')
+          + `<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">`
+          + (x.jumlahFile > 0 ? `<button class="ghost small" type="button" data-rma-bukti="${esc(x.id)}">Lihat bukti (${x.jumlahFile})</button>` : '')
+          + (uLink ? `<a class="tombol ghost small" href="${esc(uLink)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Buka link</a>` : '')
+          + (x.status === 'menunggu' || x.status === 'ditolak' ? `<button class="small" type="button" data-rma-acc="${esc(x.id)}">ACC → ${esc(x.nilaiTarget)}</button>` : '')
+          + (x.status === 'lolos_ai' ? `<button class="ghost small" type="button" data-rma-sah="${esc(x.id)}">Tandai Sah</button>` : '')
+          + (x.status !== 'ditolak' ? `<button class="ghost small" type="button" data-rma-tolak="${esc(x.id)}">Batalkan / Tolak</button>` : '')
+          + `</div></div>`;
+      }).join('') + '</div>'
+        : '<div class="panel"><p class="muted" style="margin:0">Tidak ada kiriman remedial pada filter ini.</p></div>';
+    } else {
+      const tList = (rmAdminData.tugas || []).filter(t =>
+        (!fm || t.mapel === fm) && (!fk || (t.kelas || []).includes(fk))
+        && (!fq || (t.judul + ' ' + t.mapel + ' ' + (t.kelas || []).join(' ')).toLowerCase().includes(fq))
+      );
+      $('rmInstrList').innerHTML = tList.length ? '<div class="cards-grid">' + tList.map(t => {
+        const ins = t.instruksi, aktif = !!(ins && ins.aktif);
+        return `<div class="panel card"><div class="row"><span class="muted">${esc(t.mapel)} · ${esc((t.kelas || []).join(', '))}${jenisTag(t.jenis)}</span><span class="tag${aktif ? ' ok' : ''}">${aktif ? 'Remedial Aktif' : 'Belum dibuka'}</span></div>`
+          + `<h3 style="margin:6px 0 4px">${esc(t.judul)}</h3>`
+          + `<div class="muted">${t.kurangCount} siswa nilai &lt; KKM (${t.kkm}) · ${t.stat.menunggu} menunggu cek · ${t.stat.lolos_ai + t.stat.sah} tuntas remedial</div>`
+          + (ins && ins.teks ? `<p class="muted" style="margin:6px 0 0;font-size:.86rem">${esc(ins.teks.slice(0, 140))}${ins.teks.length > 140 ? '…' : ''}</p>` : '')
+          + `<div style="margin-top:10px"><button class="${aktif ? 'ghost small' : 'small'}" type="button" data-rma-instr="${esc(t.id)}">${aktif ? 'Edit instruksi' : 'Buka & atur instruksi'}</button></div></div>`;
+      }).join('') + '</div>'
+        : '<div class="panel"><p class="muted" style="margin:0">Tidak ada tugas pada filter ini.</p></div>';
+    }
+    M.content(rmTabAktif === 'antre' ? $('rmAntreList') : $('rmInstrList'));
+  }
+
+  document.querySelectorAll('[data-rmtab]').forEach(b => b.onclick = () => { rmTabAktif = b.dataset.rmtab; drawRemedialAdmin(); });
+  $('rmSem').onchange = () => { $('rmAntreList').innerHTML = skBerisi(skKartu(3)); loadRemedialAdmin(); };
+  $('rmFilMapel').onchange = $('rmFilKelas').onchange = $('rmFilCari').oninput = drawRemedialAdmin;
+  $('rmStatusBar').onclick = e => { const b = e.target.closest('[data-rmst]'); if (b) { rmStatusFil = b.dataset.rmst; drawRemedialAdmin(); } };
+
+  $('rmAntreList').onclick = e => {
+    const bk = e.target.closest('[data-rma-bukti]');
+    if (bk) { const x = (rmAdminData.kiriman || []).find(k => k.id === bk.dataset.rmaBukti); if (x) bukaBuktiRemedial({ id: x.id, admin: true, rec: x }); return; }
+    const acc = e.target.closest('[data-rma-acc]');
+    if (acc) return verifikasiRemedial(acc.dataset.rmaAcc, 'acc', '', acc);
+    const sah = e.target.closest('[data-rma-sah]');
+    if (sah) return verifikasiRemedial(sah.dataset.rmaSah, 'sah', '', sah);
+    const tlk = e.target.closest('[data-rma-tolak]');
+    if (tlk) return bukaTolakRemedial(tlk.dataset.rmaTolak);
+  };
+  $('rmInstrList').onclick = e => {
+    const b = e.target.closest('[data-rma-instr]');
+    if (b) bukaInstrRemedial(b.dataset.rmaInstr);
+  };
+  if ($('btnAturRemedial')) $('btnAturRemedial').onclick = async () => {
+    if (!rekapId) return;
+    if (!rmAdminData) {
+      try { rmAdminData = await api('remedialDaftarAdmin'); } catch (e) { toast(e.message, true); return; }
+    }
+    bukaInstrRemedial(rekapId);
+  };
+
+  function bukaInstrRemedial(idTugas) {
+    const daftar = (rmAdminData && rmAdminData.tugas) || [];
+    const t = daftar.find(x => x.id === idTugas) || (curTugas && curTugas.id === idTugas ? { id: curTugas.id, judul: curTugas.judul, mapel: curTugas.mapel, kkm: aturanMapel(curTugas.mapel).kkm, instruksi: null } : null);
+    if (!t) { toast('Tugas tidak ditemukan.', true); return; }
+    rmInstrTugasId = t.id;
+    const ins = t.instruksi || {};
+    $('rmiHead').textContent = 'Instruksi Remedial: ' + t.judul;
+    $('rmiSub').textContent = `${t.mapel} · KKM ${t.kkm || 75}`;
+    $('rmiAktif').checked = ins.aktif !== undefined ? !!ins.aktif : true;
+    $('rmiTeks').value = ins.teks || '';
+    $('rmiBentuk').value = ins.bentuk === 'file' ? 'file' : 'link+file';
+    $('rmiTarget').value = ins.targetNilai || t.kkm || 75;
+    $('rmiDl').value = ins.deadline ? new Date(new Date(ins.deadline).getTime() + 7 * 36e5).toISOString().slice(0, 16) : '';
+    $('rmiLampLink').value = ins.lampiranLink || '';
+    $('rmiLampFile').value = '';
+    $('rmiHapusLamp').checked = false;
+    $('rmiLampAda').hidden = !ins.adaLampiran;
+    $('rmiLampAda').textContent = ins.adaLampiran ? 'Lampiran saat ini: ' + (ins.lampiranNama || 'file soal') : '';
+    $('rmiHapusLampWrap').hidden = !ins.adaLampiran;
+    $('rmiErr').textContent = '';
+
+    const sumberLain = daftar.filter(x => x.id !== t.id && x.instruksi && x.instruksi.teks);
+    $('rmiCopyWrap').hidden = !sumberLain.length;
+    if (sumberLain.length) {
+      $('rmiCopySel').innerHTML = '<option value="">Pilih tugas lain untuk disalin…</option>'
+        + sumberLain.map(x => `<option value="${esc(x.id)}">${esc(x.mapel + ' — ' + x.judul)}</option>`).join('');
+    }
+    $('dlgRemInstr').showModal();
+  }
+
+  document.querySelectorAll('[data-rmtpl]').forEach(b => b.onclick = () => {
+    const t = RM_TPL[b.dataset.rmtpl];
+    if (t) $('rmiTeks').value = t;
+  });
+  $('rmiCopyBtn').onclick = () => {
+    const id = $('rmiCopySel').value;
+    if (!id || !rmAdminData) return;
+    const src = (rmAdminData.tugas || []).find(x => x.id === id);
+    if (src && src.instruksi) {
+      $('rmiTeks').value = src.instruksi.teks || '';
+      $('rmiBentuk').value = src.instruksi.bentuk || 'link+file';
+      $('rmiLampLink').value = src.instruksi.lampiranLink || '';
+      toast('Instruksi disalin.');
+    }
+  };
+  $('rmiX').onclick = $('rmiBatal').onclick = () => $('dlgRemInstr').close();
+  $('rmiSimpan').onclick = async () => {
+    $('rmiErr').textContent = '';
+    const aktif = $('rmiAktif').checked, instruksi = $('rmiTeks').value.trim();
+    if (aktif && instruksi.length < 5) { $('rmiErr').textContent = ERR.remedial_instruksi_kosong; return; }
+    const fl = $('rmiLampFile').files[0];
+    if (fl && !/\.(jpe?g|png|webp|pdf)$/i.test(fl.name)) { $('rmiErr').textContent = 'Lampiran soal harus JPG, PNG, WEBP, atau PDF.'; return; }
+    if (fl && fl.size > 5 * 1024 * 1024) { $('rmiErr').textContent = ERR.file_terlalu_besar; return; }
+    const btn = $('rmiSimpan'); btn.disabled = true; btn.textContent = 'Menyimpan…';
+    try {
+      const lampiranFile = fl ? { name: fl.name, data: await toB64(fl) } : null;
+      await api('remedialSimpanInstruksi', {
+        idTugas: rmInstrTugasId, aktif, instruksi, bentuk: $('rmiBentuk').value,
+        targetNilai: $('rmiTarget').value, deadline: $('rmiDl').value,
+        lampiranLink: $('rmiLampLink').value.trim(), lampiranFile, hapusLampiran: $('rmiHapusLamp').checked
+      });
+      $('dlgRemInstr').close();
+      toast(aktif ? 'Instruksi remedial disimpan & dibuka untuk siswa.' : 'Pengaturan remedial disimpan.');
+      if (!$('pRemedial').hidden) await loadRemedialAdmin();
+      else rmAdminData = null;
+    } catch (e) { $('rmiErr').textContent = e.message || 'Gagal menyimpan instruksi.'; }
+    btn.disabled = false; btn.textContent = 'Simpan instruksi';
+  };
+
+  async function verifikasiRemedial(id, aksi, alasan, btn) {
+    const lb = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Memproses…'; }
+    try {
+      await api('remedialVerifikasi', { id, aksi, alasan });
+      toast(aksi === 'tolak' ? 'Remedial dibatalkan & nilai dikembalikan ke awal.' : aksi === 'sah' ? 'Ditandai sah.' : 'Remedial disetujui & nilai naik ke KKM.');
+      if ($('dlgRemBukti').open) $('dlgRemBukti').close();
+      await loadRemedialAdmin();
+    } catch (e) { toast(e.message || 'Gagal memproses verifikasi.', true); }
+    if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = lb; }
+  }
+
+  function bukaTolakRemedial(id) {
+    rmTolakId = id;
+    const x = rmAdminData && (rmAdminData.kiriman || []).find(k => k.id === id);
+    $('rmtSub').textContent = x
+      ? `Nilai ${x.nama} pada "${x.judulTugas}" akan dikembalikan ke nilai awal (${x.nilaiAwal ?? '–'}) dan siswa diminta mengirim ulang.`
+      : 'Nilai siswa akan dikembalikan ke nilai awal dan siswa diminta mengirim ulang.';
+    $('rmtAlasan').value = '';
+    $('rmtErr').textContent = '';
+    $('dlgRemTolak').showModal();
+  }
+  $('rmtX').onclick = $('rmtBatal').onclick = () => $('dlgRemTolak').close();
+  $('rmtKirim').onclick = async () => {
+    const alasan = $('rmtAlasan').value.trim();
+    if (alasan.length < 3) { $('rmtErr').textContent = ERR.alasan_kosong; return; }
+    $('dlgRemTolak').close();
+    await verifikasiRemedial(rmTolakId, 'tolak', alasan, null);
+  };
+
+  // ---- Modal Pratinjau Bukti Remedial (Multi-foto, PDF, & .html Aman) ----
+  async function bukaBuktiRemedial(ctx) {
+    rmBuktiCtx = Object.assign({ idx: 0, htmlMode: 'kode', lastData: null }, ctx);
+    $('rmbHead').textContent = ctx.rec ? `Bukti: ${ctx.rec.nama}` : 'Bukti Perbaikan Nilai';
+    $('rmbInfo').textContent = ctx.rec ? `${ctx.rec.kelas} · ${ctx.rec.judulTugas} (${ctx.rec.nilaiAwal ?? '–'} → ${ctx.rec.nilaiSekarang ?? '–'})` : '';
+    $('rmbBody').innerHTML = '<p class="muted">Memuat bukti…</p>';
+    $('rmbNav').hidden = true;
+    $('rmbHtmlMode').hidden = true;
+    $('rmbUnduh').hidden = true;
+    $('rmbAcc').hidden = !(ctx.admin && ctx.rec && (ctx.rec.status === 'menunggu' || ctx.rec.status === 'ditolak'));
+    if (ctx.rec) $('rmbAcc').textContent = `ACC → ${ctx.rec.nilaiTarget}`;
+    $('rmbTolak').hidden = !(ctx.admin && ctx.rec && ctx.rec.status !== 'ditolak');
+    $('dlgRemBukti').showModal();
+    await muatFileBuktiRemedial(0);
+  }
+
+  function renderHtmlBukti() {
+    const r = rmBuktiCtx && rmBuktiCtx.lastData;
+    if (!r || r.mime !== 'text/html') return;
+    document.querySelectorAll('[data-htmlmode]').forEach(b => b.classList.toggle('on', b.dataset.htmlmode === rmBuktiCtx.htmlMode));
+    if (rmBuktiCtx.htmlMode === 'pratinjau') {
+      // sandbox="" tanpa allow-scripts & tanpa allow-same-origin: 100% aman dari eksekusi JS / akses cookie
+      $('rmbBody').innerHTML = `<iframe sandbox="" srcdoc="${esc(r.teks)}" title="Pratinjau aman HTML" style="width:100%;height:62vh;border:1.5px solid var(--line);border-radius:10px;background:#fff"></iframe>`;
+    } else {
+      $('rmbBody').innerHTML = `<pre class="code-prev">${esc(r.teks)}</pre>`;
+    }
+  }
+
+  async function muatFileBuktiRemedial(idx) {
+    if (!rmBuktiCtx) return;
+    $('rmbBody').innerHTML = '<p class="muted">Memuat file…</p>';
+    try {
+      const r = await api('remedialFile', { id: rmBuktiCtx.id, idx });
+      rmBuktiCtx.idx = r.idx;
+      rmBuktiCtx.total = r.total;
+      rmBuktiCtx.lastData = r;
+      $('rmbNav').hidden = !(r.total > 1);
+      if (r.total > 1) {
+        $('rmbHal').textContent = `Foto ${r.idx + 1} dari ${r.total}`;
+        $('rmbPrev').disabled = r.idx <= 0;
+        $('rmbNext').disabled = r.idx >= r.total - 1;
+      }
+      if (r.mime === 'text/html' && typeof r.teks === 'string') {
+        $('rmbHtmlMode').hidden = false;
+        const blobUrl = URL.createObjectURL(new Blob([r.teks], { type: 'text/plain;charset=utf-8' }));
+        $('rmbUnduh').href = blobUrl; $('rmbUnduh').download = r.nama || 'index.html'; $('rmbUnduh').hidden = false;
+        renderHtmlBukti();
+      } else {
+        $('rmbHtmlMode').hidden = true;
+        $('rmbUnduh').href = r.dataUrl; $('rmbUnduh').download = r.nama || 'bukti'; $('rmbUnduh').hidden = false;
+        if (/^image\//i.test(r.mime)) $('rmbBody').innerHTML = `<img src="${r.dataUrl}" alt="${esc(r.nama)}" style="max-width:100%;max-height:66vh;border-radius:8px;display:block;margin:0 auto">`;
+        else if (r.mime === 'application/pdf') $('rmbBody').innerHTML = `<iframe src="${r.dataUrl}" title="${esc(r.nama)}" style="width:100%;height:66vh;border:1px solid var(--line);border-radius:8px"></iframe>`;
+        else $('rmbBody').innerHTML = `<p class="muted">Format berkas (${esc(r.mime || 'file')}) tidak mendukung pratinjau langsung. Klik <strong>Unduh file</strong> di bawah.</p>`;
+      }
+    } catch (e) {
+      $('rmbBody').innerHTML = `<p class="due-soon">${esc(e.message || 'Gagal memuat file bukti.')}</p>`;
+    }
+  }
+  $('rmbPrev').onclick = () => { if (rmBuktiCtx && rmBuktiCtx.idx > 0) muatFileBuktiRemedial(rmBuktiCtx.idx - 1); };
+  $('rmbNext').onclick = () => { if (rmBuktiCtx && rmBuktiCtx.idx < rmBuktiCtx.total - 1) muatFileBuktiRemedial(rmBuktiCtx.idx + 1); };
+  document.querySelectorAll('[data-htmlmode]').forEach(b => b.onclick = () => { if (rmBuktiCtx) { rmBuktiCtx.htmlMode = b.dataset.htmlmode; renderHtmlBukti(); } });
+  $('rmbAcc').onclick = () => { if (rmBuktiCtx) verifikasiRemedial(rmBuktiCtx.id, 'acc', '', $('rmbAcc')); };
+  $('rmbTolak').onclick = () => { if (rmBuktiCtx) { const id = rmBuktiCtx.id; $('dlgRemBukti').close(); bukaTolakRemedial(id); } };
+  $('rmbX').onclick = $('rmbTutup').onclick = () => { $('rmbBody').innerHTML = ''; $('dlgRemBukti').close(); };
 
   let googleSiap = false;
   function initGoogle() {
