@@ -2145,7 +2145,7 @@
     server_error: 'Terjadi kesalahan di server. Coba lagi sebentar.'
   };
   const $ = id => document.getElementById(id);
-  const VERSI_WEB = '2026.12.12-a'; // harus sama dengan VERSI di Code.gs
+  const VERSI_WEB = '2026.12.13-a'; // harus sama dengan VERSI di Code.gs
   // ----- Mesin animasi GSAP (Snappy & Tactile) + fallback CSS otomatis saat offline / prefers-reduced-motion -----
   const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
   const isReduce = () => reduceMQ.matches;
@@ -2520,7 +2520,7 @@
   $('sesiOut').onclick = () => { if (sesiSelesai) sesiSelesai(false); };
   $('dlgSesi').oncancel = e => { e.preventDefault(); if (sesiSelesai) sesiSelesai(false); };
 
-  const AKSI_LAMA = new Set(['tanyaAi', 'saranKomentar', 'bacaJadwalFoto', 'suratPdfTanggal', 'suratRapikanDrive', 'kumpul', 'kumpulRemedial', 'uploadSuratKelas', 'simpanPiketLapor', 'kasSimpan', 'kasGantiNota', 'cadangSekarang', 'naikKelas', 'tutupSemester', 'simpanSiswaBanyak', 'simpanAbsenKelasBanyak']);
+  const AKSI_LAMA = new Set(['tanyaAi', 'saranKomentar', 'bacaJadwalFoto', 'suratPdfTanggal', 'suratRapikanDrive', 'kumpul', 'kumpulRemedial', 'remedialCekAi', 'uploadSuratKelas', 'simpanPiketLapor', 'kasSimpan', 'kasGantiNota', 'cadangSekarang', 'naikKelas', 'tutupSemester', 'simpanSiswaBanyak', 'simpanAbsenKelasBanyak']);
   // Server dibatasi 30 permintaan serentak, jadi saat banyak siswa mengakses bersamaan sebagian permintaan bisa gagal sementara.
   // Permintaan yang aman diulang dikirim ulang otomatis (dengan jeda acak supaya tidak serentak lagi) sebelum menyerah.
   async function apiInti(action, data, opt) {
@@ -7850,7 +7850,9 @@
 
     if (rmTabAktif === 'antre') {
       const labs = [['menunggu', 'Perlu dicek guru'], ['lolos_ai', 'Lolos AI (Auto 75)'], ['sah', 'Sah'], ['ditolak', 'Ditolak'], ['semua', 'Semua']];
-      $('rmStatusBar').innerHTML = labs.map(([k, l]) => `<button class="ghost small${rmStatusFil === k ? ' on' : ''}" type="button" data-rmst="${k}">${l} (${cnt[k]})</button>`).join('');
+      const sibukList = allKir.filter(x => x.status === 'menunggu' && x.jumlahFile > 0 && /sedang sibuk/i.test(x.catatanAi || ''));
+      $('rmStatusBar').innerHTML = labs.map(([k, l]) => `<button class="ghost small${rmStatusFil === k ? ' on' : ''}" type="button" data-rmst="${k}">${l} (${cnt[k]})</button>`).join('')
+        + (sibukList.length ? `<button class="small" type="button" id="btnRmCekAiSibuk" style="margin-left:auto">Cek ulang AI (${sibukList.length} sempat sibuk)</button>` : '');
       const list = rmStatusFil === 'semua' ? allKir : allKir.filter(x => x.status === rmStatusFil);
       const stBadge = s => ({ menunggu: '<span class="tag warn">Perlu dicek</span>', lolos_ai: '<span class="tag ok">Lolos AI · Auto 75</span>', sah: '<span class="tag ok">Sah</span>', ditolak: '<span class="tag bad">Ditolak</span>' }[s] || esc(s));
       $('rmAntreList').innerHTML = list.length ? '<div class="cards-grid">' + list.map(x => {
@@ -7865,6 +7867,7 @@
           + `<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">`
           + (x.jumlahFile > 0 ? `<button class="ghost small" type="button" data-rma-bukti="${esc(x.id)}">Lihat bukti (${x.jumlahFile})</button>` : '')
           + (uLink ? `<a class="tombol ghost small" href="${esc(uLink)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Buka link</a>` : '')
+          + (x.status === 'menunggu' && x.jumlahFile > 0 ? `<button class="ghost small" type="button" data-rma-cekai="${esc(x.id)}">Cek ulang AI</button>` : '')
           + (x.status === 'menunggu' || x.status === 'ditolak' ? `<button class="small" type="button" data-rma-acc="${esc(x.id)}">ACC → ${esc(x.nilaiTarget)}</button>` : '')
           + (x.status === 'lolos_ai' ? `<button class="ghost small" type="button" data-rma-sah="${esc(x.id)}">Tandai Sah</button>` : '')
           + (x.status !== 'ditolak' ? `<button class="ghost small" type="button" data-rma-tolak="${esc(x.id)}">Batalkan / Tolak</button>` : '')
@@ -7892,11 +7895,18 @@
   document.querySelectorAll('[data-rmtab]').forEach(b => b.onclick = () => { rmTabAktif = b.dataset.rmtab; drawRemedialAdmin(); });
   $('rmSem').onchange = () => { $('rmAntreList').innerHTML = skBerisi(skKartu(3)); loadRemedialAdmin(); };
   $('rmFilMapel').onchange = $('rmFilKelas').onchange = $('rmFilCari').oninput = drawRemedialAdmin;
-  $('rmStatusBar').onclick = e => { const b = e.target.closest('[data-rmst]'); if (b) { rmStatusFil = b.dataset.rmst; drawRemedialAdmin(); } };
+  $('rmStatusBar').onclick = e => {
+    const cb = e.target.closest('#btnRmCekAiSibuk');
+    if (cb) return cekUlangAiBatch(cb);
+    const b = e.target.closest('[data-rmst]');
+    if (b) { rmStatusFil = b.dataset.rmst; drawRemedialAdmin(); }
+  };
 
   $('rmAntreList').onclick = e => {
     const bk = e.target.closest('[data-rma-bukti]');
     if (bk) { const x = (rmAdminData.kiriman || []).find(k => k.id === bk.dataset.rmaBukti); if (x) bukaBuktiRemedial({ id: x.id, admin: true, rec: x }); return; }
+    const cek = e.target.closest('[data-rma-cekai]');
+    if (cek) return cekUlangAiRemedial(cek.dataset.rmaCekai, cek);
     const acc = e.target.closest('[data-rma-acc]');
     if (acc) return verifikasiRemedial(acc.dataset.rmaAcc, 'acc', '', acc);
     const sah = e.target.closest('[data-rma-sah]');
@@ -7995,6 +8005,64 @@
       await loadRemedialAdmin();
     } catch (e) { toast(e.message || 'Gagal memproses verifikasi.', true); }
     if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = lb; }
+  }
+
+  let rmCekAiSibuk = false;
+  async function cekUlangAiRemedial(id, btn) {
+    if (rmCekAiSibuk) return;
+    rmCekAiSibuk = true;
+    const lb = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Mengecek AI…'; }
+    try {
+      const r = await api('remedialCekAi', { id });
+      const pesan = r.status === 'lolos_ai'
+        ? `Lolos cek AI! Nilai naik ke ${r.nilaiBaru}.`
+        : r.status === 'ditolak'
+          ? 'Ditolak oleh AI — siswa diminta mengirim ulang.'
+          : (r.sibuk ? 'Server AI masih sibuk, coba lagi sebentar lagi.' : 'AI masih menyarankan pengecekan manual guru.');
+      toast(pesan, !!r.sibuk);
+      await loadRemedialAdmin();
+    } catch (e) { toast(e.message || 'Gagal mengecek ulang dengan AI.', true); }
+    finally {
+      rmCekAiSibuk = false;
+      if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = lb; }
+    }
+  }
+
+  async function cekUlangAiBatch(btn) {
+    if (rmCekAiSibuk || !rmAdminData) return;
+    const fm = $('rmFilMapel').value, fk = $('rmFilKelas').value, fq = $('rmFilCari').value.trim().toLowerCase();
+    const target = (rmAdminData.kiriman || []).filter(x =>
+      x.status === 'menunggu' && x.jumlahFile > 0 && /sedang sibuk/i.test(x.catatanAi || '')
+      && (!fm || x.mapel === fm) && (!fk || x.kelas === fk)
+      && (!fq || (x.nama + ' ' + x.judulTugas + ' ' + x.mapel + ' ' + x.kelas).toLowerCase().includes(fq))
+    );
+    if (!target.length) return;
+    rmCekAiSibuk = true;
+    const lb = btn ? btn.textContent : '';
+    if (btn) btn.disabled = true;
+    let lolos = 0, tolak = 0, tunggu = 0, gagal = 0;
+    try {
+      for (let i = 0; i < target.length; i++) {
+        if (btn && btn.isConnected) btn.textContent = `Mengecek AI ${i + 1}/${target.length}…`;
+        try {
+          const r = await api('remedialCekAi', { id: target[i].id });
+          if (r.status === 'lolos_ai') lolos++;
+          else if (r.status === 'ditolak') tolak++;
+          else tunggu++;
+        } catch (e) { gagal++; }
+      }
+      const bagian = [];
+      if (lolos) bagian.push(`${lolos} lolos AI`);
+      if (tolak) bagian.push(`${tolak} ditolak`);
+      if (tunggu) bagian.push(`${tunggu} masih menunggu`);
+      if (gagal) bagian.push(`${gagal} gagal`);
+      toast('Cek ulang AI selesai: ' + (bagian.join(', ') || 'tidak ada perubahan') + '.', gagal > 0);
+      await loadRemedialAdmin();
+    } finally {
+      rmCekAiSibuk = false;
+      if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = lb; }
+    }
   }
 
   function bukaTolakRemedial(id) {
