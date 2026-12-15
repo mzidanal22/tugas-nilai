@@ -2145,7 +2145,7 @@
     server_error: 'Terjadi kesalahan di server. Coba lagi sebentar.'
   };
   const $ = id => document.getElementById(id);
-  const VERSI_WEB = '2026.12.13-a'; // harus sama dengan VERSI di Code.gs
+  const VERSI_WEB = '2026.12.15-a'; // harus sama dengan VERSI di Code.gs
   // ----- Mesin animasi GSAP (Snappy & Tactile) + fallback CSS otomatis saat offline / prefers-reduced-motion -----
   const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
   const isReduce = () => reduceMQ.matches;
@@ -6531,8 +6531,10 @@
         if (judul.length < 3) { $('imErr').textContent = 'Judul tugas penilaian minimal 3 huruf.'; b.disabled = false; return; }
         id = (await api('buatTugas', { mapel, judul, deskripsi: 'Diimpor dari Excel: ' + im.nama, bentuk: 'nilai', jenis: $('imJenis').value, deadline: hariIni() + 'T23:59', kelas: [kelas] })).id;
       }
-      await api('nilaiBanyak', { id, items });
-      $('dlgImpor').close(); toast(`${items.length} nilai diimpor ke "${judul}". Belum dirilis ke siswa.`); loadNilai();
+      const rIm = await api('nilaiBanyak', { id, items });
+      $('dlgImpor').close();
+      toast(`${rIm.disimpan ?? items.length} nilai diimpor ke "${judul}".` + (rIm.dilewatiRemedial ? ` ${rIm.dilewatiRemedial} nilai remedial tuntas dilindungi.` : '') + ' Belum dirilis ke siswa.');
+      loadNilai();
     } catch (e) { $('imErr').textContent = e.message; }
     b.disabled = false;
   };
@@ -6879,7 +6881,8 @@
   };
 
   $('btnSimpanSemua').onclick = async () => {
-    const trs = [...document.querySelectorAll('#rBody tr')], items = [];
+    const trs = [...document.querySelectorAll('#rBody tr.dirty')], items = [];
+    if (!trs.length) return toast('Belum ada perubahan nilai untuk disimpan.', true);
     for (const tr of trs) {
       const inp = tr.querySelector('[data-f=nilai]'), v = inp ? inp.value.trim() : '';
       if (v !== '') {
@@ -6893,7 +6896,7 @@
     try {
       const r = await api('nilaiBanyak', { id: rekapId, items });
       await openRekap(rekapId);
-      toast(`${r.disimpan} nilai tersimpan.`);
+      toast(`${r.disimpan} nilai tersimpan.` + (r.dilewatiRemedial ? ` (${r.dilewatiRemedial} nilai remedial tuntas tidak diturunkan)` : ''));
     } catch (e) { msg('adminMsg', e.message); }
     b.disabled = false;
   };
@@ -7837,12 +7840,20 @@
     const cnt = { menunggu: 0, lolos_ai: 0, sah: 0, ditolak: 0, semua: allKir.length };
     allKir.forEach(x => { if (cnt[x.status] !== undefined) cnt[x.status]++; });
 
+    const belumSinkron = (rmAdminData.kiriman || []).filter(x =>
+      (x.status === 'sah' || x.status === 'lolos_ai') && (x.nilaiSekarang == null || Number(x.nilaiSekarang) < Number(x.nilaiTarget))
+    );
     $('rmStats').innerHTML = `<div class="sum" style="margin:8px 0">`
       + `<span class="chip"><b>${cnt.menunggu}</b> perlu dicek guru</span>`
       + `<span class="chip"><b>${cnt.lolos_ai}</b> lolos AI (auto 75)</span>`
       + `<span class="chip"><b>${cnt.sah}</b> sah</span>`
       + `<span class="chip"><b>${cnt.ditolak}</b> ditolak</span>`
-      + `</div>`;
+      + `</div>`
+      + (belumSinkron.length
+        ? `<div class="banner warn" style="margin:8px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">`
+          + `<div><strong>${belumSinkron.length} remedial sudah tuntas tapi nilainya belum naik ke target.</strong><div class="muted" style="font-size:.86rem">Klik sinkronkan untuk langsung memperbarui nilai di daftar tugas & rekap nilai.</div></div>`
+          + `<button class="small" type="button" id="btnRmSinkron">Sinkronkan nilai (${belumSinkron.length})</button></div>`
+        : '');
 
     document.querySelectorAll('[data-rmtab]').forEach(b => b.classList.toggle('on', b.dataset.rmtab === rmTabAktif));
     $('rmAntreWrap').hidden = rmTabAktif !== 'antre';
@@ -7857,9 +7868,10 @@
       const stBadge = s => ({ menunggu: '<span class="tag warn">Perlu dicek</span>', lolos_ai: '<span class="tag ok">Lolos AI · Auto 75</span>', sah: '<span class="tag ok">Sah</span>', ditolak: '<span class="tag bad">Ditolak</span>' }[s] || esc(s));
       $('rmAntreList').innerHTML = list.length ? '<div class="cards-grid">' + list.map(x => {
         const uLink = safeUrl(x.link);
+        const tidakSinkron = (x.status === 'sah' || x.status === 'lolos_ai') && (x.nilaiSekarang == null || Number(x.nilaiSekarang) < Number(x.nilaiTarget));
         return `<div class="panel card"><div class="row"><span class="muted">${esc(x.kelas)} · ${esc(x.mapel)}${jenisTag(x.jenis)}</span>${stBadge(x.status)}</div>`
           + `<h3 style="margin:6px 0 2px">${esc(x.nama)}</h3>`
-          + `<div class="muted">${esc(x.judulTugas)} · Nilai awal <strong>${esc(x.nilaiAwal ?? '–')}</strong> → Sekarang <strong>${esc(x.nilaiSekarang ?? '–')}</strong> (target ${esc(x.nilaiTarget)})</div>`
+          + `<div class="muted">${esc(x.judulTugas)} · Nilai awal <strong>${esc(x.nilaiAwal ?? '–')}</strong> → Sekarang <strong${tidakSinkron ? ' class="late"' : ''}>${esc(x.nilaiSekarang ?? '–')}</strong> (target ${esc(x.nilaiTarget)})${tidakSinkron ? ' · <span class="late">belum sinkron</span>' : ''}</div>`
           + `<div class="muted" style="font-size:.82rem;margin-top:2px">Dikirim ${fmt(x.waktu)}${x.fileNama ? ' · ' + esc(x.fileNama) : ''}</div>`
           + (x.catatan ? `<div style="margin-top:6px;font-size:.88rem"><strong>Catatan siswa:</strong> ${esc(x.catatan)}</div>` : '')
           + (x.catatanAi ? `<div class="muted" style="margin-top:4px;font-size:.85rem"><strong>Catatan AI:</strong> ${esc(x.catatanAi)}</div>` : '')
@@ -7893,6 +7905,18 @@
   }
 
   document.querySelectorAll('[data-rmtab]').forEach(b => b.onclick = () => { rmTabAktif = b.dataset.rmtab; drawRemedialAdmin(); });
+  $('rmStats').onclick = async e => {
+    const b = e.target.closest('#btnRmSinkron');
+    if (!b) return;
+    const lb = b.textContent;
+    b.disabled = true; b.textContent = 'Menyinkronkan…';
+    try {
+      const r = await api('remedialSinkron', {});
+      toast(r.diperbaiki ? `${r.diperbaiki} nilai remedial berhasil disinkronkan.` : 'Semua nilai remedial sudah sinkron.');
+      await loadRemedialAdmin();
+    } catch (err) { toast(err.message || 'Gagal menyinkronkan nilai remedial.', true); }
+    if (b.isConnected) { b.disabled = false; b.textContent = lb; }
+  };
   $('rmSem').onchange = () => { $('rmAntreList').innerHTML = skBerisi(skKartu(3)); loadRemedialAdmin(); };
   $('rmFilMapel').onchange = $('rmFilKelas').onchange = $('rmFilCari').oninput = drawRemedialAdmin;
   $('rmStatusBar').onclick = e => {
