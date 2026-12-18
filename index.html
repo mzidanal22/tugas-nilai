@@ -1078,6 +1078,94 @@
     background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px;
     padding: 12px 14px; margin: 10px 0 14px; white-space: pre-wrap; font-size: .92rem; line-height: 1.5;
   }
+  /* ===== Rapor Wrapped (Banner Dashboard + Popup Teaser) ===== */
+  .wrap-banner {
+    background: linear-gradient(135deg, #0D231A 0%, #153D2B 60%, #1E4D24 100%);
+    color: #F2F7EE; border: 2px solid #D4F02A; border-radius: 14px;
+    padding: 16px 18px; margin-bottom: 14px;
+    box-shadow: 4px 4px 0 #0F2A1C;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .wrap-banner .wb-left { display: flex; align-items: center; gap: 12px; flex: 1 1 14rem; min-width: 0; }
+  .wrap-banner .wb-ava {
+    width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid #D4F02A; background: #0B1F17;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .wrap-banner .wb-ava img { width: 44px; height: auto; display: block; }
+  .wrap-banner .wb-pill {
+    display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+    background: rgba(212,240,42,.18); color: #D4F02A; border: 1px solid rgba(212,240,42,.45);
+    padding: 2px 9px; border-radius: 99px; margin-bottom: 4px;
+  }
+  .wrap-banner .wb-title { font-weight: 800; font-size: 1.05rem; line-height: 1.2; color: #FFFFFF; }
+  .wrap-banner .wb-sub { font-size: .84rem; color: #B9D4C3; margin-top: 2px; }
+  .wrap-banner .wb-btn {
+    background: #D4F02A; color: #0B1F17; border: 2px solid #D4F02A;
+    font-weight: 800; border-radius: 10px; padding: 10px 16px; white-space: nowrap;
+  }
+  #dlgWrapped {
+    background: transparent; border: 0; padding: 8px;
+    max-width: min(90vw, 22.5rem); width: 100%;
+    overflow: visible; box-shadow: none; text-align: center;
+  }
+  #dlgWrapped[open] { animation: wpPopIn 0.38s cubic-bezier(0.34, 1.48, 0.64, 1) both; }
+  @keyframes wpPopIn {
+    from { opacity: 0; transform: scale(0.8) translateY(18px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  #dlgWrapped::backdrop { background: rgba(3, 12, 8, 0.78); backdrop-filter: blur(5px); }
+  .wp-poster {
+    position: relative; border-radius: 24px; overflow: hidden;
+    border: 2.5px solid #D4F02A;
+    box-shadow: 0 26px 70px rgba(0,0,0,.68), 0 0 36px rgba(212,240,42,.24);
+    cursor: pointer; background: #0E3021;
+    transition: transform 0.18s ease;
+  }
+  .wp-poster:active { transform: scale(0.98); }
+  .wp-poster img { display: block; width: 100%; height: auto; user-select: none; }
+  .wp-cta-zone {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 0 16px 14px;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+  }
+  .wp-go {
+    position: relative; overflow: hidden;
+    background: linear-gradient(180deg, #E7FF4D 0%, #C8E61E 100%);
+    color: #0B1F17; border: 2px solid #FFF8B8;
+    font-weight: 800; font-size: .96rem; letter-spacing: .01em;
+    border-radius: 99px; padding: 11px 20px; width: 100%; max-width: 18rem;
+    box-shadow: 0 5px 0 #768D0B, 0 10px 26px rgba(212,240,42,.38);
+    animation: wpPulse 1.9s ease-in-out infinite;
+  }
+  .wp-go::after {
+    content: ""; position: absolute; top: -40%; bottom: -40%; left: -45%; width: 38%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.68), transparent);
+    transform: skewX(-24deg);
+    animation: wpShine 2.6s ease-in-out infinite;
+  }
+  @keyframes wpPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.035); }
+  }
+  @keyframes wpShine {
+    0%, 55% { left: -45%; }
+    100% { left: 130%; }
+  }
+  .wp-priv {
+    font-size: .68rem; font-weight: 600; color: rgba(234,242,228,.82);
+    letter-spacing: .01em;
+  }
+  .wp-close-x {
+    display: inline-flex; align-items: center; justify-content: center;
+    margin: 14px auto 0; width: 44px; height: 44px; min-height: 44px; padding: 0;
+    border-radius: 50%;
+    background: rgba(11, 31, 23, 0.82); color: #FFFFFF;
+    border: 2px solid rgba(255, 255, 255, 0.72);
+    font-size: 1.15rem; font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0,0,0,.45);
+  }
+  .wp-close-x:hover { background: rgba(255,255,255,.16); }
 </style>
 </head>
 <body>
@@ -1919,6 +2007,16 @@
   <div id="pengBody"></div>
   <div class="actions"><button id="pengOk" type="button">Oke, mengerti</button></div>
 </dialog>
+<dialog id="dlgWrapped" aria-label="Rapor Wrapped X DKV 4">
+  <div class="wp-poster" id="wpPoster" role="button" tabindex="0" aria-label="Buka Rapor Wrapped X DKV 4">
+    <img src="wrapped-popup.webp" alt="Rapor Wrapped X DKV 4 Semester Ganjil 2026/2027">
+    <div class="wp-cta-zone">
+      <button class="wp-go" id="wpGo" type="button">CEK PERINGKAT SEKARANG →</button>
+      <span class="wp-priv">Nilai teman tetap privat · Hanya Top 3 tampil</span>
+    </div>
+  </div>
+  <button class="wp-close-x" id="wpX" type="button" aria-label="Tutup">✕</button>
+</dialog>
 <dialog id="dlgImg" aria-label="Pratinjau gambar" style="max-width:min(96vw,60rem);padding:10px">
   <img id="dlgImgEl" alt="" style="display:block;max-width:100%;max-height:82vh;margin:0 auto">
   <div class="actions" style="margin-top:10px"><button class="ghost" id="dlgImgClose" type="button">Tutup</button></div>
@@ -2145,7 +2243,7 @@
     server_error: 'Terjadi kesalahan di server. Coba lagi sebentar.'
   };
   const $ = id => document.getElementById(id);
-  const VERSI_WEB = '2026.12.16-a'; // harus sama dengan VERSI di Code.gs
+  const VERSI_WEB = '2026.12.18-a'; // harus sama dengan VERSI di Code.gs
   // ----- Mesin animasi GSAP (Snappy & Tactile) + fallback CSS otomatis saat offline / prefers-reduced-motion -----
   const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
   const isReduce = () => reduceMQ.matches;
@@ -2431,7 +2529,7 @@
   const padTo = (a, n) => Array.from({ length: n }, (_, i) => a[i] ?? null);
   const fmt = iso => iso ? new Date(iso).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' }) + ' WIB' : '';
   const safeUrl = u => /^https?:\/\/\S+$/i.test(u) ? u : '';
-  let token = null, me = null, kelasModulList = [], semDaftar = null, aturanNilai = {}, allSiswa = [], opsi = { mapel: [], kelas: [] }, rekapId = null, curTugas = null, curRows = [], nData = null, suratBelum = 0;
+  let token = null, me = null, kelasModulList = [], semDaftar = null, aturanNilai = {}, wrappedInfo = null, allSiswa = [], opsi = { mapel: [], kelas: [] }, rekapId = null, curTugas = null, curRows = [], nData = null, suratBelum = 0;
   let kelasData = null, kelasEl = 'sKelasBody';
   const JAB_NAMA = { wakil: 'Wakil ketua', sekretaris: 'Sekretaris', bendahara: 'Bendahara', kebersihan: 'Divisi kebersihan', keamanan: 'Divisi keamanan' };
   // Ketua atau wakil ketua: boleh bantu kumpulkan tugas teman dan lihat rekap kelas (lihat bolehBantuTugas_ di Code.gs).
@@ -2581,7 +2679,7 @@
     token = null; me = null;
     // bersihkan state & DOM siswa/guru supaya PC lab sekolah tidak membocorkan data pengguna sebelumnya
     tugasSiswa = []; kRows = []; allSiswa = []; curRows = []; curTugas = null; rekapId = null;
-    kelasData = null; nData = null; suratBelum = 0; semSiswa = null; riwayatDimuat = false; aturanNilai = {};
+    kelasData = null; nData = null; suratBelum = 0; semSiswa = null; riwayatDimuat = false; aturanNilai = {}; wrappedInfo = null;
     if (typeof lpData !== 'undefined') lpData = null;
     if (typeof pushSudahSinkron !== 'undefined') pushSudahSinkron = false;
     if (typeof imgCache !== 'undefined' && imgCache) { Object.keys(imgCache).forEach(k => { delete imgCache[k]; }); }
@@ -2647,7 +2745,9 @@
         const rMe = await api('me');
         if (seq !== bootSeq) return;
         kelasModulList = rMe.kelasModul || []; if (rMe.semester) semDaftar = rMe.semester;
+        wrappedInfo = rMe.wrapped || null;
         if (JSON.stringify(rMe.me) !== JSON.stringify(c.me)) render(rMe.me);
+        wrappedSyncSiswa();
       } catch (e) { if (seq === bootSeq && e && e.message) toast(e.message, true); }
       return;
     }
@@ -2659,7 +2759,9 @@
       if (seq !== bootSeq) return;
       setLoginSibuk(false);
       kelasModulList = rMe.kelasModul || []; if (rMe.semester) semDaftar = rMe.semester;
+      wrappedInfo = rMe.wrapped || null;
       render(rMe.me);
+      wrappedSyncSiswa();
     } catch (e) {
       if (seq !== bootSeq) return;
       setLoginSibuk(false);
@@ -3147,17 +3249,42 @@
     if (sorot) { const el = $('sList').querySelector(`[data-id="${CSS.escape(sorot)}"]`); if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); } }
   }
   $('sDash').onclick = e => {
+    if (e.target.closest('[data-wrapped-go]')) { window.location.href = 'ranking.html'; return; }
     if (e.target.dataset.retry) { tugasSiswa = []; return loadTugasSiswa(); }
     const b = e.target.closest('[data-go]'); if (b) goSiswa(b.dataset.go, b.dataset.sorot);
   };
+  function wrappedCardHtml() {
+    if (!wrappedInfo || !wrappedInfo.aktif || !wrappedInfo.ada || !me || (me.role !== 'siswa' && me.role !== 'ketua')) return '';
+    return `<div class="wrap-banner"><div class="wb-left"><div class="wb-ava"><img src="kak-zidan-klik.webp" alt="Kak Zidane"></div><div><span class="wb-pill">${esc(wrappedInfo.subjudul || 'Semester Ganjil')}</span><div class="wb-title">Rapor Wrapped ${esc(wrappedInfo.kelas || '')} Sudah Terbuka</div><div class="wb-sub">Intip peringkat kelas, mapel andalan, dan kartu Story kamu.</div></div></div><button class="wb-btn" type="button" data-wrapped-go="1">Cek Peringkat →</button></div>`;
+  }
+  function wrappedCekPopup() {
+    if (!wrappedInfo || !wrappedInfo.aktif || !wrappedInfo.ada || !me || (me.role !== 'siswa' && me.role !== 'ketua')) return;
+    const key = 'wrapped_pop_' + (me.nis || me.email || '');
+    try { if (sessionStorage.getItem(key) === '1') return; } catch (e) {}
+    if (document.querySelector('dialog[open]')) return; // tunggu dialog lain (mis. pengumuman) ditutup dulu
+    try { sessionStorage.setItem(key, '1'); } catch (e) {}
+    $('dlgWrapped').showModal();
+  }
+  function wrappedSyncSiswa() {
+    if (!me || (me.role !== 'siswa' && me.role !== 'ketua')) return;
+    if (tugasSiswa.length || $('sDash').innerHTML) drawDashSiswa();
+    setTimeout(wrappedCekPopup, 550);
+  }
+  const wpBuka = () => { $('dlgWrapped').close(); window.location.href = 'ranking.html'; };
+  $('wpGo').onclick = e => { e.stopPropagation(); wpBuka(); };
+  $('wpPoster').onclick = wpBuka;
+  $('wpPoster').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wpBuka(); } };
+  $('wpX').onclick = () => $('dlgWrapped').close();
+  $('dlgWrapped').addEventListener('click', e => { if (e.target === $('dlgWrapped')) $('dlgWrapped').close(); });
   $('sNilaiBody').onclick = e => {
     const b = e.target.closest('[data-go]'); if (b) goSiswa(b.dataset.go, b.dataset.sorot);
   };
 
   function drawDashSiswa() {
+    const bannerWrapped = wrappedCardHtml();
     const bannerSurat = suratBelum > 0 ? `<div class="panel"><div class="row"><div><strong>Upload surat sakit</strong><div class="late">${suratBelum} hari tercatat sakit, tapi suratnya belum diupload.</div></div><button class="small" data-go="sKelas">Upload</button></div></div>` : '';
     const kartuRekap = bisaBantuTugas(me) ? '<div class="panel"><div class="row"><div><strong>Rekap kelas</strong><div class="muted">Lihat siapa yang belum kumpul dan bantu teman yang kendala.</div></div><button class="small" data-go="kBlock">Buka</button></div></div>' : '';
-    if (!tugasSiswa.length) { $('sDash').innerHTML = bannerSurat + kartuRekap + '<div class="panel"><strong>Belum ada tugas.</strong><br><span class="muted">Tugas dari guru akan muncul di sini.</span></div>'; return; }
+    if (!tugasSiswa.length) { $('sDash').innerHTML = bannerWrapped + bannerSurat + kartuRekap + '<div class="panel"><strong>Belum ada tugas.</strong><br><span class="muted">Tugas dari guru akan muncul di sini.</span></div>'; return; }
     const by = { belum: [], menunggu: [], terkumpul: [], dinilai: [] };
     tugasSiswa.forEach(t => by[statusOf(t)].push(t));
     const nilaiT = tugasSiswa.filter(t => t.kumpul && t.kumpul.kunci && typeof t.kumpul.nilai === 'number');
@@ -3185,7 +3312,7 @@
     });
     const prog = Object.keys(mp).sort().map(n => { const m = mp[n], p = m.total ? Math.round(m.kumpul / m.total * 100) : 0, r = avg(m.nil);
       return `<div class="item"><div class="grow"><div class="t">${esc(n)}</div><div class="muted">${m.total ? `${m.kumpul} dari ${m.total} tugas dikumpulkan` : 'Dinilai langsung oleh guru'}${r !== null ? ` · rata-rata nilai ${r}` : ''}</div>${m.total ? `<div class="meter"><i style="width:${p}%"></i></div>` : ''}</div></div>`; }).join('');
-    $('sDash').innerHTML = bannerSurat + bannerNilaiKurang
+    $('sDash').innerHTML = bannerWrapped + bannerSurat + bannerNilaiKurang
       + `<div class="stats s3">${stat(by.belum.length, 'perlu dikumpulkan', 'sTugas', by.belum.length > 0 ? 'hot' : '')}${stat(by.terkumpul.length + by.menunggu.length, 'menunggu nilai', 'sTugas')}${stat(rata === null ? '–' : rata, 'rata-rata nilai akhir', 'sNilai', mapelKurang.length || (rata !== null && rata < 75) ? 'bad' : '')}</div>`
       + `<div class="dash-bento"><div class="dash-col">`
       + `<div class="panel"><h2>Segera dikumpulkan</h2>${rows || '<p class="muted">Semua tugas sudah beres. Mantap!</p>'}${segera.length > 3 ? `<button class="ghost small" style="margin-top:10px" data-go="sTugas">Lihat semua (${segera.length})</button>` : ''}</div>`
@@ -3255,7 +3382,7 @@
     $('aDate').textContent = new Date().toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     if (!$('aDash').innerHTML) $('aDash').innerHTML = skBerisi(skStats(4) + `<div class="grid2">${skPanel(3)}${skPanel(3)}</div>` + skPanel(3));
     let r;
-    try { r = await api('listTugas', { cadangan: true }); opsi = r; if (r.aturanNilai) aturanNilai = r.aturanNilai; } catch (e) { $('aDash').innerHTML = galat(e.message, 'dash'); return; }
+    try { r = await api('listTugas', { cadangan: true }); opsi = r; if (r.aturanNilai) aturanNilai = r.aturanNilai; if (r.wrapped) wrappedInfo = r.wrapped; } catch (e) { $('aDash').innerHTML = galat(e.message, 'dash'); return; }
     $('aVersi').innerHTML = (r.versi || 'lama') !== VERSI_WEB ? `<div class="banner warn" style="max-width:40rem"><strong>Versi halaman dan server tidak sama.</strong><div>Halaman ${esc(VERSI_WEB)}, server ${esc(r.versi || 'lama')}. Pastikan Code.gs sudah di-deploy sebagai versi baru (Manage deployments, Edit, New version) dan index.html sudah diupload.</div></div>` : '';
     const now = Date.now();
     const aktif = r.tugas.filter(t => new Date(t.deadline) > now && t.bentuk !== 'nilai').sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
@@ -3278,6 +3405,7 @@
       + `<div id="aKelasRingkas"></div>`
       + `</div><div class="dash-col">`
       + `<div class="panel"><h2>Akun terhubung per kelas</h2>${kelasH}</div>`
+      + `<div class="panel"><div class="row"><div><h2 style="margin:0">Rapor Wrapped · Cek Peringkat</h2><div class="muted" style="margin-top:2px">${esc((wrappedInfo && wrappedInfo.kelas) || 'X DKV 4')} · ${esc((wrappedInfo && wrappedInfo.subjudul) || 'Semester Ganjil')} · <span class="tag${wrappedInfo && wrappedInfo.aktif ? ' ok' : ''}">${wrappedInfo && wrappedInfo.aktif ? 'Aktif untuk siswa' : 'Nonaktif (terkunci)'}</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="${wrappedInfo && wrappedInfo.aktif ? 'ghost ' : ''}small" type="button" data-wrapped-toggle="1">${wrappedInfo && wrappedInfo.aktif ? 'Matikan rilis' : 'Aktifkan untuk siswa'}</button><button class="ghost small" type="button" data-wrapped-preview="1">Pratinjau</button></div></div><p class="muted" style="margin:8px 0 0;font-size:.86rem">Saat aktif, siswa X DKV 4 melihat pop-up Rapor Wrapped untuk cek nilai rapor pribadi &amp; peringkat (hanya nama Top 3 yang tampil). Guru bisa pratinjau semua 34 siswa kapan saja meski status nonaktif.</p></div>`
       + `<div class="panel"><div class="row"><h2 style="margin:0">Laporan kelas (cetak PDF)</h2><button class="small" type="button" data-go="pLapor">Buka</button></div><p class="muted" style="margin:8px 0 0">Laporan resmi bulanan atau per semester (absensi &amp; surat, keuangan kas, piket, keamanan, catatan) lengkap dengan Tutup Buku Bulanan siap cetak untuk rapat dan orang tua.</p></div>`
       + `<details class="panel sistem"><summary>Cadangan dan kesehatan sistem</summary>${cadanganPanel(r.cadangan)}${sistemPanel()}${tutupBukuPanel()}</details>`
       + `</div></div>`;
@@ -3285,6 +3413,18 @@
   }
   $('aDash').onclick = async e => {
     if (e.target.closest('[data-tb]')) return tbBuka('semester');
+    if (e.target.closest('[data-wrapped-preview]')) { window.location.href = 'ranking.html'; return; }
+    const wt = e.target.closest('[data-wrapped-toggle]');
+    if (wt) {
+      const targetAktif = !(wrappedInfo && wrappedInfo.aktif);
+      wt.disabled = true; wt.textContent = 'Menyimpan…';
+      try {
+        const res = await api('wrappedSet', { aktif: targetAktif });
+        if (wrappedInfo) wrappedInfo.aktif = !!res.aktif;
+        toast(res.aktif ? 'Rapor Wrapped dibuka untuk siswa X DKV 4.' : 'Rapor Wrapped dimatikan (terkunci untuk siswa).');
+      } catch (err) { msg('adminMsg', err.message); }
+      return loadDash();
+    }
     if (e.target.dataset.retry) { $('aDash').innerHTML = ''; return loadDash(); }
     const ck = e.target.closest('[data-cek]');
     if (ck) {
@@ -3362,7 +3502,7 @@
     $('pengHead').textContent = pengTampil.length > 1 ? `Pengumuman (${pengTampil.length})` : 'Pengumuman';
     $('dlgPeng').showModal(); $('pengBody').scrollTop = 0; isiGambar($('pengBody')); $('pengOk').focus();
   }
-  $('dlgPeng').addEventListener('close', () => { pengTampil.forEach(p => pengSeen.add(p.id)); simpanSeen(); updBell(); }); // berlaku untuk X, tombol Oke, Esc, dan klik di luar
+  $('dlgPeng').addEventListener('close', () => { pengTampil.forEach(p => pengSeen.add(p.id)); simpanSeen(); updBell(); setTimeout(wrappedCekPopup, 350); }); // berlaku untuk X, tombol Oke, Esc, dan klik di luar
   $('pengX').onclick = $('pengOk').onclick = () => $('dlgPeng').close();
   $('dlgPeng').addEventListener('click', e => { if (e.target === $('dlgPeng')) $('dlgPeng').close(); });
   $('btnBell').onclick = async () => { if (me && me.role === 'admin') { if (await izinPindah()) goAdmin('pInfo'); return; } bukaPeng(true); };

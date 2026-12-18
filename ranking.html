@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07150F">
+<title>Rapor Wrapped · Zidan Labs</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="config.js"></script>
+<style>
+  :root {
+    --bg-outer: #05110C;
+    --card-bg: #0B1F17;
+    --card-surface: rgba(255, 255, 255, 0.06);
+    --card-border: rgba(212, 240, 42, 0.22);
+    --ink: #F2F7EE;
+    --muted: #9FC0AD;
+    --lime: #D4F02A;
+    --lime-ink: #0B1F17;
+    --gold: #FFD166;
+    --silver: #DCE4EC;
+    --bronze: #F0A36E;
+    --mint: #5FE0A0;
+    --coral: #FF7B6B;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    background: var(--bg-outer);
+    color: var(--ink);
+    font-family: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+  }
+
+  /* Ambient desktop backdrop */
+  .backdrop {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(60vw 60vw at 15% 10%, rgba(212, 240, 42, 0.10), transparent 60%),
+      radial-gradient(50vw 50vw at 85% 90%, rgba(95, 224, 160, 0.12), transparent 60%),
+      linear-gradient(160deg, #040E0A 0%, #0A2017 100%);
+  }
+
+  .shell {
+    position: relative; z-index: 1;
+    width: 100%; height: 100dvh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0;
+  }
+
+  /* Story frame (9:16 on desktop, edge-to-edge on mobile) */
+  .stage {
+    position: relative;
+    width: 100%; height: 100dvh;
+    background: var(--card-bg);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    isolation: isolate;
+  }
+  @media (min-width: 540px) {
+    .shell { padding: 18px; gap: 16px; }
+    .stage {
+      width: min(430px, 100%);
+      height: min(840px, calc(100dvh - 36px));
+      border-radius: 28px;
+      border: 2px solid rgba(212, 240, 42, 0.28);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255,255,255,0.06) inset;
+    }
+  }
+
+  /* Dynamic slide background glow */
+  .stage-glow {
+    position: absolute; inset: -30%; z-index: 0; pointer-events: none;
+    transition: background 0.7s ease, transform 0.8s ease;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(212, 240, 42, 0.24), transparent 46%),
+      radial-gradient(circle at 82% 78%, rgba(45, 198, 128, 0.24), transparent 52%);
+  }
+  .stage[data-theme="gate"] .stage-glow {
+    background:
+      radial-gradient(circle at 50% 24%, rgba(212, 240, 42, 0.22), transparent 50%),
+      radial-gradient(circle at 80% 85%, rgba(255, 209, 102, 0.14), transparent 50%);
+  }
+  .stage[data-theme="intro"] .stage-glow {
+    background:
+      radial-gradient(circle at 18% 18%, rgba(212, 240, 42, 0.30), transparent 48%),
+      radial-gradient(circle at 85% 82%, rgba(24, 160, 102, 0.30), transparent 52%);
+  }
+  .stage[data-theme="score"] .stage-glow {
+    background:
+      radial-gradient(circle at 80% 18%, rgba(95, 224, 160, 0.30), transparent 48%),
+      radial-gradient(circle at 20% 82%, rgba(212, 240, 42, 0.22), transparent 52%);
+  }
+  .stage[data-theme="topmapel"] .stage-glow {
+    background:
+      radial-gradient(circle at 25% 22%, rgba(255, 209, 102, 0.26), transparent 48%),
+      radial-gradient(circle at 85% 78%, rgba(212, 240, 42, 0.22), transparent 50%);
+  }
+  .stage[data-theme="allmapel"] .stage-glow {
+    background:
+      radial-gradient(circle at 75% 15%, rgba(95, 224, 160, 0.22), transparent 45%),
+      radial-gradient(circle at 15% 85%, rgba(212, 240, 42, 0.16), transparent 48%);
+  }
+  .stage[data-theme="absen"] .stage-glow {
+    background:
+      radial-gradient(circle at 20% 25%, rgba(95, 224, 160, 0.28), transparent 50%),
+      radial-gradient(circle at 85% 75%, rgba(56, 189, 248, 0.20), transparent 50%);
+  }
+  .stage[data-theme="rank"] .stage-glow {
+    background:
+      radial-gradient(circle at 50% 24%, rgba(212, 240, 42, 0.34), transparent 52%),
+      radial-gradient(circle at 20% 80%, rgba(95, 224, 160, 0.24), transparent 50%);
+  }
+  .stage[data-theme="podium"] .stage-glow {
+    background:
+      radial-gradient(circle at 50% 18%, rgba(255, 209, 102, 0.36), transparent 52%),
+      radial-gradient(circle at 80% 84%, rgba(212, 240, 42, 0.22), transparent 50%);
+  }
+  .stage[data-theme="card"] .stage-glow {
+    background:
+      radial-gradient(circle at 15% 15%, rgba(212, 240, 42, 0.28), transparent 48%),
+      radial-gradient(circle at 85% 85%, rgba(255, 209, 102, 0.22), transparent 50%);
+  }
+
+  /* Subtle dot grid texture matching Zidan Labs */
+  .stage-dots {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(234, 242, 228, 0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  /* Confetti & Surprise Burst layers */
+  #confettiCanvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 40;
+  }
+  .rank-flash {
+    position: absolute; inset: 0; pointer-events: none; z-index: 35;
+    background: radial-gradient(circle at 50% 45%, rgba(255, 244, 150, 0.92), rgba(212, 240, 42, 0.45) 42%, transparent 72%);
+    opacity: 0;
+  }
+  .rank-shock {
+    position: absolute; left: 50%; top: 46%; width: 120px; height: 120px;
+    margin: -60px 0 0 -60px; border-radius: 50%;
+    border: 6px solid #D4F02A;
+    box-shadow: 0 0 36px rgba(212, 240, 42, 0.85), inset 0 0 24px rgba(255, 209, 102, 0.6);
+    pointer-events: none; z-index: 36;
+    opacity: 0; transform: scale(0.2);
+  }
+
+  /* Top HUD */
+  .hud {
+    position: relative; z-index: 20;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 8px;
+    display: flex; flex-direction: column; gap: 10px;
+    flex-shrink: 0;
+  }
+  .bars {
+    display: flex; gap: 5px; width: 100%;
+  }
+  .bars[hidden] { display: none; }
+  .bar-seg {
+    flex: 1; height: 3.5px; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.20);
+    overflow: hidden; cursor: pointer;
+  }
+  .bar-fill {
+    height: 100%; width: 0%; background: var(--lime); border-radius: 99px;
+    transition: width 0.35s cubic-bezier(.22,1,.36,1);
+  }
+  .bar-seg.done .bar-fill { width: 100%; }
+  .bar-seg.active .bar-fill { width: 100%; }
+
+  .hud-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .hud-brand {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-weight: 800; font-size: 0.88rem; letter-spacing: -0.02em;
+    color: var(--ink); text-decoration: none;
+  }
+  .hud-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: var(--lime);
+    box-shadow: 0 0 12px rgba(212, 240, 42, 0.7);
+  }
+  .hud-acts { display: flex; align-items: center; gap: 6px; }
+  .hud-btn {
+    background: rgba(255, 255, 255, 0.09); color: var(--ink);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 99px; padding: 6px 12px;
+    font: 700 0.78rem "Bricolage Grotesque", sans-serif;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    transition: background 0.18s ease, transform 0.15s ease;
+  }
+  .hud-btn:hover { background: rgba(255, 255, 255, 0.16); }
+  .hud-btn:active { transform: scale(0.96); }
+
+  /* Admin preview strip */
+  .preview-bar {
+    position: relative; z-index: 22;
+    margin: 0 16px 4px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(212, 240, 42, 0.12);
+    border: 1px solid rgba(212, 240, 42, 0.35);
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 0.76rem;
+  }
+  .preview-bar[hidden] { display: none; }
+  .preview-bar label { font-weight: 800; color: var(--lime); white-space: nowrap; }
+  .preview-bar select {
+    flex: 1; min-width: 140px;
+    background: #081A12; color: var(--ink);
+    border: 1px solid rgba(212, 240, 42, 0.35);
+    border-radius: 8px; padding: 5px 8px;
+    font: 600 0.78rem "Bricolage Grotesque", sans-serif;
+  }
+
+  /* Main slide canvas */
+  .viewport {
+    position: relative; z-index: 10;
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Tap zones (left/right edges) */
+  .tap-zone {
+    position: absolute; top: 0; bottom: 0; width: 22%; z-index: 12;
+    cursor: pointer;
+  }
+  .tap-left { left: 0; }
+  .tap-right { right: 0; }
+  .tap-zone[hidden] { display: none; }
+
+  .slide {
+    position: absolute; inset: 0;
+    padding: 12px 22px calc(18px + env(safe-area-inset-bottom, 0px));
+    display: flex; flex-direction: column; justify-content: center;
+    overflow-y: auto; scrollbar-width: none;
+  }
+  .slide::-webkit-scrollbar { display: none; }
+  .slide[hidden] { display: none; }
+
+  /* Typography & Badges */
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    width: fit-content;
+    padding: 5px 12px; border-radius: 99px;
+    background: rgba(212, 240, 42, 0.14);
+    border: 1px solid rgba(212, 240, 42, 0.36);
+    color: var(--lime);
+    font-size: 0.76rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .pill.gold { background: rgba(255, 209, 102, 0.16); border-color: rgba(255, 209, 102, 0.45); color: var(--gold); }
+  .pill.mint { background: rgba(95, 224, 160, 0.15); border-color: rgba(95, 224, 160, 0.40); color: var(--mint); }
+
+  .display {
+    font-weight: 800; line-height: 1.04; letter-spacing: -0.035em;
+    margin: 12px 0 10px;
+    font-size: clamp(2rem, 8.2vw, 2.75rem);
+  }
+  .display .hl { color: var(--lime); }
+  .display .gold { color: var(--gold); }
+  .hand {
+    font-family: "Caveat", cursive;
+    font-weight: 700; color: var(--lime);
+    font-size: 1.55rem; line-height: 1.15;
+  }
+  .sub {
+    color: var(--muted); font-size: 0.96rem; line-height: 1.5; margin: 0;
+  }
+
+  /* Glass / Neo-brutalist boxes */
+  .box {
+    background: var(--card-surface);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    padding: 16px;
+    backdrop-filter: blur(10px);
+  }
+  .box.lime-edge {
+    border-color: rgba(212, 240, 42, 0.42);
+    background: linear-gradient(155deg, rgba(212, 240, 42, 0.12), rgba(11, 31, 23, 0.72));
+  }
+
+  /* Primary / Ghost buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border-radius: 14px; padding: 13px 18px;
+    font: 800 0.96rem "Bricolage Grotesque", sans-serif;
+    cursor: pointer; border: 2px solid var(--lime);
+    background: var(--lime); color: var(--lime-ink);
+    box-shadow: 0 5px 0 #7E9611;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    text-decoration: none;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #7E9611; }
+  .btn.ghost {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--ink);
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+  }
+  .btn.ghost:active { box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
+  .btn.sm { padding: 9px 14px; font-size: 0.86rem; border-radius: 11px; }
+
+  /* Slide 0: Gate */
+  .gate-wrap {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    gap: 12px; height: 100%; justify-content: center;
+  }
+  .mascot-ring {
+    width: 126px; height: 126px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, #234E3A, #0D261B);
+    border: 3px solid var(--lime);
+    box-shadow: 0 0 0 8px rgba(212, 240, 42, 0.12), 0 18px 40px rgba(0,0,0,0.45);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .mascot-ring img { width: 104px; height: auto; object-fit: contain; user-select: none; }
+  .speech {
+    position: relative;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(212, 240, 42, 0.3);
+    border-radius: 16px; padding: 11px 15px;
+    font-size: 0.9rem; color: var(--ink); max-width: 310px;
+    min-height: 44px; display: flex; align-items: center; justify-content: center;
+  }
+  .gate-arena {
+    position: relative;
+    width: 100%; height: 168px;
+    margin-top: 4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 12px;
+  }
+  #btnGateNo {
+    position: relative; z-index: 5;
+    min-width: 150px;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+  #btnGateNo.dodging { position: absolute; }
+
+  /* Big numeric metrics */
+  .big-num {
+    font-size: clamp(3.6rem, 16vw, 5.2rem);
+    font-weight: 800; line-height: 0.95; letter-spacing: -0.05em;
+    color: var(--lime);
+    text-shadow: 0 10px 30px rgba(212, 240, 42, 0.22);
+    margin: 8px 0 6px;
+  }
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px; margin-top: 14px;
+  }
+  .stat-tile {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 14px; padding: 12px;
+  }
+  .stat-tile .v { font-size: 1.55rem; font-weight: 800; line-height: 1.05; color: var(--ink); }
+  .stat-tile .k { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+  /* Subject bars (Slide 3) */
+  .bar-list { display: flex; flex-direction: column; gap: 11px; margin-top: 14px; }
+  .mbar {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 14px; padding: 11px 13px;
+  }
+  .mbar-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 7px; }
+  .mbar-name { font-weight: 700; font-size: 0.92rem; }
+  .mbar-val { font-weight: 800; font-size: 1.15rem; color: var(--lime); }
+  .mbar-track { height: 8px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
+  .mbar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #5FE0A0, #D4F02A); width: 0%; }
+
+  /* Full 15 subjects list (Slide 4) */
+  .mapel-scroll {
+    position: relative; z-index: 16; /* above tap zones so scroll/touch works cleanly */
+    margin-top: 10px;
+    max-height: 54dvh;
+    overflow-y: auto;
+    display: flex; flex-direction: column; gap: 6px;
+    padding-right: 2px;
+  }
+  .mrow {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 11px; padding: 8px 12px;
+    font-size: 0.85rem;
+  }
+  .mrow.hi { border-color: rgba(212, 240, 42, 0.42); background: rgba(212, 240, 42, 0.10); }
+  .mrow-l { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .mrow-no { color: var(--muted); font-size: 0.74rem; font-weight: 700; width: 18px; flex-shrink: 0; }
+  .mrow-n { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mrow-r { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .mrow-tag { font-size: 0.68rem; font-weight: 800; padding: 2px 6px; border-radius: 99px; background: rgba(95,224,160,0.16); color: var(--mint); }
+  .mrow-v { font-weight: 800; font-size: 1rem; min-width: 26px; text-align: right; color: var(--ink); }
+  .mrow.hi .mrow-v { color: var(--lime); }
+
+  /* Attendance & Ekskul (Slide 5) */
+  .abs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .abs-box {
+    text-align: center; padding: 14px 8px; border-radius: 15px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .abs-box .n { font-size: 2rem; font-weight: 800; line-height: 1; }
+  .abs-box .l { font-size: 0.74rem; color: var(--muted); margin-top: 5px; font-weight: 600; }
+  .abs-box.zero .n { color: var(--mint); }
+  .abs-box.warn .n { color: var(--coral); }
+  .eks-list { display: flex; flex-direction: column; gap: 7px; margin-top: 12px; }
+  .eks-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 13px; border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    font-size: 0.88rem;
+  }
+  .eks-pred { font-size: 0.76rem; font-weight: 800; color: var(--lime); background: rgba(212,240,42,0.14); padding: 3px 9px; border-radius: 99px; }
+
+  /* Rank Countdown & Reveal (Slide 6) */
+  .rank-prep {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 10px; min-height: 360px;
+  }
+  .rank-prep[hidden], .rank-reveal[hidden] { display: none; }
+  .prep-ring {
+    width: 148px; height: 148px; border-radius: 50%;
+    border: 3px solid rgba(212, 240, 42, 0.55);
+    background: radial-gradient(circle, rgba(212, 240, 42, 0.18) 0%, rgba(11, 31, 23, 0.8) 72%);
+    box-shadow: 0 0 42px rgba(212, 240, 42, 0.28);
+    display: flex; align-items: center; justify-content: center;
+    margin: 8px 0;
+  }
+  .prep-count {
+    font-size: 4.8rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em;
+    color: var(--lime);
+    text-shadow: 0 8px 28px rgba(212, 240, 42, 0.45);
+  }
+  .rank-hero {
+    text-align: center; padding: 24px 16px 26px;
+    border-radius: 26px;
+    background: linear-gradient(160deg, rgba(212, 240, 42, 0.22), rgba(11, 31, 23, 0.82));
+    border: 2.5px solid rgba(212, 240, 42, 0.68);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48), 0 0 46px rgba(212, 240, 42, 0.22);
+  }
+  .rank-boom-tag {
+    display: inline-block; padding: 5px 14px; border-radius: 99px;
+    background: var(--lime); color: var(--lime-ink);
+    font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    box-shadow: 0 6px 20px rgba(212, 240, 42, 0.4);
+    margin-bottom: 10px;
+  }
+  .rank-num {
+    font-size: clamp(6.6rem, 31vw, 9rem);
+    font-weight: 800; line-height: 0.88; letter-spacing: -0.06em;
+    color: var(--lime);
+    margin: 6px 0 10px;
+    text-shadow: 0 6px 0 #5C720A, 0 18px 44px rgba(212, 240, 42, 0.45);
+  }
+  .rank-next-hint {
+    margin-top: 18px; text-align: center;
+    font-size: 0.84rem; color: var(--muted); font-weight: 600;
+  }
+
+  /* Dedicated Top 3 Stepped Podium (Slide 7) */
+  .podium-stage {
+    display: grid; grid-template-columns: 1fr 1.12fr 1fr;
+    align-items: end; gap: 8px;
+    margin: 14px 0 12px;
+    min-height: 224px;
+    padding-top: 22px;
+  }
+  .pod-col {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .pod-crown {
+    font-size: 1.55rem; line-height: 1; margin-bottom: 4px;
+    filter: drop-shadow(0 4px 12px rgba(255, 209, 102, 0.65));
+  }
+  .pod-short {
+    font-size: 0.78rem; font-weight: 800; line-height: 1.18;
+    color: var(--ink); margin-bottom: 8px;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .pod-block {
+    width: 100%; border-radius: 16px 16px 8px 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding-top: 12px; gap: 4px;
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    transform-origin: bottom center;
+  }
+  .pod-col.c1 .pod-block {
+    height: 142px;
+    background: linear-gradient(180deg, rgba(255, 209, 102, 0.34) 0%, rgba(255, 209, 102, 0.10) 100%);
+    border-color: rgba(255, 209, 102, 0.72);
+    box-shadow: 0 12px 30px rgba(255, 209, 102, 0.18);
+  }
+  .pod-col.c2 .pod-block {
+    height: 108px;
+    background: linear-gradient(180deg, rgba(220, 228, 236, 0.24) 0%, rgba(220, 228, 236, 0.06) 100%);
+    border-color: rgba(220, 228, 236, 0.50);
+  }
+  .pod-col.c3 .pod-block {
+    height: 84px;
+    background: linear-gradient(180deg, rgba(240, 163, 110, 0.26) 0%, rgba(240, 163, 110, 0.06) 100%);
+    border-color: rgba(240, 163, 110, 0.52);
+  }
+  .pod-big-rank {
+    font-size: 1.85rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em;
+  }
+  .pod-col.c1 .pod-big-rank { color: var(--gold); font-size: 2.2rem; }
+  .pod-col.c2 .pod-big-rank { color: var(--silver); }
+  .pod-col.c3 .pod-big-rank { color: var(--bronze); }
+  .pod-tier { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .podium {
+    display: flex; flex-direction: column; gap: 7px; margin-top: 6px;
+  }
+  .pod-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: 13px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .pod-row.me { border-color: var(--lime); background: rgba(212, 240, 42, 0.16); }
+  .pod-medal {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 0.82rem; color: #0B1F17;
+  }
+  .pod-1 .pod-medal { background: var(--gold); }
+  .pod-2 .pod-medal { background: var(--silver); }
+  .pod-3 .pod-medal { background: var(--bronze); }
+  .pod-name { font-weight: 700; font-size: 0.84rem; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pod-you { font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: var(--lime); color: var(--lime-ink); }
+
+  /* Summary Card & Actions (Slide 7) */
+  .final-card {
+    position: relative; overflow: hidden;
+    border-radius: 20px; padding: 18px;
+    background: linear-gradient(145deg, #133928 0%, #0A2016 70%, #173B1F 100%);
+    border: 2px solid var(--lime);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  }
+  .final-head { display: flex; align-items: center; gap: 12px; }
+  .final-ava {
+    width: 54px; height: 54px; border-radius: 50%;
+    border: 2px solid var(--lime); background: #0B1F17;
+    display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
+  }
+  .final-ava img { width: 46px; height: auto; }
+  .final-note {
+    margin-top: 12px; padding: 11px 13px; border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border-left: 3px solid var(--lime);
+    font-size: 0.82rem; line-height: 1.48; color: #E2EFE6;
+  }
+  .final-acts {
+    position: relative; z-index: 16;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px;
+  }
+  .final-acts .full { grid-column: 1 / -1; }
+
+  /* Bottom navigation footer */
+  .foot {
+    position: relative; z-index: 20;
+    padding: 8px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-shrink: 0;
+  }
+  .foot[hidden] { display: none; }
+  .foot-hint { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
+  /* Desktop side arrows */
+  .desk-nav {
+    display: none;
+  }
+  @media (min-width: 620px) {
+    .desk-nav {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 48px; height: 48px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--ink); font-size: 1.25rem; cursor: pointer;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+    .desk-nav:hover { background: rgba(212, 240, 42, 0.18); border-color: rgba(212, 240, 42, 0.45); color: var(--lime); }
+    .desk-nav:disabled { opacity: 0.25; cursor: default; }
+  }
+
+  /* Loading / Auth / Locked states */
+  .center-state {
+    position: relative; z-index: 16;
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 28px; gap: 12px;
+  }
+  .center-state[hidden] { display: none; }
+  .spin {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 3px solid rgba(212, 240, 42, 0.2);
+    border-top-color: var(--lime);
+    animation: sp 0.8s linear infinite;
+  }
+  @keyframes sp { to { transform: rotate(360deg); } }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+    background: var(--lime); color: var(--lime-ink);
+    padding: 10px 16px; border-radius: 99px; font-weight: 800; font-size: 0.85rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    opacity: 0; pointer-events: none; z-index: 60;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+
+<div class="shell">
+  <button class="desk-nav" id="deskPrev" type="button" aria-label="Slide sebelumnya" hidden>‹</button>
+
+  <main class="stage" id="stage" data-theme="gate">
+    <div class="stage-glow" aria-hidden="true"></div>
+    <div class="stage-dots" aria-hidden="true"></div>
+    <div class="rank-flash" id="rankFlash" aria-hidden="true"></div>
+    <div class="rank-shock" id="rankShock" aria-hidden="true"></div>
+    <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+    <!-- Top HUD -->
+    <header class="hud">
+      <div class="bars" id="bars" hidden></div>
+      <div class="hud-row">
+        <a class="hud-brand" href="index.html">
+          <span class="hud-dot"></span>
+          <span>Zidan Labs · Wrapped</span>
+        </a>
+        <div class="hud-acts">
+          <button class="hud-btn" id="btnSound" type="button" aria-label="Suara efek" title="Efek suara">🔊</button>
+          <a class="hud-btn" href="index.html">← Kembali</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Admin Preview Picker -->
+    <div class="preview-bar" id="previewBar" hidden>
+      <label for="previewSel">Pratinjau Guru:</label>
+      <select id="previewSel" aria-label="Pilih siswa untuk pratinjau"></select>
+    </div>
+
+    <!-- Loading state -->
+    <section class="center-state" id="stLoad">
+      <div class="spin"></div>
+      <div style="font-weight:700;font-size:1.05rem">Menyiapkan Rapor Wrapped kamu…</div>
+      <p class="sub">Mengambil data resmi dari server Zidan Labs.</p>
+    </section>
+
+    <!-- Login state (if opened directly without sessionStorage token) -->
+    <section class="center-state" id="stLogin" hidden>
+      <div class="mascot-ring"><img src="kak-zidan-avatar.webp" alt="Kak Zidane"></div>
+      <span class="pill">Rapor Wrapped · X DKV 4</span>
+      <h1 class="display" style="font-size:1.85rem;margin:4px 0">Masuk dulu pakai Google</h1>
+      <p class="sub">Biar sistem tahu ini rapor milik siapa dan nilai teman lain tetap terjaga privasinya.</p>
+      <div id="gBtn" style="margin-top:8px"></div>
+      <div id="loginErr" style="color:var(--coral);font-weight:700;font-size:.86rem"></div>
+      <a class="btn ghost sm" href="index.html" style="margin-top:6px">Buka lewat Beranda Zidan Labs</a>
+    </section>
+
+    <!-- Locked / Error state -->
+    <section class="center-state" id="stLock" hidden>
+      <div class="mascot-ring"><img src="kak-zidan-tanya.webp" alt="Kak Zidane"></div>
+      <span class="pill gold" id="lockPill">Belum Dibuka</span>
+      <h1 class="display" id="lockTitle" style="font-size:1.8rem;margin:4px 0">Segel masih dikunci</h1>
+      <p class="sub" id="lockMsg">Rapor Wrapped belum dibuka oleh Kak Zidane. Coba cek lagi nanti ya.</p>
+      <a class="btn" href="index.html" style="margin-top:10px">Kembali ke Beranda</a>
+    </section>
+
+    <!-- Story Viewport -->
+    <div class="viewport" id="viewport" hidden>
+      <div class="tap-zone tap-left" id="tapLeft" aria-label="Sebelumnya" hidden></div>
+      <div class="tap-zone tap-right" id="tapRight" aria-label="Berikutnya" hidden></div>
+
+      <!-- Slide 0: Gerbang Interogasi Kak Zidan (Tombol Kabur) -->
+      <article class="slide" data-slide="0" data-theme="gate">
+        <div class="gate-wrap">
+          <span class="pill">Segel Peringkat · X DKV 4</span>
+          <div class="mascot-ring" id="gateMascotBox">
+            <img id="gateMascot" src="kak-zidan-tanya.webp" alt="Kak Zidane">
+          </div>
+          <h1 class="display" style="font-size:1.72rem;margin:2px 0 0">
+            Kak Zidane <span class="hl">ganteng &amp; keren</span> kan?
+          </h1>
+          <div class="speech" id="gateSpeech">Jujur dulu sebelum segel Rapor Wrapped dibuka.</div>
+          <div class="gate-arena" id="gateArena">
+            <button class="btn" id="btnGateYes" type="button" style="width:100%;max-width:260px">Iya, paling keren!</button>
+            <button class="btn ghost sm" id="btnGateNo" type="button">Enggak</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Slide 1: Opening -->
+      <article class="slide" data-slide="1" data-theme="intro" hidden>
+        <span class="pill" id="s1Meta">Semester Ganjil 2026/2027</span>
+        <h1 class="display" id="s1Title">Hai, <span class="hl">Siswa</span>.</h1>
+        <p class="hand" id="s1Hand" style="margin:0 0 14px">Satu semester akhirnya beres juga.</p>
+        <div class="box lime-edge anim-up">
+          <div style="font-size:0.8rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em">Rapor Resmi</div>
+          <div style="font-size:1.18rem;font-weight:800;margin-top:4px" id="s1NamaFull">-</div>
+          <div style="font-size:0.88rem;color:var(--muted);margin-top:3px" id="s1KelasInfo">-</div>
+        </div>
+        <p class="sub anim-up" style="margin-top:16px">15 mata pelajaran sudah terekap. Tap kanan atau klik Lanjut untuk buka satu per satu hasil kerjamu semester ini.</p>
+      </article>
+
+      <!-- Slide 2: Rata-Rata & Total -->
+      <article class="slide" data-slide="2" data-theme="score" hidden>
+        <span class="pill mint">Performa Akademik</span>
+        <div style="font-weight:700;font-size:1.05rem;margin-top:12px;color:var(--muted)">Rata-rata gabungan 15 mapel kamu</div>
+        <div class="big-num" id="s2Rata">0.00</div>
+        <div class="pill gold" id="s2VsKelas" style="margin-bottom:8px">-</div>
+        <div class="stat-grid anim-up">
+          <div class="stat-tile">
+            <div class="v" id="s2Total">0</div>
+            <div class="k">Total skor rapor</div>
+          </div>
+          <div class="stat-tile">
+            <div class="v" id="s2KelasRata">0</div>
+            <div class="k">Rata-rata X DKV 4</div>
+          </div>
+          <div class="stat-tile">
+            <div class="v" id="s2Atas90">0</div>
+            <div class="k">Mapel nilai ≥ 90</div>
+          </div>
+          <div class="stat-tile">
+            <div class="v" id="s2AtasKelas">0/15</div>
+            <div class="k">Di atas rata kelas</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Slide 3: Top 3 Mapel Pribadi -->
+      <article class="slide" data-slide="3" data-theme="topmapel" hidden>
+        <span class="pill gold">Mapel Andalanmu</span>
+        <h2 class="display" style="font-size:1.85rem">Paling bersinar di <span class="gold" id="s3BestName">-</span></h2>
+        <p class="sub" id="s3BestSub">Ini 3 mata pelajaran dengan nilai tertinggi di rapormu.</p>
+        <div class="bar-list" id="s3Bars"></div>
+        <div class="box anim-up" id="s3FokusBox" style="margin-top:14px;padding:12px 14px">
+          <div style="font-size:0.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em">Target Upgrade Semester Genap</div>
+          <div style="font-size:0.9rem;font-weight:700;margin-top:3px" id="s3FokusTxt">-</div>
+        </div>
+      </article>
+
+      <!-- Slide 4: Rekap 15 Mapel Pribadi -->
+      <article class="slide" data-slide="4" data-theme="allmapel" style="justify-content:flex-start;padding-top:4px" hidden>
+        <span class="pill">Rincian Pribadi</span>
+        <h2 class="display" style="font-size:1.5rem;margin:8px 0 4px">Semua 15 Nilai Rapor Kamu</h2>
+        <p class="sub" style="font-size:.82rem">Hanya kamu yang bisa melihat daftar ini. Gulir ke bawah untuk cek semua mapel.</p>
+        <div class="mapel-scroll" id="s4List"></div>
+      </article>
+
+      <!-- Slide 5: Kehadiran & Ekskul -->
+      <article class="slide" data-slide="5" data-theme="absen" hidden>
+        <span class="pill mint">Kehadiran &amp; Ekskul</span>
+        <h2 class="display" style="font-size:1.8rem" id="s5Head">Jejakmu di kelas</h2>
+        <p class="sub" id="s5Sub">-</p>
+        <div class="abs-grid anim-up" id="s5AbsGrid"></div>
+        <div style="margin-top:16px;font-size:0.78rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.05em">Ekstrakurikuler</div>
+        <div class="eks-list anim-up" id="s5Eks"></div>
+      </article>
+
+      <!-- Slide 6: Aba-aba 1, 2, 3 -> Reveal Peringkat Pribadi -->
+      <article class="slide" data-slide="6" data-theme="rank" hidden>
+        <div class="rank-prep" id="s6Prep">
+          <span class="pill gold">Momen Penentuan</span>
+          <h2 class="display" id="s6PrepHead" style="font-size:1.75rem;margin:4px 0 0">Siap-siap lihat peringkatmu…</h2>
+          <div class="prep-ring" id="s6PrepRing">
+            <div class="prep-count" id="s6PrepNum">•</div>
+          </div>
+          <p class="sub" id="s6PrepSub">Tarik napas dulu, jangan kedip!</p>
+        </div>
+
+        <div class="rank-reveal" id="s6Reveal" hidden>
+          <span class="pill gold" id="s6Badge">Peringkat Kelas</span>
+          <div class="rank-hero" id="s6Hero" style="margin-top:10px">
+            <div class="rank-boom-tag" id="s6BoomTag">TA-DA! INI PERINGKATMU!</div>
+            <div style="font-size:0.86rem;color:var(--muted);font-weight:700" id="s6Label">Posisi kamu di X DKV 4</div>
+            <div class="rank-num" id="s6Rank">#--</div>
+            <div style="font-size:0.98rem;font-weight:800;margin-top:2px" id="s6Of">dari 34 siswa</div>
+            <div style="font-size:0.86rem;color:var(--lime);margin-top:10px;font-weight:700" id="s6Gap"></div>
+          </div>
+          <div class="rank-next-hint">Penasaran siapa 3 besar di kelas? Lanjut ke slide berikutnya →</div>
+        </div>
+      </article>
+
+      <!-- Slide 7: Dedicated Podium Top 3 Teratas -->
+      <article class="slide" data-slide="7" data-theme="podium" hidden>
+        <span class="pill gold">Papan Apresiasi · X DKV 4</span>
+        <h2 class="display" style="font-size:1.75rem;margin:8px 0 4px">Top 3 Teratas <span class="gold">X DKV 4</span></h2>
+        <p class="sub" style="font-size:.84rem">Selamat buat 3 besar semester ganjil. Nilai teman tetap privat.</p>
+        <div class="podium-stage" id="s7PodiumStage"></div>
+        <div class="podium anim-up" id="s7PodiumList"></div>
+      </article>
+
+      <!-- Slide 8: Persona, Catatan Wali Kelas & Share Card -->
+      <article class="slide" data-slide="8" data-theme="card" style="justify-content:flex-start;padding-top:4px" hidden>
+        <div class="final-card anim-up">
+          <div class="final-head">
+            <div class="final-ava"><img src="kak-zidan-klik.webp" alt="Kak Zidane"></div>
+            <div style="min-width:0">
+              <span class="pill" id="s7Badge" style="font-size:.68rem;padding:3px 9px">-</span>
+              <div style="font-weight:800;font-size:1.18rem;line-height:1.15;margin-top:5px" id="s7Persona">-</div>
+            </div>
+          </div>
+          <p class="sub" style="margin-top:9px;font-size:.86rem;color:#D6E8DC" id="s7Tagline">-</p>
+          <div style="display:flex;gap:14px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.12)">
+            <div>
+              <div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;font-weight:700">Peringkat</div>
+              <div style="font-size:1.35rem;font-weight:800;color:var(--lime)" id="s7Rank">#-</div>
+            </div>
+            <div>
+              <div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;font-weight:700">Rata-rata</div>
+              <div style="font-size:1.35rem;font-weight:800" id="s7Rata">-</div>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;font-weight:700">Mapel Tertinggi</div>
+              <div style="font-size:.92rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px;color:var(--gold)" id="s7TopM">-</div>
+            </div>
+          </div>
+          <div class="final-note">
+            <div style="font-size:.7rem;color:var(--lime);font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Catatan Wali Kelas</div>
+            <div id="s7Catatan">-</div>
+            <div class="hand" style="font-size:1.25rem;margin-top:6px;text-align:right">— Kak Zidane</div>
+          </div>
+        </div>
+        <div class="final-acts anim-up">
+          <button class="btn full" id="btnShareStory" type="button">Bagikan ke IG / WA Story</button>
+          <button class="btn ghost sm" id="btnSavePng" type="button">Simpan PNG</button>
+          <button class="btn ghost sm" id="btnReplay" type="button">Putar Ulang</button>
+        </div>
+      </article>
+    </div>
+
+    <!-- Bottom Footer Nav -->
+    <footer class="foot" id="foot" hidden>
+      <button class="hud-btn" id="btnPrev" type="button">‹ Kembali</button>
+      <span class="foot-hint" id="footHint">1 / 8</span>
+      <button class="btn sm" id="btnNext" type="button" style="box-shadow:none;padding:8px 16px">Lanjut ›</button>
+    </footer>
+  </main>
+
+  <button class="desk-nav" id="deskNext" type="button" aria-label="Slide berikutnya" hidden>›</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<audio id="bgm" src="wrapped-bgm.mp3" preload="auto" loop></audio>
+
+<script>
+(() => {
+  'use strict';
+  const CFG = window.APP_CONFIG || {};
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt2 = n => Number(n || 0).toFixed(2).replace('.', ',');
+
+  let token = null;
+  try { token = sessionStorage.getItem('tok'); } catch (e) {}
+
+  let wrappedData = null;
+  let curSlide = 0; // 0 = gate, 1..8 = wrapped slides
+  const TOTAL_STORY = 8;
+  let gateUnlocked = false;
+  let dodgeCount = 0;
+  let lastDodgeAt = 0;
+  let soundOn = true;
+  let audioCtx = null;
+
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  /* ---- Procedural Web Audio SFX (zero external audio files) ---- */
+  function ensureAudio() {
+    if (!soundOn) return null;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function beep(freq, dur, type, vol, delay) {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime + (delay || 0);
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.08, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.14));
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + (dur || 0.14) + 0.02);
+  }
+  let noiseBuf = null;
+  function getNoiseBuffer(ctx) {
+    if (noiseBuf && noiseBuf.sampleRate === ctx.sampleRate) return noiseBuf;
+    const len = Math.floor(ctx.sampleRate * 1.5);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+    noiseBuf = buf;
+    return buf;
+  }
+  function sfxKick(vol, startFreq, delay) {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime + (delay || 0);
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(startFreq || 135, t);
+    o.frequency.exponentialRampToValueAtTime(38, t + 0.16);
+    g.gain.setValueAtTime(vol || 0.34, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + 0.24);
+  }
+  function sfxSnare(vol, delay) {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime + (delay || 0);
+    // Snare noise wire
+    const src = ctx.createBufferSource();
+    src.buffer = getNoiseBuffer(ctx);
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'bandpass'; flt.frequency.setValueAtTime(2100, t); flt.Q.setValueAtTime(0.9, t);
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(vol || 0.16, t);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+    src.connect(flt); flt.connect(ng); ng.connect(ctx.destination);
+    src.start(t); src.stop(t + 0.12);
+    // Snare body shell
+    const o = ctx.createOscillator();
+    const og = ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(195, t);
+    o.frequency.exponentialRampToValueAtTime(115, t + 0.07);
+    og.gain.setValueAtTime((vol || 0.16) * 0.65, t);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+    o.connect(og); og.connect(ctx.destination);
+    o.start(t); o.stop(t + 0.09);
+  }
+  function sfxCymbalSurprise() {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime;
+    // Deep boom + snare slam
+    sfxKick(0.42, 155, 0);
+    sfxSnare(0.24, 0);
+    // Crash cymbal wash
+    const src = ctx.createBufferSource();
+    src.buffer = getNoiseBuffer(ctx);
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.setValueAtTime(3400, t);
+    const cg = ctx.createGain();
+    cg.gain.setValueAtTime(0.24, t);
+    cg.gain.exponentialRampToValueAtTime(0.0001, t + 1.25);
+    src.connect(hp); hp.connect(cg); cg.connect(ctx.destination);
+    src.start(t); src.stop(t + 1.3);
+    // Sparkling surprise victory chord
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      beep(f, 0.42, i < 3 ? 'triangle' : 'sine', 0.10, i * 0.055);
+    });
+  }
+  function startDrumrollSchedule(totalMs) {
+    // Accelerating snare drumroll with crescendo right into the reveal
+    let elapsed = 0;
+    let step = 0;
+    while (elapsed < totalMs) {
+      const progress = elapsed / totalMs;
+      const interval = Math.round(135 - progress * 82); // 135ms -> 53ms rapid roll!
+      const vol = 0.06 + progress * 0.15;
+      const at = elapsed;
+      rankTimeouts.push(setTimeout(() => {
+        if (curSlide !== 6 && curSlide !== 7) return;
+        sfxSnare(vol, 0);
+      }, at));
+      elapsed += interval;
+      step++;
+    }
+  }
+  function sfxDodge() { beep(320, 0.07, 'triangle', 0.07, 0); beep(470, 0.08, 'triangle', 0.06, 0.05); }
+  function sfxTap() { beep(520, 0.06, 'sine', 0.05, 0); }
+  function sfxTick() { sfxSnare(0.14, 0); }
+  function sfxUnlock() {
+    beep(523.25, 0.12, 'triangle', 0.09, 0);
+    beep(659.25, 0.12, 'triangle', 0.09, 0.09);
+    beep(783.99, 0.16, 'triangle', 0.10, 0.18);
+    beep(1046.5, 0.30, 'sine', 0.11, 0.27);
+  }
+  function sfxFanfare() {
+    sfxCymbalSurprise();
+  }
+
+  /* ---- Background Music (Different Heaven - Safe And Sound NCS) + Auto-Ducking ---- */
+  const bgm = $('bgm');
+  let bgmStarted = false;
+  let bgmFadeRaf = null;
+  function fadeBgm(target, durMs) {
+    if (!bgm) return;
+    cancelAnimationFrame(bgmFadeRaf);
+    const dest = soundOn ? Math.max(0, Math.min(1, target)) : 0;
+    let startVol = 0;
+    try { startVol = bgm.volume; } catch (e) { return; }
+    if (!durMs || durMs <= 0) { try { bgm.volume = dest; } catch (e) {} return; }
+    const t0 = performance.now();
+    function step(now) {
+      const p = Math.min(1, (now - t0) / durMs);
+      try { bgm.volume = startVol + (dest - startVol) * p; } catch (e) { return; }
+      if (p < 1) bgmFadeRaf = requestAnimationFrame(step);
+    }
+    bgmFadeRaf = requestAnimationFrame(step);
+  }
+  function startBgm() {
+    if (!bgm || !soundOn) return;
+    try {
+      if (!bgmStarted) {
+        bgm.currentTime = 0;
+        bgm.volume = 0.02;
+        bgmStarted = true;
+      }
+      bgm.muted = false;
+      const p = bgm.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+      fadeBgm(0.42, 700);
+    } catch (e) {}
+  }
+
+  $('btnSound').onclick = () => {
+    soundOn = !soundOn;
+    $('btnSound').textContent = soundOn ? '🔊' : '🔇';
+    if (bgm) {
+      if (!soundOn) {
+        bgm.muted = true;
+        try { bgm.pause(); } catch (e) {}
+      } else {
+        bgm.muted = false;
+        if (gateUnlocked) startBgm();
+      }
+    }
+    if (soundOn) sfxTap();
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (!bgm || !bgmStarted) return;
+    if (document.hidden) {
+      try { bgm.pause(); } catch (e) {}
+    } else if (soundOn && gateUnlocked) {
+      try { const p = bgm.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+    }
+  });
+
+  /* ---- Confetti burst & Dual-corner surprise cannon ---- */
+  function fireConfetti(count, cannon) {
+    const cv = $('confettiCanvas');
+    const rect = $('stage').getBoundingClientRect();
+    cv.width = rect.width * devicePixelRatio;
+    cv.height = rect.height * devicePixelRatio;
+    const ctx = cv.getContext('2d');
+    ctx.scale(devicePixelRatio, devicePixelRatio);
+    const colors = ['#D4F02A', '#FFD166', '#5FE0A0', '#FFFFFF', '#FF7B6B', '#38BDF8'];
+    const total = count || 85;
+    const parts = Array.from({ length: total }, (_, idx) => {
+      if (cannon && idx % 3 !== 0) {
+        const left = idx % 3 === 1;
+        return {
+          x: left ? 8 : rect.width - 8,
+          y: rect.height * 0.72,
+          vx: (left ? 1 : -1) * (4.5 + Math.random() * 8.5),
+          vy: -10 - Math.random() * 9,
+          g: 0.24 + Math.random() * 0.08,
+          w: 7 + Math.random() * 7,
+          h: 5 + Math.random() * 5,
+          r: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.28,
+          c: colors[Math.floor(Math.random() * colors.length)],
+          a: 1
+        };
+      }
+      return {
+        x: rect.width * (0.18 + Math.random() * 0.64),
+        y: rect.height * 0.32,
+        vx: (Math.random() - 0.5) * 11,
+        vy: -5 - Math.random() * 8.5,
+        g: 0.22 + Math.random() * 0.08,
+        w: 7 + Math.random() * 6,
+        h: 4 + Math.random() * 5,
+        r: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.25,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        a: 1
+      };
+    });
+    let frame = 0;
+    function tick() {
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      let alive = false;
+      for (const p of parts) {
+        p.x += p.vx; p.y += p.vy; p.vy += p.g; p.r += p.vr;
+        if (frame > 65) p.a -= 0.022;
+        if (p.a > 0 && p.y < rect.height + 24) {
+          alive = true;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.a);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.r);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+      }
+      frame++;
+      if (alive && frame < 160) requestAnimationFrame(tick);
+      else ctx.clearRect(0, 0, rect.width, rect.height);
+    }
+    requestAnimationFrame(tick);
+  }
+  function triggerSurpriseBurst() {
+    if (window.gsap) {
+      gsap.fromTo($('rankFlash'), { opacity: 0.95 }, { opacity: 0, duration: 0.65, ease: 'power2.out' });
+      gsap.fromTo($('rankShock'), { scale: 0.2, opacity: 1 }, { scale: 6.2, opacity: 0, duration: 0.72, ease: 'power2.out' });
+      gsap.fromTo($('stage'), { x: -7 }, { x: 0, duration: 0.36, ease: 'elastic.out(1.4, 0.25)' });
+    }
+  }
+
+  /* ---- API helper ---- */
+  async function api(action, data) {
+    const res = await fetch(CFG.API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, token, ...(data || {}) })
+    });
+    const j = await res.json();
+    if (!j.ok) {
+      const err = new Error(j.error || 'gagal');
+      err.code = j.error || '';
+      throw err;
+    }
+    return j;
+  }
+
+  function showState(id) {
+    ['stLoad', 'stLogin', 'stLock', 'viewport'].forEach(k => $(k).hidden = k !== id);
+    const inStory = id === 'viewport';
+    $('bars').hidden = !inStory || curSlide === 0;
+    $('foot').hidden = !inStory || curSlide === 0;
+    $('deskPrev').hidden = !inStory || curSlide === 0;
+    $('deskNext').hidden = !inStory || curSlide === 0;
+  }
+
+  /* ---- Build progress bars ---- */
+  function initBars() {
+    $('bars').innerHTML = Array.from({ length: TOTAL_STORY }, (_, i) =>
+      `<div class="bar-seg" data-b="${i + 1}"><div class="bar-fill"></div></div>`
+    ).join('');
+    $('bars').onclick = e => {
+      const seg = e.target.closest('.bar-seg');
+      if (seg && gateUnlocked) goSlide(Number(seg.dataset.b));
+    };
+  }
+
+  /* ---- Populate slides from server data ---- */
+  function hydrate(d) {
+    wrappedData = d;
+    const s = d.siswa, m = d.meta;
+
+    // Preview bar for admin only
+    if (m.isPreview && d.previewList && d.previewList.length) {
+      $('previewBar').hidden = false;
+      const sel = $('previewSel');
+      if (!sel.options.length) {
+        sel.innerHTML = d.previewList.map(x =>
+          `<option value="${esc(x.nis)}">#${x.rank} · ${esc(x.nama)} (${fmt2(x.rata)})</option>`
+        ).join('');
+        sel.onchange = () => loadWrapped(sel.value, true);
+      }
+      sel.value = s.nis;
+    } else {
+      $('previewBar').hidden = true;
+    }
+
+    // Slide 1
+    $('s1Meta').textContent = `${m.subjudul} · ${m.kelas}`;
+    $('s1Title').innerHTML = `Hai, <span class="hl">${esc(s.namaDepan)}</span>.`;
+    $('s1NamaFull').textContent = s.nama;
+    $('s1KelasInfo').textContent = `${m.sekolah} · ${s.kelas} · NIS ${s.nis}`;
+
+    // Slide 2
+    const diff = Math.round((s.rata - m.rataKelas) * 100) / 100;
+    $('s2VsKelas').textContent = diff >= 0
+      ? `+${fmt2(diff)} di atas rata-rata kelas`
+      : `Selisih ${fmt2(Math.abs(diff))} dari rata-rata kelas`;
+    $('s2Total').textContent = s.total.toLocaleString('id-ID');
+    $('s2KelasRata').textContent = fmt2(m.rataKelas);
+    $('s2Atas90').textContent = s.mapelDiAtas90 + ' mapel';
+    $('s2AtasKelas').textContent = `${s.mapelDiAtasRataKelas} / ${s.jumlahMapel}`;
+
+    // Slide 3: Top 3 Mapel Pribadi
+    const best = s.top3Mapel[0] || { singkat: '-', nilai: 0 };
+    $('s3BestName').textContent = best.singkat;
+    $('s3BestSub').textContent = s.mapelTertinggi.length > 1
+      ? `Kamu cetak skor tertinggi ${best.nilai} di ${s.mapelTertinggi.length} mapel sekaligus.`
+      : `Skor tertinggimu tembus ${best.nilai}. Ini 3 mapel paling kuat di rapormu:`;
+    $('s3Bars').innerHTML = s.top3Mapel.map((x, idx) => `
+      <div class="mbar anim-up">
+        <div class="mbar-top">
+          <span class="mbar-name">${idx + 1}. ${esc(x.singkat)}</span>
+          <span class="mbar-val">${x.nilai}</span>
+        </div>
+        <div class="mbar-track"><div class="mbar-fill" data-pct="${Math.min(100, Math.max(10, x.nilai))}"></div></div>
+      </div>
+    `).join('');
+    if (s.mapelFokus) {
+      $('s3FokusTxt').textContent = `${s.mapelFokus.singkat} (${s.mapelFokus.nilai}) — sedikit dorongan di semester genap bakal naikin rata-rata kamu cepat.`;
+    }
+
+    // Slide 4: All 15 Mapel Pribadi
+    $('s4List').innerHTML = s.mapel.map(x => {
+      const hi = x.nilai >= 90;
+      const above = x.nilai > x.rataKelas;
+      return `<div class="mrow${hi ? ' hi' : ''}">
+        <div class="mrow-l"><span class="mrow-no">${x.no}.</span><span class="mrow-n" title="${esc(x.mapel)}">${esc(x.singkat)}</span></div>
+        <div class="mrow-r">${above ? '<span class="mrow-tag">▲ kelas</span>' : ''}<span class="mrow-v">${x.nilai}</span></div>
+      </div>`;
+    }).join('');
+
+    // Slide 5: Kehadiran & Ekskul
+    const abs = s.absen;
+    const totalAbs = abs.sakit + abs.izin + abs.alpa;
+    if (totalAbs === 0) {
+      $('s5Head').innerHTML = `Kehadiran <span class="hl">100% Full!</span>`;
+      $('s5Sub').textContent = '0 sakit, 0 izin, 0 alpa. Kursi kelasmu tidak pernah kosong satu hari pun.';
+    } else if (abs.alpa === 0) {
+      $('s5Head').innerHTML = `Mantap, <span class="hl">Zero Alpa!</span>`;
+      $('s5Sub').textContent = 'Nol tanpa keterangan sepanjang semester ganjil. Pertahankan disiplinmu.';
+    } else {
+      $('s5Head').innerHTML = `Catatan <span class="gold">Kehadiranmu</span>`;
+      $('s5Sub').textContent = 'Semester depan kita tekan angka alpa bareng-bareng biar makin maksimal.';
+    }
+    $('s5AbsGrid').innerHTML = `
+      <div class="abs-box${abs.sakit === 0 ? ' zero' : ''}"><div class="n">${abs.sakit}</div><div class="l">Sakit (hari)</div></div>
+      <div class="abs-box${abs.izin === 0 ? ' zero' : ''}"><div class="n">${abs.izin}</div><div class="l">Izin (hari)</div></div>
+      <div class="abs-box${abs.alpa === 0 ? ' zero' : ' warn'}"><div class="n">${abs.alpa}</div><div class="l">Alpa (hari)</div></div>
+    `;
+    $('s5Eks').innerHTML = (s.ekskul || []).map(e =>
+      `<div class="eks-item"><strong>${esc(e.nama)}</strong><span class="eks-pred">${esc(e.ket)}</span></div>`
+    ).join('') || '<div class="eks-item"><span class="sub">Tidak ada data ekskul</span></div>';
+
+    // Slide 6: Rank pribadi (#1-#20 tampil angka peringkat; #21-#34 tampil rata-rata + Target Top 20)
+    const showRank = s.tampilRank !== false && s.rank <= 20;
+    $('s6Badge').textContent = s.persentilLabel;
+    if (showRank) {
+      $('s6BoomTag').textContent = s.rank === 1
+        ? 'SURPRISE! KAMU JUARA #1!'
+        : s.rank <= 3
+          ? 'SURPRISE! KAMU MASUK TOP 3!'
+          : s.rank <= 10
+            ? 'TA-DA! MASUK TOP 10 KELAS!'
+            : 'TA-DA! MASUK TOP 20 KELAS!';
+      $('s6Label').textContent = `Posisi kamu di ${m.kelas}`;
+      $('s6Of').textContent = `dari ${m.totalSiswa} siswa ${m.kelas}` + (s.seriDengan > 0 ? ` · seri dengan ${s.seriDengan} teman` : '');
+      if (s.rank === 1) {
+        $('s6Gap').textContent = 'Kamu di puncak klasemen X DKV 4!';
+      } else if (s.bedaKeAtas) {
+        $('s6Gap').textContent = `Cuma selisih ${s.bedaKeAtas.selisihTotal} poin total untuk salip peringkat #${s.bedaKeAtas.rankTujuan}`;
+      } else {
+        $('s6Gap').textContent = '';
+      }
+    } else {
+      $('s6BoomTag').textContent = 'JALUR MENUJU TOP 20!';
+      $('s6Label').textContent = `Rata-rata rapor kamu di ${m.kelas}`;
+      $('s6Of').textContent = `Total skor ${s.total.toLocaleString('id-ID')} dari ${s.jumlahMapel} mapel`;
+      $('s6Gap').textContent = s.selisihKeTop20
+        ? `Cuma butuh +${s.selisihKeTop20} poin total buat tembus Top 20 di semester genap!`
+        : 'Terus gas di semester genap buat tembus Top 20!';
+    }
+
+    // Slide 7: Dedicated Top 3 Stepped Podium (visual 2 - 1 - 3 + list nama lengkap)
+    const top3 = d.top3 || [];
+    const p1 = top3.find(x => x.rank === 1) || top3[0];
+    const p2 = top3.find(x => x.rank === 2) || top3[1];
+    const p3 = top3.find(x => x.rank === 3) || top3[2];
+    const shortNama = n => {
+      const parts = String(n || '').trim().split(/\s+/);
+      return parts.length > 1 ? parts[0] + ' ' + parts[1] : (parts[0] || '-');
+    };
+    const colHtml = (p, cls, tier, crown) => p ? `
+      <div class="pod-col ${cls}">
+        ${crown ? '<div class="pod-crown">👑</div>' : ''}
+        <div class="pod-short">${esc(shortNama(p.nama))}</div>
+        <div class="pod-block">
+          <div class="pod-big-rank">#${p.rank}</div>
+          <div class="pod-tier">${tier}</div>
+        </div>
+      </div>` : '<div></div>';
+    $('s7PodiumStage').innerHTML =
+      colHtml(p2, 'c2', 'Juara 2', false) +
+      colHtml(p1, 'c1', 'Juara 1', true) +
+      colHtml(p3, 'c3', 'Juara 3', false);
+    $('s7PodiumList').innerHTML = top3.map(p => `
+      <div class="pod-row pod-${p.rank}${p.isMe ? ' me' : ''}">
+        <div class="pod-medal">#${p.rank}</div>
+        <div class="pod-name">${esc(p.nama)}</div>
+        ${p.isMe ? '<span class="pod-you">KAMU</span>' : ''}
+      </div>
+    `).join('');
+
+    // Slide 8: Persona + Note
+    $('s7Badge').textContent = s.persona.badge;
+    $('s7Persona').textContent = s.persona.julukan;
+    $('s7Tagline').textContent = s.persona.tagline;
+    $('s7Rank').textContent = showRank ? `#${s.rank}/${m.totalSiswa}` : 'TOP 20 NEXT';
+    $('s7Rata').textContent = fmt2(s.rata);
+    $('s7TopM').textContent = `${best.singkat} (${best.nilai})`;
+    $('s7Catatan').textContent = s.catatan;
+  }
+
+  /* ---- Slide navigation & GSAP animations ---- */
+  function goSlide(idx) {
+    if (idx < 0 || idx > TOTAL_STORY) return;
+    if (idx > 0 && !gateUnlocked) return;
+    curSlide = idx;
+
+    const slides = document.querySelectorAll('.slide');
+    let activeEl = null;
+    slides.forEach(el => {
+      const n = Number(el.dataset.slide);
+      el.hidden = n !== idx;
+      if (n === idx) activeEl = el;
+    });
+    if (!activeEl) return;
+
+    $('stage').dataset.theme = activeEl.dataset.theme || 'intro';
+    const isGate = idx === 0;
+    $('bars').hidden = isGate;
+    $('foot').hidden = isGate;
+    $('tapLeft').hidden = isGate;
+    $('tapRight').hidden = isGate;
+    $('deskPrev').hidden = isGate;
+    $('deskNext').hidden = isGate;
+
+    if (!isGate) {
+      document.querySelectorAll('.bar-seg').forEach(seg => {
+        const bn = Number(seg.dataset.b);
+        seg.classList.toggle('done', bn < idx);
+        seg.classList.toggle('active', bn === idx);
+      });
+      $('footHint').textContent = `${idx} / ${TOTAL_STORY}`;
+      $('btnPrev').disabled = idx <= 1;
+      $('deskPrev').disabled = idx <= 1;
+      $('btnNext').textContent = idx === TOTAL_STORY ? 'Selesai ✓' : 'Lanjut ›';
+      $('deskNext').disabled = idx >= TOTAL_STORY;
+    }
+
+    // Animate slide entrance with GSAP
+    if (window.gsap) {
+      gsap.killTweensOf(activeEl.querySelectorAll('*'));
+      gsap.fromTo(activeEl, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.42, ease: 'power3.out' });
+      const ups = activeEl.querySelectorAll('.anim-up, .pill, .display, .hand, .sub');
+      gsap.fromTo(ups, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.48, stagger: 0.06, ease: 'power3.out' });
+    }
+
+    // Slide-specific kinetic effects
+    if (idx === 2 && wrappedData) {
+      const obj = { v: 0 };
+      const target = wrappedData.siswa.rata;
+      if (window.gsap) {
+        gsap.to(obj, {
+          v: target, duration: 1.15, ease: 'power2.out',
+          onUpdate: () => { $('s2Rata').textContent = fmt2(obj.v); }
+        });
+      } else {
+        $('s2Rata').textContent = fmt2(target);
+      }
+    }
+
+    if (idx === 3) {
+      activeEl.querySelectorAll('.mbar-fill').forEach((bar, i) => {
+        const pct = bar.dataset.pct + '%';
+        if (window.gsap) {
+          gsap.fromTo(bar, { width: '0%' }, { width: pct, duration: 0.9, delay: 0.18 + i * 0.12, ease: 'power3.out' });
+        } else {
+          bar.style.width = pct;
+        }
+      });
+    }
+
+    clearRankTimers();
+    if (idx === 6 && wrappedData) {
+      runRankCountdownAndReveal(wrappedData.siswa, wrappedData.meta.totalSiswa);
+    } else if (idx === 7 && wrappedData) {
+      runPodiumReveal();
+    } else if (idx >= 1 && bgmStarted) {
+      fadeBgm(0.42, 400);
+    }
+  }
+
+  let rankTimer = null;
+  let rankTimeouts = [];
+  function clearRankTimers() {
+    clearInterval(rankTimer);
+    rankTimeouts.forEach(t => clearTimeout(t));
+    rankTimeouts = [];
+  }
+
+  function runRankCountdownAndReveal(siswa, total) {
+    clearRankTimers();
+    const showRank = siswa.tampilRank !== false && siswa.rank <= 20;
+    const finalRank = siswa.rank;
+    const prep = $('s6Prep');
+    const rev = $('s6Reveal');
+    const numEl = $('s6PrepNum');
+    const headEl = $('s6PrepHead');
+    const subEl = $('s6PrepSub');
+    const ringEl = $('s6PrepRing');
+
+    prep.hidden = false;
+    rev.hidden = true;
+    headEl.textContent = showRank ? 'Siap-siap lihat peringkatmu…' : 'Siap-siap lihat capaianmu…';
+    subEl.textContent = 'Tarik napas dulu, dengerin drumroll-nya!';
+    numEl.textContent = '•••';
+
+    // Auto-duck BGM during 1-2-3 drumroll so snare & kicks cut through cleanly
+    fadeBgm(0.09, 450);
+
+    // Start building snare drumroll from 350ms right up to the reveal at 3250ms
+    rankTimeouts.push(setTimeout(() => {
+      if (curSlide === 6) startDrumrollSchedule(2900);
+    }, 350));
+
+    const beats = [
+      { ms: 650, txt: '1', sub: 'Satu…', freq: 440, color: '#D4F02A' },
+      { ms: 1350, txt: '2', sub: 'Dua…', freq: 554.37, color: '#FFD166' },
+      { ms: 2050, txt: '3', sub: 'Tiga! Siap-siap…', freq: 659.25, color: '#D4F02A' }
+    ];
+
+    beats.forEach(b => {
+      rankTimeouts.push(setTimeout(() => {
+        if (curSlide !== 6) return;
+        numEl.textContent = b.txt;
+        numEl.style.color = b.color;
+        subEl.textContent = b.sub;
+        sfxKick(0.32, 130, 0);
+        beep(b.freq, 0.14, 'triangle', 0.08, 0);
+        if (window.gsap) {
+          gsap.fromTo(numEl, { scale: 2.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.42, ease: 'back.out(2.2)' });
+          gsap.fromTo(ringEl, { scale: 0.88 }, { scale: 1.09, duration: 0.24, yoyo: true, repeat: 1, ease: 'power2.out' });
+        }
+      }, b.ms));
+    });
+
+    rankTimeouts.push(setTimeout(() => {
+      if (curSlide !== 6) return;
+      prep.hidden = true;
+      rev.hidden = false;
+      const el = $('s6Rank');
+      const hero = $('s6Hero');
+      const boomTag = $('s6BoomTag');
+      el.style.fontSize = showRank ? '' : 'clamp(4.4rem, 21vw, 6.2rem)';
+      if (window.gsap) {
+        gsap.set(boomTag, { opacity: 0, scale: 0.5 });
+        gsap.fromTo(rev, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'power3.out' });
+      }
+      let step = 0;
+      const totalSteps = 10;
+      rankTimer = setInterval(() => {
+        step++;
+        if (step < totalSteps) {
+          el.textContent = showRank
+            ? '#' + (1 + Math.floor(Math.random() * 20))
+            : fmt2(75 + Math.random() * 10);
+        } else {
+          clearInterval(rankTimer);
+          el.textContent = showRank ? '#' + finalRank : fmt2(siswa.rata);
+          triggerSurpriseBurst();
+          if (window.gsap) {
+            gsap.fromTo(el, { scale: 2.4, opacity: 0.3, color: '#FFFFFF' }, { scale: 1, opacity: 1, color: '#D4F02A', duration: 0.72, ease: 'elastic.out(1, 0.38)' });
+            gsap.fromTo(hero, { scale: 0.94 }, { scale: 1, duration: 0.45, ease: 'back.out(2)' });
+            gsap.to(boomTag, { opacity: 1, scale: 1, duration: 0.45, delay: 0.08, ease: 'back.out(2.4)' });
+          }
+          sfxCymbalSurprise();
+          fireConfetti(showRank && finalRank <= 3 ? 160 : 120, true);
+          fadeBgm(0.50, 500);
+        }
+      }, 52);
+    }, 2750));
+  }
+
+  function runPodiumReveal() {
+    fadeBgm(0.14, 250);
+    startDrumrollSchedule(1050);
+    if (window.gsap) {
+      const c3 = document.querySelector('#s7PodiumStage .c3 .pod-block');
+      const c2 = document.querySelector('#s7PodiumStage .c2 .pod-block');
+      const c1 = document.querySelector('#s7PodiumStage .c1 .pod-block');
+      const crown = document.querySelector('#s7PodiumStage .pod-crown');
+      const shorts = document.querySelectorAll('#s7PodiumStage .pod-short');
+      gsap.set(shorts, { opacity: 0, y: 12 });
+      if (crown) gsap.set(crown, { opacity: 0, scale: 0.2, y: 12 });
+      if (c3) gsap.fromTo(c3, { scaleY: 0 }, { scaleY: 1, duration: 0.45, delay: 0.15, ease: 'back.out(1.4)' });
+      if (c2) gsap.fromTo(c2, { scaleY: 0 }, { scaleY: 1, duration: 0.50, delay: 0.45, ease: 'back.out(1.4)' });
+      if (c1) gsap.fromTo(c1, { scaleY: 0 }, { scaleY: 1, duration: 0.60, delay: 0.80, ease: 'back.out(1.5)' });
+      gsap.to(shorts, { opacity: 1, y: 0, duration: 0.4, stagger: 0.22, delay: 0.35, ease: 'power2.out' });
+      if (crown) gsap.to(crown, { opacity: 1, scale: 1, y: 0, duration: 0.5, delay: 1.15, ease: 'elastic.out(1, 0.45)' });
+    }
+    rankTimeouts.push(setTimeout(() => {
+      if (curSlide !== 7) return;
+      triggerSurpriseBurst();
+      sfxCymbalSurprise();
+      fireConfetti(130, true);
+      fadeBgm(0.50, 450);
+    }, 1100));
+  }
+
+  /* ---- Slide 0: Tombol Kabur (Interogasi Kak Zidan) ---- */
+  const DODGE_LINES = [
+    'Heh, kok mau pencet Enggak? Coba pikir lagi deh.',
+    'Yakin nih? Nanti peringkatnya aku umpetin lho.',
+    'Gagal terus kan. Udah, akui aja biar langsung kebuka.'
+  ];
+  function resetGate() {
+    dodgeCount = 0;
+    const noBtn = $('btnGateNo');
+    noBtn.classList.remove('dodging');
+    noBtn.style.left = ''; noBtn.style.top = '';
+    noBtn.textContent = 'Enggak';
+    noBtn.className = 'btn ghost sm';
+    $('gateMascot').src = 'kak-zidan-tanya.webp';
+    $('gateSpeech').textContent = 'Jujur dulu sebelum segel Rapor Wrapped dibuka.';
+  }
+
+  function dodgeNo(e) {
+    if (dodgeCount >= 3) return; // already surrendered -> acts as Yes
+    if (Date.now() - lastDodgeAt < 280) return; // debounce mouseenter + pointerdown double-fire
+    lastDodgeAt = Date.now();
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    const arena = $('gateArena');
+    const btn = $('btnGateNo');
+    dodgeCount++;
+    sfxDodge();
+    $('gateSpeech').textContent = DODGE_LINES[Math.min(dodgeCount - 1, DODGE_LINES.length - 1)];
+
+    if (dodgeCount >= 3) {
+      btn.classList.remove('dodging');
+      btn.style.left = ''; btn.style.top = '';
+      btn.textContent = 'Ya udah deh, ganteng & keren';
+      btn.className = 'btn sm';
+      if (window.gsap) gsap.fromTo(btn, { scale: 0.85 }, { scale: 1, duration: 0.35, ease: 'back.out(2)' });
+      return;
+    }
+
+    btn.classList.add('dodging');
+    const aw = arena.clientWidth, ah = arena.clientHeight;
+    const bw = btn.offsetWidth || 130, bh = btn.offsetHeight || 42;
+    const maxX = Math.max(10, aw - bw - 8);
+    const minY = 66; // keep below the Yes button
+    const maxY = Math.max(minY + 10, ah - bh - 6);
+    const nx = Math.round(4 + Math.random() * maxX);
+    const ny = Math.round(minY + Math.random() * (maxY - minY));
+
+    if (window.gsap) {
+      gsap.to(btn, { left: nx, top: ny, duration: 0.24, ease: 'back.out(2.2)' });
+      gsap.fromTo($('gateMascotBox'), { rotate: -6 }, { rotate: 0, duration: 0.35, ease: 'elastic.out(1, 0.4)' });
+    } else {
+      btn.style.left = nx + 'px';
+      btn.style.top = ny + 'px';
+    }
+  }
+
+  function unlockGate() {
+    if (gateUnlocked) return goSlide(1);
+    gateUnlocked = true;
+    $('gateMascot').src = 'kak-zidan-klik.webp';
+    $('gateSpeech').textContent = 'Nah gitu dong! Membuka Rapor Wrapped kamu…';
+    sfxUnlock();
+    startBgm();
+    fireConfetti(60);
+    if (window.gsap) {
+      gsap.fromTo($('gateMascotBox'), { scale: 0.88 }, { scale: 1.08, duration: 0.4, ease: 'back.out(2.2)' });
+    }
+    setTimeout(() => goSlide(1), 650);
+  }
+
+  $('btnGateYes').onclick = unlockGate;
+  $('btnGateNo').addEventListener('pointerdown', e => {
+    if (dodgeCount < 3) dodgeNo(e);
+  });
+  $('btnGateNo').addEventListener('mouseenter', e => {
+    if (window.matchMedia('(hover: hover)').matches && dodgeCount < 3) dodgeNo(e);
+  });
+  $('btnGateNo').onclick = e => {
+    if (Date.now() - lastDodgeAt < 450) { e.preventDefault(); return; }
+    if (dodgeCount < 3) return dodgeNo(e);
+    unlockGate();
+  };
+
+  /* ---- Story controls ---- */
+  function prevSlide() { if (curSlide > 1) { sfxTap(); goSlide(curSlide - 1); } }
+  function nextSlide() {
+    if (!gateUnlocked) return;
+    if (curSlide < TOTAL_STORY) { sfxTap(); goSlide(curSlide + 1); }
+    else { window.location.href = 'index.html'; }
+  }
+  $('btnPrev').onclick = $('tapLeft').onclick = $('deskPrev').onclick = prevSlide;
+  $('btnNext').onclick = $('tapRight').onclick = $('deskNext').onclick = nextSlide;
+  $('btnReplay').onclick = () => { sfxTap(); goSlide(1); };
+
+  document.addEventListener('keydown', e => {
+    if (!gateUnlocked || $('viewport').hidden) return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+  });
+
+  /* ---- Shareable 1080x1920 PNG Card Generator ---- */
+  function wrapText(ctx, text, x, y, maxW, lineH, maxLines) {
+    const words = String(text || '').split(/\s+/);
+    let line = '', count = 0;
+    for (let i = 0; i < words.length; i++) {
+      const test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        count++;
+        if (maxLines && count >= maxLines) {
+          ctx.fillText(line + '…', x, y);
+          return y + lineH;
+        }
+        ctx.fillText(line, x, y);
+        line = words[i];
+        y += lineH;
+      } else {
+        line = test;
+      }
+    }
+    if (line) ctx.fillText(line, x, y);
+    return y + lineH;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  async function buildStoryCanvas() {
+      const W = 1080, H = 1920;
+      const cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext('2d');
+      const s = wrappedData.siswa, m = wrappedData.meta;
+
+      // Background gradient
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#071811');
+      bg.addColorStop(0.55, '#0F2E20');
+      bg.addColorStop(1, '#081B12');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Glows
+      const g1 = ctx.createRadialGradient(180, 260, 20, 180, 260, 520);
+      g1.addColorStop(0, 'rgba(212,240,42,0.28)');
+      g1.addColorStop(1, 'rgba(212,240,42,0)');
+      ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+
+      const g2 = ctx.createRadialGradient(900, 1520, 20, 900, 1520, 560);
+      g2.addColorStop(0, 'rgba(95,224,160,0.24)');
+      g2.addColorStop(1, 'rgba(95,224,160,0)');
+      ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+
+      // Dot texture
+      ctx.fillStyle = 'rgba(234,242,228,0.08)';
+      for (let gx = 40; gx < W; gx += 44) {
+        for (let gy = 40; gy < H; gy += 44) {
+          ctx.beginPath(); ctx.arc(gx, gy, 2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Outer border card
+      roundRect(ctx, 64, 88, W - 128, H - 176, 48);
+      ctx.fillStyle = 'rgba(11,31,23,0.72)'; ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(212,240,42,0.55)'; ctx.stroke();
+
+      // Header pill
+      roundRect(ctx, 118, 156, 480, 62, 31);
+      ctx.fillStyle = 'rgba(212,240,42,0.16)'; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#D4F02A'; ctx.stroke();
+      ctx.fillStyle = '#D4F02A';
+      ctx.font = '800 26px "Bricolage Grotesque", sans-serif';
+      ctx.fillText('ZIDAN LABS · RAPOR WRAPPED', 152, 197);
+
+      ctx.fillStyle = '#9FC0AD';
+      ctx.font = '600 30px "Bricolage Grotesque", sans-serif';
+      ctx.fillText(`${m.subjudul} · ${m.kelas}`, 120, 274);
+
+      // Student name
+      ctx.fillStyle = '#F2F7EE';
+      ctx.font = '800 64px "Bricolage Grotesque", sans-serif';
+      const afterNameY = wrapText(ctx, s.nama, 120, 368, W - 240, 74, 2);
+
+      // Big Rank / Capaian box
+      const showRank = s.tampilRank !== false && s.rank <= 20;
+      const boxY = Math.max(480, afterNameY + 24);
+      roundRect(ctx, 118, boxY, W - 236, 360, 36);
+      ctx.fillStyle = 'rgba(212,240,42,0.12)'; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = '#D4F02A'; ctx.stroke();
+
+      if (showRank) {
+        ctx.fillStyle = '#9FC0AD';
+        ctx.font = '700 28px "Bricolage Grotesque", sans-serif';
+        ctx.fillText('PERINGKAT DI ' + m.kelas, 166, boxY + 72);
+
+        ctx.fillStyle = '#D4F02A';
+        ctx.font = '800 170px "Bricolage Grotesque", sans-serif';
+        ctx.fillText('#' + s.rank, 160, boxY + 246);
+
+        ctx.fillStyle = '#F2F7EE';
+        ctx.font = '700 36px "Bricolage Grotesque", sans-serif';
+        ctx.fillText(`dari ${m.totalSiswa} siswa`, 166, boxY + 314);
+      } else {
+        ctx.fillStyle = '#9FC0AD';
+        ctx.font = '700 28px "Bricolage Grotesque", sans-serif';
+        ctx.fillText('TARGET SEMESTER GENAP', 166, boxY + 72);
+
+        ctx.fillStyle = '#D4F02A';
+        ctx.font = '800 84px "Bricolage Grotesque", sans-serif';
+        ctx.fillText('TOP 20', 160, boxY + 188);
+        ctx.fillText('NEXT!', 160, boxY + 272);
+
+        ctx.fillStyle = '#F2F7EE';
+        ctx.font = '700 28px "Bricolage Grotesque", sans-serif';
+        ctx.fillText(`Total skor ${s.total.toLocaleString('id-ID')}`, 166, boxY + 324);
+      }
+
+      // Rata-rata inside right side of Rank box
+      ctx.fillStyle = '#9FC0AD';
+      ctx.font = '700 26px "Bricolage Grotesque", sans-serif';
+      ctx.fillText('RATA-RATA', 640, boxY + 115);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 84px "Bricolage Grotesque", sans-serif';
+      ctx.fillText(fmt2(s.rata), 640, boxY + 204);
+      ctx.fillStyle = '#5FE0A0';
+      ctx.font = '700 28px "Bricolage Grotesque", sans-serif';
+      ctx.fillText(`${s.mapelDiAtas90} mapel ≥ 90`, 640, boxY + 266);
+
+      // Persona box
+      const perY = boxY + 400;
+      roundRect(ctx, 118, perY, W - 236, 210, 32);
+      ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.stroke();
+
+      ctx.fillStyle = '#FFD166';
+      ctx.font = '800 24px "Bricolage Grotesque", sans-serif';
+      ctx.fillText(s.persona.badge, 162, perY + 58);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 46px "Bricolage Grotesque", sans-serif';
+      ctx.fillText(s.persona.julukan, 162, perY + 116);
+
+      ctx.fillStyle = '#9FC0AD';
+      ctx.font = '600 26px "Bricolage Grotesque", sans-serif';
+      wrapText(ctx, s.persona.tagline, 162, perY + 162, W - 324, 34, 2);
+
+      // Top 3 Mapel Pribadi
+      const tmY = perY + 258;
+      ctx.fillStyle = '#D4F02A';
+      ctx.font = '800 26px "Bricolage Grotesque", sans-serif';
+      ctx.fillText('TOP 3 MAPEL ANDALAN', 120, tmY);
+
+      s.top3Mapel.forEach((x, idx) => {
+        const ry = tmY + 34 + idx * 88;
+        roundRect(ctx, 118, ry, W - 236, 70, 20);
+        ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fill();
+        ctx.fillStyle = '#F2F7EE';
+        ctx.font = '700 30px "Bricolage Grotesque", sans-serif';
+        ctx.fillText(`${idx + 1}. ${x.singkat}`, 152, ry + 45);
+        ctx.fillStyle = '#D4F02A';
+        ctx.font = '800 36px "Bricolage Grotesque", sans-serif';
+        ctx.fillText(String(x.nilai), W - 210, ry + 47);
+      });
+
+      // Mascot avatar bottom-right + footer
+      try {
+        const img = await new Promise((ok, no) => {
+          const im = new Image();
+          im.onload = () => ok(im);
+          im.onerror = no;
+          im.src = 'kak-zidan-klik.webp';
+        });
+        ctx.save();
+        ctx.beginPath(); ctx.arc(W - 210, H - 230, 86, 0, Math.PI * 2); ctx.clip();
+        ctx.fillStyle = '#143827'; ctx.fillRect(W - 296, H - 316, 172, 172);
+        ctx.drawImage(img, W - 284, H - 296, 148, 126);
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(W - 210, H - 230, 86, 0, Math.PI * 2);
+        ctx.lineWidth = 4; ctx.strokeStyle = '#D4F02A'; ctx.stroke();
+      } catch (e) {}
+
+      ctx.fillStyle = '#D4F02A';
+      ctx.font = '700 44px "Caveat", cursive';
+      ctx.fillText('— Kak Zidane, Wali Kelas X DKV 4', 120, H - 228);
+
+      ctx.fillStyle = '#9FC0AD';
+      ctx.font = '600 24px "Bricolage Grotesque", sans-serif';
+      ctx.fillText(`${m.sekolah} · ${m.tanggal}`, 120, H - 172);
+
+      return { cv, fileName: `Rapor-Wrapped-${s.namaDepan.replace(/\s+/g, '-')}.png`, s, m };
+  }
+
+  function downloadCanvas(cv, fileName) {
+    const url = cv.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  async function shareStory() {
+    if (!wrappedData) return;
+    const btn = $('btnShareStory');
+    const old = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Menyiapkan Story…';
+    try {
+      const { cv, fileName, s, m } = await buildStoryCanvas();
+      const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+      const file = blob ? new File([blob], fileName, { type: 'image/png' }) : null;
+      if (file && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+        const showRank = s.tampilRank !== false && s.rank <= 20;
+        await navigator.share({
+          files: [file],
+          title: `Rapor Wrapped ${m.kelas}`,
+          text: showRank
+            ? `Rapor Wrapped ${m.kelas} Semester Ganjil — Peringkat #${s.rank}/${m.totalSiswa} (${s.persona.julukan})!`
+            : `Rapor Wrapped ${m.kelas} Semester Ganjil — Rata-rata ${fmt2(s.rata)} (${s.persona.julukan})!`
+        });
+        toast('Siap diposting ke Story!');
+      } else {
+        downloadCanvas(cv, fileName);
+        toast('PNG tersimpan — tinggal upload ke IG / WA Story!');
+      }
+    } catch (e) {
+      if (e && e.name !== 'AbortError') {
+        try {
+          const { cv, fileName } = await buildStoryCanvas();
+          downloadCanvas(cv, fileName);
+          toast('PNG tersimpan — tinggal upload ke IG / WA Story!');
+        } catch (ex) {
+          toast('Gagal membuat gambar.');
+        }
+      }
+    }
+    btn.disabled = false; btn.textContent = old;
+  }
+
+  async function saveStoryPng() {
+    if (!wrappedData) return;
+    const btn = $('btnSavePng');
+    const old = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Menyimpan…';
+    try {
+      const { cv, fileName } = await buildStoryCanvas();
+      downloadCanvas(cv, fileName);
+      toast('Kartu Story PNG tersimpan!');
+    } catch (e) {
+      toast('Gagal membuat gambar.');
+    }
+    btn.disabled = false; btn.textContent = old;
+  }
+  $('btnShareStory').onclick = shareStory;
+  $('btnSavePng').onclick = saveStoryPng;
+
+  /* ---- Load Wrapped Data ---- */
+  async function loadWrapped(nisPreview, keepSlide) {
+    if (!token) {
+      showState('stLogin');
+      initGoogleLogin();
+      return;
+    }
+    if (!keepSlide) showState('stLoad');
+    try {
+      const d = await api('wrappedSaya', nisPreview ? { nis: nisPreview } : {});
+      hydrate(d);
+      showState('viewport');
+      if (keepSlide && gateUnlocked) {
+        goSlide(curSlide || 1);
+      } else {
+        gateUnlocked = false;
+        resetGate();
+        goSlide(0);
+      }
+    } catch (e) {
+      const code = e.code || e.message || '';
+      if (code === 'token_invalid') {
+        token = null;
+        try { sessionStorage.removeItem('tok'); } catch (ex) {}
+        showState('stLogin');
+        initGoogleLogin();
+        return;
+      }
+      if (code === 'wrapped_belum_dibuka') {
+        $('lockPill').textContent = 'Belum Dibuka';
+        $('lockTitle').textContent = 'Segel masih dikunci';
+        $('lockMsg').textContent = 'Rapor Wrapped belum dibuka oleh Kak Zidane. Tunggu pengumuman di kelas atau grup WA ya!';
+      } else if (code === 'wrapped_tidak_tersedia') {
+        $('lockPill').textContent = 'Info Kelas';
+        $('lockTitle').textContent = 'Belum tersedia untuk kelasmu';
+        $('lockMsg').textContent = 'Rapor Wrapped Semester Ganjil 2026/2027 saat ini baru tersedia untuk kelas X DKV 4.';
+      } else {
+        $('lockPill').textContent = 'Terjadi Kendala';
+        $('lockTitle').textContent = 'Gagal memuat Wrapped';
+        $('lockMsg').textContent = 'Koneksi ke server sedang sibuk. Coba muat ulang halaman atau buka dari beranda.';
+      }
+      showState('stLock');
+    }
+  }
+
+  /* ---- Google Sign-In fallback if student opens ranking.html directly ---- */
+  function initGoogleLogin() {
+    const tryRender = () => {
+      if (!window.google || !google.accounts || !google.accounts.id || !CFG.CLIENT_ID) {
+        setTimeout(tryRender, 250);
+        return;
+      }
+      google.accounts.id.initialize({
+        client_id: CFG.CLIENT_ID,
+        callback: r => {
+          token = r.credential;
+          try { sessionStorage.setItem('tok', token); } catch (e) {}
+          loadWrapped();
+        }
+      });
+      $('gBtn').innerHTML = '';
+      google.accounts.id.renderButton($('gBtn'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: 'id' });
+    };
+    tryRender();
+  }
+
+  initBars();
+  loadWrapped();
+})();
+</script>
+</body>
+</html>
