@@ -798,6 +798,7 @@
             <div class="rank-num" id="s6Rank">#--</div>
             <div style="font-size:0.98rem;font-weight:800;margin-top:2px" id="s6Of">dari 34 siswa</div>
             <div style="font-size:0.86rem;color:var(--lime);margin-top:10px;font-weight:700" id="s6Gap"></div>
+            <div style="font-size:0.84rem;color:#DCECE1;margin-top:10px;line-height:1.45;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.07);border:1px solid rgba(95,224,160,0.28)" id="s6Motivasi" hidden></div>
           </div>
           <div class="rank-next-hint">Penasaran siapa 3 besar di kelas? Lanjut ke slide berikutnya →</div>
         </div>
@@ -1267,33 +1268,33 @@
       `<div class="eks-item"><strong>${esc(e.nama)}</strong><span class="eks-pred">${esc(e.ket)}</span></div>`
     ).join('') || '<div class="eks-item"><span class="sub">Tidak ada data ekskul</span></div>';
 
-    // Slide 6: Rank pribadi (#1-#20 tampil angka peringkat; #21-#34 tampil rata-rata + Target Top 20)
-    const showRank = s.tampilRank !== false && s.rank <= 20;
+    // Slide 6: Rank pribadi (semua siswa tampil angka peringkat; #21-#34 dilengkapi pesan motivasi hangat)
     $('s6Badge').textContent = s.persentilLabel;
-    if (showRank) {
-      $('s6BoomTag').textContent = s.rank === 1
-        ? 'SURPRISE! KAMU JUARA #1!'
-        : s.rank <= 3
-          ? 'SURPRISE! KAMU MASUK TOP 3!'
-          : s.rank <= 10
-            ? 'TA-DA! MASUK TOP 10 KELAS!'
-            : 'TA-DA! MASUK TOP 20 KELAS!';
-      $('s6Label').textContent = `Posisi kamu di ${m.kelas}`;
-      $('s6Of').textContent = `dari ${m.totalSiswa} siswa ${m.kelas}` + (s.seriDengan > 0 ? ` · seri dengan ${s.seriDengan} teman` : '');
-      if (s.rank === 1) {
-        $('s6Gap').textContent = 'Kamu di puncak klasemen X DKV 4!';
-      } else if (s.bedaKeAtas) {
-        $('s6Gap').textContent = `Cuma selisih ${s.bedaKeAtas.selisihTotal} poin total untuk salip peringkat #${s.bedaKeAtas.rankTujuan}`;
-      } else {
-        $('s6Gap').textContent = '';
-      }
+    $('s6BoomTag').textContent = s.rank === 1
+      ? 'SURPRISE! KAMU JUARA #1!'
+      : s.rank <= 3
+        ? 'SURPRISE! KAMU MASUK TOP 3!'
+        : s.rank <= 10
+          ? 'TA-DA! MASUK TOP 10 KELAS!'
+          : s.rank <= 20
+            ? 'TA-DA! MASUK TOP 20 KELAS!'
+            : 'SEMANGAT! GAS DI SEMESTER GENAP!';
+    $('s6Label').textContent = `Posisi kamu di ${m.kelas}`;
+    $('s6Of').textContent = `dari ${m.totalSiswa} siswa ${m.kelas}` + (s.seriDengan > 0 ? ` · seri dengan ${s.seriDengan} teman` : '');
+    if (s.rank === 1) {
+      $('s6Gap').textContent = 'Kamu di puncak klasemen X DKV 4!';
+    } else if (s.bedaKeAtas) {
+      $('s6Gap').textContent = `Cuma selisih ${s.bedaKeAtas.selisihTotal} poin total untuk salip peringkat #${s.bedaKeAtas.rankTujuan}`;
     } else {
-      $('s6BoomTag').textContent = 'JALUR MENUJU TOP 20!';
-      $('s6Label').textContent = `Rata-rata rapor kamu di ${m.kelas}`;
-      $('s6Of').textContent = `Total skor ${s.total.toLocaleString('id-ID')} dari ${s.jumlahMapel} mapel`;
-      $('s6Gap').textContent = s.selisihKeTop20
-        ? `Cuma butuh +${s.selisihKeTop20} poin total buat tembus Top 20 di semester genap!`
-        : 'Terus gas di semester genap buat tembus Top 20!';
+      $('s6Gap').textContent = '';
+    }
+    const motEl = $('s6Motivasi');
+    if (s.motivasiRank) {
+      motEl.textContent = s.motivasiRank;
+      motEl.hidden = false;
+    } else {
+      motEl.textContent = '';
+      motEl.hidden = true;
     }
 
     // Slide 7: Dedicated Top 3 Stepped Podium (visual 2 - 1 - 3 + list nama lengkap)
@@ -1330,7 +1331,7 @@
     $('s7Badge').textContent = s.persona.badge;
     $('s7Persona').textContent = s.persona.julukan;
     $('s7Tagline').textContent = s.persona.tagline;
-    $('s7Rank').textContent = showRank ? `#${s.rank}/${m.totalSiswa}` : 'TOP 20 NEXT';
+    $('s7Rank').textContent = `#${s.rank}/${m.totalSiswa}`;
     $('s7Rata').textContent = fmt2(s.rata);
     $('s7TopM').textContent = `${best.singkat} (${best.nilai})`;
     $('s7Catatan').textContent = s.catatan;
@@ -1426,7 +1427,6 @@
 
   function runRankCountdownAndReveal(siswa, total) {
     clearRankTimers();
-    const showRank = siswa.tampilRank !== false && siswa.rank <= 20;
     const finalRank = siswa.rank;
     const prep = $('s6Prep');
     const rev = $('s6Reveal');
@@ -1437,7 +1437,7 @@
 
     prep.hidden = false;
     rev.hidden = true;
-    headEl.textContent = showRank ? 'Siap-siap lihat peringkatmu…' : 'Siap-siap lihat capaianmu…';
+    headEl.textContent = 'Siap-siap lihat peringkatmu…';
     subEl.textContent = 'Tarik napas dulu, dengerin drumroll-nya!';
     numEl.textContent = '•••';
 
@@ -1477,7 +1477,7 @@
       const el = $('s6Rank');
       const hero = $('s6Hero');
       const boomTag = $('s6BoomTag');
-      el.style.fontSize = showRank ? '' : 'clamp(4.4rem, 21vw, 6.2rem)';
+      el.style.fontSize = '';
       if (window.gsap) {
         gsap.set(boomTag, { opacity: 0, scale: 0.5 });
         gsap.fromTo(rev, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'power3.out' });
@@ -1487,12 +1487,10 @@
       rankTimer = setInterval(() => {
         step++;
         if (step < totalSteps) {
-          el.textContent = showRank
-            ? '#' + (1 + Math.floor(Math.random() * 20))
-            : fmt2(75 + Math.random() * 10);
+          el.textContent = '#' + (1 + Math.floor(Math.random() * total));
         } else {
           clearInterval(rankTimer);
-          el.textContent = showRank ? '#' + finalRank : fmt2(siswa.rata);
+          el.textContent = '#' + finalRank;
           triggerSurpriseBurst();
           if (window.gsap) {
             gsap.fromTo(el, { scale: 2.4, opacity: 0.3, color: '#FFFFFF' }, { scale: 1, opacity: 1, color: '#D4F02A', duration: 0.72, ease: 'elastic.out(1, 0.38)' });
@@ -1500,7 +1498,7 @@
             gsap.to(boomTag, { opacity: 1, scale: 1, duration: 0.45, delay: 0.08, ease: 'back.out(2.4)' });
           }
           sfxCymbalSurprise();
-          fireConfetti(showRank && finalRank <= 3 ? 160 : 120, true);
+          fireConfetti(finalRank <= 3 ? 160 : finalRank <= 20 ? 125 : 85, true);
           fadeBgm(0.50, 500);
         }
       }, 52);
@@ -1721,39 +1719,23 @@
       ctx.font = '800 64px "Bricolage Grotesque", sans-serif';
       const afterNameY = wrapText(ctx, s.nama, 120, 368, W - 240, 74, 2);
 
-      // Big Rank / Capaian box
-      const showRank = s.tampilRank !== false && s.rank <= 20;
+      // Big Rank box
       const boxY = Math.max(480, afterNameY + 24);
       roundRect(ctx, 118, boxY, W - 236, 360, 36);
       ctx.fillStyle = 'rgba(212,240,42,0.12)'; ctx.fill();
       ctx.lineWidth = 3; ctx.strokeStyle = '#D4F02A'; ctx.stroke();
 
-      if (showRank) {
-        ctx.fillStyle = '#9FC0AD';
-        ctx.font = '700 28px "Bricolage Grotesque", sans-serif';
-        ctx.fillText('PERINGKAT DI ' + m.kelas, 166, boxY + 72);
+      ctx.fillStyle = '#9FC0AD';
+      ctx.font = '700 28px "Bricolage Grotesque", sans-serif';
+      ctx.fillText('PERINGKAT DI ' + m.kelas, 166, boxY + 72);
 
-        ctx.fillStyle = '#D4F02A';
-        ctx.font = '800 170px "Bricolage Grotesque", sans-serif';
-        ctx.fillText('#' + s.rank, 160, boxY + 246);
+      ctx.fillStyle = '#D4F02A';
+      ctx.font = '800 170px "Bricolage Grotesque", sans-serif';
+      ctx.fillText('#' + s.rank, 160, boxY + 246);
 
-        ctx.fillStyle = '#F2F7EE';
-        ctx.font = '700 36px "Bricolage Grotesque", sans-serif';
-        ctx.fillText(`dari ${m.totalSiswa} siswa`, 166, boxY + 314);
-      } else {
-        ctx.fillStyle = '#9FC0AD';
-        ctx.font = '700 28px "Bricolage Grotesque", sans-serif';
-        ctx.fillText('TARGET SEMESTER GENAP', 166, boxY + 72);
-
-        ctx.fillStyle = '#D4F02A';
-        ctx.font = '800 84px "Bricolage Grotesque", sans-serif';
-        ctx.fillText('TOP 20', 160, boxY + 188);
-        ctx.fillText('NEXT!', 160, boxY + 272);
-
-        ctx.fillStyle = '#F2F7EE';
-        ctx.font = '700 28px "Bricolage Grotesque", sans-serif';
-        ctx.fillText(`Total skor ${s.total.toLocaleString('id-ID')}`, 166, boxY + 324);
-      }
+      ctx.fillStyle = '#F2F7EE';
+      ctx.font = '700 36px "Bricolage Grotesque", sans-serif';
+      ctx.fillText(`dari ${m.totalSiswa} siswa`, 166, boxY + 314);
 
       // Rata-rata inside right side of Rank box
       ctx.fillStyle = '#9FC0AD';
@@ -1850,13 +1832,10 @@
       const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
       const file = blob ? new File([blob], fileName, { type: 'image/png' }) : null;
       if (file && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
-        const showRank = s.tampilRank !== false && s.rank <= 20;
         await navigator.share({
           files: [file],
           title: `Rapor Wrapped ${m.kelas}`,
-          text: showRank
-            ? `Rapor Wrapped ${m.kelas} Semester Ganjil — Peringkat #${s.rank}/${m.totalSiswa} (${s.persona.julukan})!`
-            : `Rapor Wrapped ${m.kelas} Semester Ganjil — Rata-rata ${fmt2(s.rata)} (${s.persona.julukan})!`
+          text: `Rapor Wrapped ${m.kelas} Semester Ganjil — Peringkat #${s.rank}/${m.totalSiswa} (${s.persona.julukan})!`
         });
         toast('Siap diposting ke Story!');
       } else {
