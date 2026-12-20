@@ -83,7 +83,7 @@
     $('nav').innerHTML = groups.map(grp => {
       const btns = grp.items.filter(([id]) => id !== 'sKelas' || (me && me.modulKelas))
         .map(([id, label, ic, deskOnly]) => {
-          const lbl = id === 'sHadir' && me && me.modulKelas ? 'Absen Mapel' : label;
+          const lbl = id === 'sHadir' && me && me.modulKelas ? 'Mapel' : label;
           return `<button data-go="${id}"${deskOnly ? ' class="desk-only"' : ''}>${ico(ic)}<span>${lbl}</span></button>`;
         }).join('');
       return btns ? `<div class="nav-grp">${esc(grp.g)}</div>${btns}` : '';

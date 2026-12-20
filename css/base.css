@@ -837,13 +837,24 @@
     body.has-nav .ws-head { display: none !important; }
   }
   @media (max-width: 720px) {
-    header { gap: 6px; padding-inline: 12px; }
+    header { flex-wrap: wrap; gap: 8px 6px; padding-inline: 12px; }
     header .brand { font-size: 1rem; }
-    .ws-head { padding: 2px; border-radius: 10px; margin: 0; }
-    .ws-head button { padding: 4px 8px; font-size: 0.72rem; min-height: 30px; }
+    header .who { margin-left: auto; gap: 6px; }
+    header .who .who { gap: 6px; }
+    .ws-head { order: 3; flex: 1 0 100%; width: 100%; margin: 2px 0 0; padding: 3px; border-radius: 12px; }
+    .ws-head button { padding: 6px 10px; font-size: 0.8rem; min-height: 34px; }
+    #pKelas > .row, #pLapor > .row { margin-bottom: 12px; }
   }
-  @media (max-width: 420px) {
+  @media (max-width: 480px) {
+    .stats.s3 { gap: 8px; }
+    .stats.s3 button.stat { padding: 12px 10px; }
+    .stats.s3 .stat .n { font-size: 1.8rem; }
+    .stats.s3 .stat .l { font-size: 0.76rem; line-height: 1.25; overflow-wrap: break-word; word-break: normal; }
+    .nav button { font-size: 0.7rem; padding: 6px 2px; min-height: 52px; }
+  }
+  @media (max-width: 390px) {
     header .brand { font-size: 0; gap: 0; }
     header .brand .logo-mark { margin: 0; }
+    #btnPasang { padding: 6px 10px; font-size: 0.78rem; }
   }
 

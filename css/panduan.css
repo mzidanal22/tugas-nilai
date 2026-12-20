@@ -12,17 +12,20 @@ body.panduan-page { padding-bottom: 48px; }
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
 }
 .gd-back {
-  display: inline-flex; align-items: center; gap: 8px; min-width: 0;
+  display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto;
   text-decoration: none; color: var(--ink); font-weight: 800; font-size: 1.04rem;
-  letter-spacing: -0.03em; white-space: nowrap;
+  letter-spacing: -0.03em; white-space: nowrap; overflow: hidden;
 }
+.gd-back span:last-child { overflow: hidden; text-overflow: ellipsis; }
 .gd-back:hover { color: var(--accent); }
 .gd-acts { display: flex; align-items: center; gap: 8px; flex: none; }
 .gd-acts .tombol { white-space: nowrap; padding: 8px 14px; font-size: 0.86rem; min-height: 38px; }
 @media (max-width: 460px) {
   .gd-head { padding: 8px 12px; }
-  .gd-back { font-size: 0.94rem; gap: 6px; }
-  .gd-acts .tombol { padding: 7px 12px; font-size: 0.82rem; }
+  .gd-head-in { gap: 8px; }
+  .gd-back { font-size: 0.9rem; gap: 6px; }
+  .gd-acts { gap: 6px; }
+  .gd-acts .tombol { padding: 6px 11px; font-size: 0.8rem; min-height: 36px; }
 }
 .gd-main { max-width: 72rem; margin: 0 auto; padding: 24px 20px 64px; }
 
