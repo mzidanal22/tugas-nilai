@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0D231A">
+<meta name="description" content="Pusat Panduan Video & Langkah Penggunaan Zidan Labs untuk Siswa: cara login, kumpulkan tugas, cek nilai, remedial, surat sakit, Kelasku, dan Kak Zidan AI.">
+<title>Panduan Siswa · Zidan Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css?v=2026.12.20-b">
+<link rel="stylesheet" href="css/panduan.css?v=2026.12.20-b">
+</head>
+<body class="panduan-page">
+<a href="#main" class="skip-link">Langsung ke daftar panduan</a>
+
+<header class="gd-head">
+  <div class="gd-head-in">
+    <a class="gd-back" href="./" aria-label="Kembali ke aplikasi Zidan Labs">
+      <span class="logo-mark" aria-hidden="true"></span>
+      <span>Zidan Labs · Panduan</span>
+    </a>
+    <div class="gd-acts">
+      <button class="ghost small" id="btnTema" type="button" aria-label="Ganti tema terang atau gelap">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/></svg>
+      </button>
+      <a class="tombol small" href="./" style="text-decoration:none;display:inline-flex;align-items:center">Buka Web →</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="gd-main" tabindex="-1">
+  <section class="gd-hero">
+    <span class="gd-kicker">Pusat Bantuan Siswa · Tanpa Login</span>
+    <h1>Panduan Pemakaian Zidan Labs</h1>
+    <p>Pilih topik di bawah atau ketik yang sedang kamu cari (misalnya <strong>kumpul tugas</strong>, <strong>remedial</strong>, <strong>surat sakit</strong>, atau <strong>kas</strong>). Setiap panduan dilengkapi video MP4 singkat dan daftar langkah tertulis.</p>
+    <div class="gd-search-row">
+      <div class="gd-search-wrap">
+        <label for="gdCari" class="sr">Cari panduan</label>
+        <input id="gdCari" type="search" placeholder="Cari panduan… (mis. remedial, link drive, surat sakit)" autocomplete="off">
+        <button type="button" class="gd-search-clear" id="gdClear" hidden aria-label="Hapus pencarian">✕</button>
+      </div>
+    </div>
+    <div class="gd-cats" id="gdCats" role="group" aria-label="Filter kategori panduan"></div>
+  </section>
+
+  <section class="gd-toc" id="gdTocWrap" aria-label="Daftar isi panduan">
+    <div class="gd-toc-head">
+      <strong>Daftar Isi Cepat</strong>
+      <span class="muted" id="gdCount" style="font-size:.84rem"></span>
+    </div>
+    <div class="gd-toc-grid" id="gdToc"></div>
+  </section>
+
+  <section class="gd-list" id="gdList" aria-label="Detail panduan video dan langkah"></section>
+
+  <section class="gd-faq" aria-label="Pertanyaan umum">
+    <h2>Masalah yang Sering Terjadi (FAQ)</h2>
+    <details>
+      <summary>Kenapa login Google muter terus saat dibuka dari WhatsApp atau Instagram?</summary>
+      <p>Google memblokir login di browser dalam aplikasi (WebView) demi keamanan. Tekan ikon titik tiga di pojok kanan atas layar, lalu pilih <strong>Buka di Chrome</strong> (Android) atau <strong>Buka di Safari</strong> (iPhone).</p>
+    </details>
+    <details>
+      <summary>Link Google Drive sudah saya kirim, kenapa guru bilang tidak bisa dibuka?</summary>
+      <p>File Drive default-nya bersifat privat. Buka file di Google Drive, klik <strong>Bagikan / Share</strong>, ubah Akses Umum menjadi <strong>Siapa saja yang memiliki link (Pelihat)</strong>, lalu salin ulang linknya.</p>
+    </details>
+    <details>
+      <summary>Apa bedanya "Kumpulkan tugas" merah dan "Perbaiki Nilai" merah?</summary>
+      <p>Jika tanda di menu Nilai masih berupa garis <strong>–</strong> merah, artinya kamu belum mengumpulkan tugas dan sudah lewat deadline: klik <strong>Kumpulkan tugas</strong>. Jika nilainya sudah berupa <strong>angka merah di bawah 75</strong>, klik tombol <strong>Perbaiki Nilai</strong> untuk mengikuti remedial.</p>
+    </details>
+    <details>
+      <summary>Ukuran file saya lebih dari 5 MB, bagaimana cara mengumpulkannya?</summary>
+      <p>Upload dulu file besar tersebut ke Google Drive pribadimu, atur izin akses ke "Siapa saja yang memiliki link", lalu tempel link Google Drive-nya di kolom link tugas (bukan lewat upload file langsung).</p>
+    </details>
+  </section>
+
+  <section class="gd-foot-cta">
+    <div>
+      <strong style="display:block;font-size:1.05rem;margin-bottom:2px">Masih ada kendala?</strong>
+      <span class="muted" style="font-size:.9rem">Gunakan Kak Zidan AI di dalam aplikasi atau hubungi wali kelas.</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a id="gdWaBtn" class="ghost tombol" target="_blank" rel="noopener noreferrer" hidden style="text-decoration:none;display:inline-flex;align-items:center">Chat Wali Kelas</a>
+      <a class="tombol" href="./" style="text-decoration:none;display:inline-flex;align-items:center">Kembali ke Zidan Labs →</a>
+    </div>
+  </section>
+</main>
+
+<div class="toast-wrap" id="toasts" role="status" aria-live="polite"></div>
+<script src="config.js?v=2026.12.20-b" defer></script>
+<script src="js/panduan.js?v=2026.12.20-b" defer></script>
+</body>
+</html>

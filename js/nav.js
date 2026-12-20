@@ -97,7 +97,9 @@
         ? '<button type="button" class="side-cta" id="sideBtnBaru">+ Tugas baru</button>'
         : key === 'admin_wali'
           ? '<button type="button" class="side-cta" id="sideBtnInfo">+ Pengumuman</button>'
-          : '';
+          : (key === 'siswa' || key === 'ketua')
+            ? '<a class="ghost small tombol side-cta" href="panduan.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Video Panduan Siswa</a>'
+            : '';
       $('sideFoot').innerHTML = ctaHtml + `<div class="side-meta">${esc(semTxt)}</div>`;
       if ($('sideBtnBaru')) $('sideBtnBaru').onclick = async () => { if (await izinPindah()) bukaTugasBaruCepat(); };
       if ($('sideBtnInfo')) $('sideBtnInfo').onclick = async () => { if (await izinPindah()) { goAdmin('pInfo'); $('fInfo').hidden = false; M.reveal($('fInfo')); $('iJudul').focus(); } };

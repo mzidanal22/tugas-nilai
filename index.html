@@ -86,8 +86,10 @@
             <li>Salah akun? Pilih akun Google lain saat diminta masuk.</li>
           </ul>
           <a class="tombol" id="waBantuan" target="_blank" rel="noopener noreferrer" hidden>Chat wali kelas</a>
+          <a class="ghost tombol" href="panduan.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;margin-left:6px">Video Panduan</a>
         </details>
-        <p class="muted" style="margin:14px 0 0;font-size:.82rem">Nilai tiap siswa hanya terlihat oleh siswa itu sendiri dan guru. <a href="privacy.html" target="_blank" rel="noopener noreferrer">Kebijakan Privasi</a></p>
+        <p class="muted" style="margin:12px 0 0;font-size:.86rem">Baru pertama kali pakai? <a href="panduan.html" target="_blank" rel="noopener noreferrer"><strong>Lihat Video Panduan Siswa →</strong></a></p>
+        <p class="muted" style="margin:8px 0 0;font-size:.82rem">Nilai tiap siswa hanya terlihat oleh siswa itu sendiri dan guru. <a href="privacy.html" target="_blank" rel="noopener noreferrer">Kebijakan Privasi</a></p>
       </div>
     </div>
   </section>
@@ -95,7 +97,7 @@
   <section id="vClaim" hidden>
     <h1>Hubungkan akunmu ke daftar siswa</h1>
     <p class="muted">Cukup sekali. Isi nama dan NIS (atau kode dari guru) sesuai data di kelas.</p>
-    <p class="muted">Kamu masuk sebagai <strong id="cEmail"></strong>. Bukan akunmu? <a href="#" id="cOut">Ganti akun</a></p>
+    <p class="muted">Kamu masuk sebagai <strong id="cEmail"></strong>. Bukan akunmu? <a href="#" id="cOut">Ganti akun</a> · <a href="panduan.html#01-login-klaim" target="_blank" rel="noopener noreferrer">Lihat video cara klaim</a></p>
     <div class="panel narrow">
       <label for="fNama">Nama lengkap</label>
       <input id="fNama" autocomplete="name">
@@ -118,7 +120,7 @@
   <!-- Siswa / ketua kelas -->
   <section id="vSiswa" hidden>
     <div id="sHome">
-      <div class="pg-head"><div><h1 id="sHello" style="margin-bottom:4px"></h1><p class="muted" id="sInfo"></p></div><div class="pg-acts"><button class="ghost small btn-panduan" type="button" data-tour-menu="sHome">? Panduan</button></div></div>
+      <div class="pg-head"><div><h1 id="sHello" style="margin-bottom:4px"></h1><p class="muted" id="sInfo"></p></div><div class="pg-acts"><a class="ghost small tombol" href="panduan.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center">Video Panduan</a><button class="ghost small btn-panduan" type="button" data-tour-menu="sHome">? Panduan</button></div></div>
       <div id="sDash"></div>
     </div>
     <div id="sTugas" hidden>
@@ -481,7 +483,7 @@
 <dialog id="dlgAkunInfo" aria-labelledby="iaJudul">
   <strong id="iaJudul" style="display:block;font-size:1.1rem;margin-bottom:6px">Info akun</strong>
   <div id="iaIsi"></div>
-  <p class="muted" style="margin:10px 0 0">Kalau ada yang tidak sesuai, tekan "Muat ulang data". Itu menghapus data tersimpan di HP ini lalu memuat dari awal. <a href="privacy.html" target="_blank" rel="noopener noreferrer">Kebijakan Privasi</a></p>
+  <p class="muted" style="margin:10px 0 0">Kalau ada yang tidak sesuai, tekan "Muat ulang data". Itu menghapus data tersimpan di HP ini lalu memuat dari awal. <a href="panduan.html" target="_blank" rel="noopener noreferrer">Video Panduan Siswa</a> · <a href="privacy.html" target="_blank" rel="noopener noreferrer">Kebijakan Privasi</a></p>
   <div class="actions"><button class="ghost" id="iaTour" type="button">Panduan aplikasi</button><button class="ghost" id="iaMuat" type="button">Muat ulang data</button><button id="iaTutup" type="button">Tutup</button></div>
 </dialog>
 <dialog id="dlgImpor" aria-labelledby="imJudul" style="max-width:min(96vw,44rem)">
