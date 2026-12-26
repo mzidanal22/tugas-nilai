@@ -55,11 +55,11 @@
         'Buka Zidan Labs langsung dari browser Chrome (Android) atau Safari (iPhone). Hindari membuka dari browser bawaan WhatsApp/Instagram.',
         'Tekan tombol Masuk dengan Google dan pilih akun Gmail aktifmu.',
         'Khusus pertama kali masuk: isi Nama Lengkap sesuai absen kelas dan NIS (atau kode dari guru).',
-        'Tekan Hubungkan akun. Setelah berhasil, akun Google-mu langsung tersambung dan tidak perlu klaim lagi.'
+        'Tekan Hubungkan akun. Setelah berhasil, akun Google langsung tersambung dan tidak perlu klaim lagi.'
       ],
       tips: [
         'Jika login Google macet di WhatsApp/IG: tekan titik tiga di pojok kanan atas lalu pilih Buka di Chrome / Safari.',
-        'Jika muncul pesan "Nama atau NIS tidak cocok", cek ejaan nama sesuai absen atau hubungi wali kelas.'
+        'Jika muncul pesan “Nama atau NIS tidak cocok”, cek ejaan nama sesuai absen atau hubungi wali kelas.'
       ]
     },
     {
@@ -77,10 +77,10 @@
         'Buka menu Tugas di bilah bawah (HP) atau sidebar kiri (PC).',
         'Cari tugas yang berstatus Belum dikumpulkan atau Perlu revisi, lalu tekan tombol Kumpulkan tugas.',
         'Tempel link hasil karya (Google Drive, Figma, atau Canva) atau pilih file dari perangkat (JPG, PNG, WEBP, PDF, ZIP, atau .html, maks. 5 MB).',
-        'Tambahkan catatan singkat jika perlu, lalu tekan Kumpulkan hingga muncul kotak hijau "✓ Berhasil dikumpulkan".'
+        'Tambahkan catatan singkat jika perlu, lalu tekan Kumpulkan hingga muncul status berhasil dikumpulkan.'
       ],
       tips: [
-        'Untuk link Google Drive/Figma/Canva, wajib ubah izin berbagi ke "Siapa saja yang memiliki link" agar guru bisa membuka.',
+        'Untuk link Google Drive/Figma/Canva, wajib ubah izin berbagi ke “Siapa saja yang memiliki link” agar guru bisa membuka.',
         'Tugas yang berwarna merah karena lewat deadline tetap bisa dikumpulkan lewat tombol Kumpulkan tugas.',
         'Selama belum dinilai dan dikunci guru, kamu masih bisa klik Ubah pengumpulan.'
       ]
@@ -120,7 +120,7 @@
       poster: 'guides/04-remedial.webp',
       langkah: [
         'Masuk ke menu Nilai, lalu cari tugas/STS/SAS dengan nilai merah di bawah KKM.',
-        'Tekan tombol merah Perbaiki Nilai di bawah item tersebut (jika tandanya "–" merah karena belum kumpul, klik Kumpulkan tugas).',
+        'Tekan tombol merah Perbaiki Nilai di bawah item tersebut (jika masih berupa tanda garis merah karena belum kumpul, klik Kumpulkan tugas).',
         'Baca instruksi perbaikan dari guru dengan teliti di kotak instruksi.',
         'Upload bukti pengerjaan: foto kertas (tulis Nama & Kelas di pojok kanan atas, boleh sampai 4 foto), file PDF/.html, atau link bila diizinkan.',
         'Tekan Kirim perbaikan nilai. Kiriman foto/PDF/.html dicek otomatis oleh AI; bila lolos, nilaimu langsung naik ke 75.'
@@ -143,10 +143,10 @@
       video: 'guides/05-kehadiran-surat.mp4',
       poster: 'guides/05-kehadiran-surat.webp',
       langkah: [
-        'Untuk cek kehadiran per mata pelajaran, buka menu Absen Mapel (atau Kehadiran), lalu klik "Lihat per pertemuan".',
-        'Untuk absensi harian wali kelas dan upload surat sakit, klik tombol "Absen Harian & Surat →" atau langsung buka menu Kelasku.',
-        'Di bagian Kehadiran Harian Kelas, cari tanggal berstatus Sakit yang bertanda merah "Surat sakit wajib diupload".',
-        'Tekan tombol Upload surat, pilih foto surat dari galeri/kamera HP, lalu tunggu hingga label berubah menjadi "Surat terkirim".'
+        'Untuk cek kehadiran per mata pelajaran, buka menu Absen Mapel (atau Kehadiran), lalu klik “Lihat per pertemuan”.',
+        'Untuk absensi harian wali kelas dan upload surat sakit, klik tombol “Absen Harian & Surat” atau langsung buka menu Kelasku.',
+        'Di bagian Kehadiran Harian Kelas, cari tanggal berstatus Sakit yang bertanda merah “Surat sakit wajib diupload”.',
+        'Tekan tombol Upload surat, pilih foto surat dari galeri/kamera HP, lalu tunggu hingga label berubah menjadi “Surat terkirim”.'
       ],
       tips: [
         'Gunakan foto surat yang jelas dan tegak agar terbaca saat direkap menjadi PDF oleh pengurus/wali kelas.',
@@ -187,7 +187,7 @@
       video: 'guides/07-kak-zidan-ai.mp4',
       poster: 'guides/07-kak-zidan-ai.webp',
       langkah: [
-        'Klik ikon Kak Zidan AI di pojok kanan bawah layar, atau klik pintasan "Tanya Kak Zidan AI" langsung di kartu tugas/remedial.',
+        'Klik ikon Kak Zidan AI di pojok kanan bawah layar, atau klik pintasan “Tanya Kak Zidan AI” langsung di kartu tugas/remedial.',
         'Pilih topik tugas tertentu pada dropdown Topik di bagian atas chat agar AI membaca instruksi tugas tersebut.',
         'Ketik pertanyaanmu dengan jelas (maks. 500 karakter), lalu tekan tombol kirim.',
         'Ikuti penjelasan langkah demi langkah dari Kak Zidan AI.'
@@ -209,8 +209,8 @@
       video: 'guides/08-pasang-pwa-notif.mp4',
       poster: 'guides/08-pasang-pwa-notif.webp',
       langkah: [
-        'Tekan tombol Pasang di pojok kanan atas (Android Chrome) atau tombol Bagikan → Tambah ke Layar Utama (iPhone Safari).',
-        'Saat muncul kotak "Aktifkan notifikasi", tekan Aktifkan lalu Izinkan agar pengingat tugas baru, deadline, dan nilai keluar langsung masuk ke HP.',
+        'Tekan tombol Pasang di pojok kanan atas (Android Chrome) atau menu Bagikan lalu Tambah ke Layar Utama (iPhone Safari).',
+        'Saat muncul kotak “Aktifkan notifikasi”, tekan Aktifkan lalu Izinkan agar pengingat tugas baru, deadline, dan nilai keluar langsung masuk ke HP.',
         'Gunakan ikon lingkaran setengah (tema) di pojok kanan atas untuk berganti antara mode terang dan gelap.',
         'Klik lingkaran inisial namamu di pojok kanan atas untuk membuka Info akun, mengatur pengingat email, atau menjalankan ulang panduan interaktif.'
       ],
@@ -223,6 +223,7 @@
 
   let aktifKat = 'semua';
   let kataCari = '';
+  let aktifId = PANDUAN[0].id;
 
   function toast(teks) {
     const wrap = $('toasts');
@@ -252,91 +253,146 @@
     });
   }
 
-  function render() {
+  function jedaSemuaVideo(kecuali) {
+    document.querySelectorAll('.gd-video-box video').forEach(v => {
+      if (v !== kecuali && !v.paused) v.pause();
+    });
+  }
+
+  function render(scrollKeStage) {
     renderCats();
     const list = saring();
-    $('gdCount').textContent = `Menampilkan ${list.length} dari ${PANDUAN.length} panduan`;
+    $('gdCount').textContent = `${list.length} dari ${PANDUAN.length} topik`;
     $('gdClear').hidden = !kataCari;
 
-    $('gdToc').innerHTML = list.map(p => `
-      <a class="gd-toc-item" href="#${esc(p.id)}" data-jump="${esc(p.id)}">
-        <span class="gd-toc-num">${esc(p.no)}</span>
-        <span class="gd-toc-txt"><span>${esc(p.judul)}</span><small>${esc(p.katNama)} · ${esc(p.durasi)}</small></span>
-      </a>`).join('');
-    $('gdTocWrap').hidden = !list.length;
-
     if (!list.length) {
-      $('gdList').innerHTML = `<div class="gd-empty"><strong>Panduan tidak ditemukan</strong><p class="muted" style="margin:6px 0 14px">Coba kata kunci lain seperti "tugas", "remedial", "surat sakit", "kas", atau "login".</p><button type="button" class="small" id="gdReset">Tampilkan semua panduan</button></div>`;
-      if ($('gdReset')) $('gdReset').onclick = () => { aktifKat = 'semua'; kataCari = ''; $('gdCari').value = ''; render(); };
+      $('gdTocWrap').hidden = true;
+      $('gdList').innerHTML = `<div class="gd-empty"><strong>Panduan tidak ditemukan</strong><p class="muted" style="margin:var(--space-xs) auto var(--space-md)">Coba kata kunci lain seperti “tugas”, “remedial”, “surat sakit”, “kas”, atau “login”.</p><button type="button" id="gdReset">Tampilkan semua panduan</button></div>`;
+      if ($('gdReset')) $('gdReset').onclick = () => { aktifKat = 'semua'; kataCari = ''; $('gdCari').value = ''; render(false); };
       return;
     }
 
-    $('gdList').innerHTML = list.map(p => `
-      <article class="gd-card" id="${esc(p.id)}">
+    if (!list.some(p => p.id === aktifId)) aktifId = list[0].id;
+    const idxAktif = list.findIndex(p => p.id === aktifId);
+
+    $('gdTocWrap').hidden = false;
+    $('gdToc').innerHTML = list.map(p => {
+      const on = p.id === aktifId;
+      return `
+        <a class="gd-toc-item${on ? ' is-active' : ''}" href="#${esc(p.id)}" data-jump="${esc(p.id)}" aria-current="${on ? 'true' : 'false'}">
+          <span class="gd-toc-num">${esc(p.no)}</span>
+          <span class="gd-toc-txt"><span>${esc(p.judul)}</span><small>${esc(p.katNama)}, ${esc(p.durasi)}</small></span>
+        </a>`;
+    }).join('');
+
+    const prevItem = idxAktif > 0 ? list[idxAktif - 1] : null;
+    const nextItem = idxAktif < list.length - 1 ? list[idxAktif + 1] : null;
+
+    // Render seluruh panel di DOM (panel non-aktif memakai atribut hidden agar tautan, heading, dan video tetap terindeks)
+    $('gdList').innerHTML = list.map(p => {
+      const on = p.id === aktifId;
+      return `
+      <article class="gd-card" id="${esc(p.id)}"${on ? '' : ' hidden'}>
         <div class="gd-card-grid">
-          <div class="gd-video-box">
-            <video controls playsinline preload="none" poster="${esc(p.poster)}" aria-label="Video panduan ${esc(p.judul)}">
-              <source src="${esc(p.video)}" type="video/mp4">
-              Browser tidak mendukung pemutar video MP4.
-            </video>
-            <button type="button" class="gd-play-ov" data-play="${esc(p.id)}" aria-label="Putar video ${esc(p.judul)}">
-              <span class="gd-play-circle" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-              </span>
-              <span class="gd-play-lbl">Putar Video · ${esc(p.durasi)}</span>
-            </button>
-          </div>
-          <div>
-            <div class="gd-meta">
-              <span class="gd-num-pill">Panduan ${esc(p.no)}</span>
-              <span class="gd-cat-pill">${esc(p.katNama)}</span>
-              <span class="gd-dur">Video MP4 · ${esc(p.durasi)}</span>
+          <figure class="gd-video-wrap">
+            <div class="gd-video-box">
+              <video controls playsinline preload="none" poster="${esc(p.poster)}" aria-label="Video panduan ${esc(p.judul)}">
+                <source src="${esc(p.video)}" type="video/mp4">
+                Browser tidak mendukung pemutar video MP4.
+              </video>
+              <div class="gd-play-ov" data-play="${esc(p.id)}">
+                <button type="button" class="gd-play-btn" data-play="${esc(p.id)}" aria-label="Putar video ${esc(p.judul)}">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                  <span>Putar video</span>
+                </button>
+                <span class="gd-play-dur">${esc(p.durasi)}</span>
+              </div>
             </div>
+            <figcaption class="gd-vid-cap">Topik ${esc(p.no)}, ${esc(p.katNama)}, ${esc(p.durasi)}</figcaption>
+          </figure>
+          <div>
             <h2>${esc(p.judul)}</h2>
             <p class="gd-desc">${esc(p.ringkas)}</p>
             <ol class="gd-steps">
               ${p.langkah.map((l, i) => `<li><span class="gd-step-n">${i + 1}</span><span>${esc(l)}</span></li>`).join('')}
             </ol>
             <div class="gd-tips">
-              <strong>Catatan &amp; Solusi Cepat</strong>
+              <strong>Catatan dan solusi cepat</strong>
               <ul>${p.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
             </div>
             <div class="gd-card-foot">
-              <button type="button" class="ghost small" data-share="${esc(p.id)}">Salin link panduan ini</button>
-              <a class="ghost small tombol" href="${esc(p.video)}" download="${esc(p.id)}.mp4" style="text-decoration:none;display:inline-flex;align-items:center">Unduh MP4</a>
+              <div class="gd-card-acts">
+                <button type="button" class="ghost small" data-share="${esc(p.id)}">Salin link panduan ini</button>
+                <a class="ghost small tombol" href="${esc(p.video)}" download="${esc(p.id)}.mp4">Unduh MP4</a>
+              </div>
+              <div class="gd-card-nav">
+                ${prevItem ? `<button type="button" class="ghost small" data-jump="${esc(prevItem.id)}">Sebelumnya</button>` : ''}
+                ${nextItem ? `<button type="button" class="small" data-jump="${esc(nextItem.id)}">Panduan berikut</button>` : ''}
+              </div>
             </div>
           </div>
         </div>
-      </article>`).join('');
+      </article>`;
+    }).join('');
+
+    if (scrollKeStage) {
+      const card = document.getElementById(aktifId);
+      if (card) {
+        card.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+        card.classList.add('flash-hit');
+        setTimeout(() => card.classList.remove('flash-hit'), 1400);
+      }
+    }
+  }
+
+  function pilihTopik(id, scrollKeStage) {
+    if (!PANDUAN.some(p => p.id === id)) return;
+    jedaSemuaVideo(null);
+    aktifId = id;
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    render(scrollKeStage);
   }
 
   $('gdCats').onclick = e => {
     const b = e.target.closest('[data-kat]');
     if (!b) return;
+    jedaSemuaVideo(null);
     aktifKat = b.dataset.kat;
-    render();
+    render(false);
   };
 
   $('gdCari').oninput = e => {
     kataCari = e.target.value;
-    render();
+    render(false);
   };
   $('gdClear').onclick = () => {
     kataCari = '';
     $('gdCari').value = '';
     $('gdCari').focus();
-    render();
+    render(false);
+  };
+
+  $('gdToc').onclick = e => {
+    const a = e.target.closest('[data-jump]');
+    if (!a) return;
+    e.preventDefault();
+    pilihTopik(a.dataset.jump, matchMedia('(max-width: 960px)').matches);
   };
 
   $('gdList').onclick = async e => {
+    const jumpBtn = e.target.closest('[data-jump]');
+    if (jumpBtn) {
+      pilihTopik(jumpBtn.dataset.jump, true);
+      return;
+    }
     const playBtn = e.target.closest('[data-play]');
     if (playBtn) {
       const box = playBtn.closest('.gd-video-box');
       const vid = box && box.querySelector('video');
+      const ov = box && box.querySelector('.gd-play-ov');
       if (vid) {
-        // Jeda video lain yang sedang berputar
-        document.querySelectorAll('.gd-video-box video').forEach(v => { if (v !== vid && !v.paused) v.pause(); });
-        playBtn.hidden = true;
+        jedaSemuaVideo(vid);
+        if (ov) ov.hidden = true;
         try { await vid.play(); } catch (err) {}
       }
       return;
@@ -353,26 +409,25 @@
     }
   };
 
-  // Saat video mulai play langsung dari kontrol bawaan, sembunyikan overlay
   $('gdList').addEventListener('play', e => {
     if (e.target.tagName !== 'VIDEO') return;
     const ov = e.target.parentElement && e.target.parentElement.querySelector('.gd-play-ov');
     if (ov) ov.hidden = true;
-    document.querySelectorAll('.gd-video-box video').forEach(v => { if (v !== e.target && !v.paused) v.pause(); });
+    jedaSemuaVideo(e.target);
   }, true);
 
-  render();
-
-  // Deep link: panduan.html#04-remedial
   function bukaHash() {
     const id = location.hash.replace(/^#/, '');
-    if (!id) return;
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    el.classList.add('flash-hit');
-    setTimeout(() => el.classList.remove('flash-hit'), 2000);
+    if (!id || !PANDUAN.some(p => p.id === id)) return;
+    aktifKat = 'semua';
+    kataCari = '';
+    if ($('gdCari')) $('gdCari').value = '';
+    aktifId = id;
+    render(true);
   }
+
+  const initHash = location.hash.replace(/^#/, '');
+  if (initHash && PANDUAN.some(p => p.id === initHash)) aktifId = initHash;
+  render(false);
   window.addEventListener('hashchange', bukaHash);
-  setTimeout(bukaHash, 150);
 })();

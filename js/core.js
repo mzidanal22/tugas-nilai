@@ -112,11 +112,15 @@
     ketua_sudah_ada: 'Kelas ini sudah punya ketua.',
     nilai_tidak_valid: 'Nilai harus angka 0-100.',
     belum_kumpul: 'Siswa ini belum mengumpulkan.',
+    login_salah: 'Username atau password salah. Coba cek lagi, atau masuk lewat tab Google.',
+    username_tidak_valid: 'Username harus 3 sampai 24 karakter (huruf kecil, angka, titik, atau garis bawah) dan tidak boleh memakai kata sistem.',
+    username_sudah_dipakai: 'Username itu sudah dipakai siswa lain. Tambahkan angka atau pilih variasi lain.',
+    password_pendek: 'Password minimal 6 karakter (bukan hanya spasi).',
     server_sibuk: 'Server sedang ramai. Coba lagi beberapa detik lagi.',
     server_error: 'Terjadi kesalahan di server. Coba lagi sebentar.'
   };
   const $ = id => document.getElementById(id);
-  const VERSI_WEB = '2026.12.20-a'; // harus sama dengan VERSI di Code.gs
+  const VERSI_WEB = '2026.12.26-a'; // harus sama dengan VERSI di Code.gs
   // ----- Mesin animasi GSAP (Snappy & Tactile) + fallback CSS otomatis saat offline / prefers-reduced-motion -----
   const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
   const isReduce = () => reduceMQ.matches;
@@ -150,23 +154,20 @@
       const root = $('vLogin');
       if (!root || root.hidden || !hasGsap()) return;
       root.dataset.heroAnim = '1';
-      const kicker = root.querySelector('.hero-kicker');
       const scriptEl = root.querySelector('.login-hero .script');
       const h2 = root.querySelector('.login-hero h2');
-      const hl = root.querySelector('.login-hero .hl');
       const sub = root.querySelector('.login-hero .hero-sub');
-      const feats = root.querySelectorAll('.hero-feat');
+      const caps = root.querySelectorAll('.hero-cap');
       const card = root.querySelector('.logincard');
-      gsap.killTweensOf([kicker, scriptEl, h2, hl, sub, ...feats, card].filter(Boolean));
+      gsap.killTweensOf([scriptEl, h2, sub, ...caps, card].filter(Boolean));
       const tl = gsap.timeline({ defaults: { ease: 'power3.out', clearProps: 'transform,opacity' } });
-      if (kicker && getComputedStyle(kicker.parentElement).display !== 'none') {
-        tl.from([kicker, scriptEl].filter(Boolean), { opacity: 0, y: 10, duration: 0.28, stagger: 0.04 }, 0);
-        if (h2) tl.from(h2, { opacity: 0, y: 14, duration: 0.34 }, 0.06);
-        if (hl) tl.from(hl, { scaleX: 0.84, scaleY: 0.9, rotation: -3.5, duration: 0.32, ease: 'back.out(2.1)', transformOrigin: 'left center' }, 0.16);
-        if (sub) tl.from(sub, { opacity: 0, y: 10, duration: 0.28 }, 0.14);
-        if (feats.length) tl.from(feats, { opacity: 0, y: 14, scale: 0.98, duration: 0.3, stagger: 0.055 }, 0.2);
+      if (h2 && getComputedStyle(h2.parentElement).display !== 'none') {
+        if (scriptEl) tl.from(scriptEl, { opacity: 0, y: 8, duration: 0.24 }, 0);
+        tl.from(h2, { opacity: 0, y: 12, duration: 0.32 }, 0.04);
+        if (sub) tl.from(sub, { opacity: 0, y: 8, duration: 0.26 }, 0.12);
+        if (caps.length) tl.from(caps, { opacity: 0, y: 10, duration: 0.26, stagger: 0.05 }, 0.16);
       }
-      if (card) tl.from(card, { opacity: 0, y: 16, scale: 0.975, duration: 0.38 }, 0.06);
+      if (card) tl.from(card, { opacity: 0, y: 14, duration: 0.34 }, 0.06);
     },
     // 2. Transisi pindah halaman / tab (interruptible, cepat untuk pemakaian harian)
     view(el) {
@@ -413,10 +414,33 @@
     document.body.classList.toggle('masuk', id === 'vLogin');
     document.body.classList.toggle('has-nav', id === 'vAdmin' || id === 'vSiswa');
     $('vLoad').hidden = true;
-    ['vLogin', 'vClaim', 'vAlumni', 'vSiswa', 'vAdmin'].forEach(v => $(v).hidden = v !== id);
+    ['vLogin', 'vClaim', 'vSetupCred', 'vAlumni', 'vSiswa', 'vAdmin'].forEach(v => { if ($(v)) $(v).hidden = v !== id; });
     $('bgfx').hidden = id !== 'vLogin';
     anim($(id));
   }
+  const RESERVED_USERNAMES = new Set(['admin', 'guru', 'wali', 'zidan', 'zidane', 'root', 'system', 'siswa', 'ketua', 'support', 'help', 'staff']);
+  function normUsername(u) { return String(u || '').trim().toLowerCase(); }
+  function validUsername(u) { return /^[a-z0-9][a-z0-9._]{2,23}$/.test(u) && u.indexOf('..') < 0 && !RESERVED_USERNAMES.has(u); }
+  function saranUsername(nama, nis) {
+    const parts = String(nama || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+    const tail = String(nis || '').replace(/\D/g, '').slice(-4);
+    let base = parts.length >= 2 ? parts[0] + '.' + parts[1] : (parts[0] || 'siswa') + (tail || '01');
+    base = base.replace(/[^a-z0-9._]/g, '').replace(/^\.+|\.+$/g, '').slice(0, 24);
+    if (base.length < 3) base = (base + (tail || '123')).slice(0, 24);
+    if (RESERVED_USERNAMES.has(base)) base = (base + (tail || '01')).slice(0, 24);
+    return base;
+  }
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.pwd-toggle');
+    if (!btn) return;
+    const inp = $(btn.dataset.pwdFor);
+    if (!inp) return;
+    const showTxt = inp.type === 'password';
+    inp.type = showTxt ? 'text' : 'password';
+    btn.textContent = showTxt ? 'Sembunyi' : 'Lihat';
+    btn.setAttribute('aria-pressed', String(showTxt));
+    btn.setAttribute('aria-label', showTxt ? 'Sembunyikan password' : 'Tampilkan password');
+  });
   function toast(text, err) {
     const el = document.createElement('div'); el.className = 'toast' + (err ? ' err' : ''); el.textContent = text;
     $('toasts').appendChild(el);
@@ -517,11 +541,11 @@
         if (j.error === 'token_invalid') {
           console.warn('Login ditolak server:', j.alasan || '(tanpa alasan)');
           if (tokKirim && token && tokKirim !== token) throw new Error('');
-          if (me && j.alasan !== 'client_id_beda' && !sudahReauth) {
+          if (me && j.alasan !== 'client_id_beda' && !sudahReauth && String(tokKirim || '').indexOf('zl1.') !== 0) {
             const ok = await mintaSesiBaru();
             if (ok) { sudahReauth = true; i--; continue; }
           }
-          logout(j.alasan === 'client_id_beda' ? 'Pengaturan belum cocok: CLIENT_ID di Code.gs berbeda dengan di config.js. Hubungi guru.' : 'Sesi habis atau token ditolak server. Masuk lagi dengan Google.');
+          logout(j.alasan === 'client_id_beda' ? 'Pengaturan belum cocok: CLIENT_ID di Code.gs berbeda dengan di config.js. Hubungi guru.' : 'Sesi habis atau token ditolak server. Masuk lagi dengan Google atau username.');
           throw new Error('');
         }
         throw new Error(ERR[j.error] || ERR.server_error);
@@ -619,7 +643,7 @@
     }
     const seq = ++bootSeq;
     const em = emailToken(token), c = em && bacaCache(em);
-    if (c && c.me && (c.me.role === 'siswa' || c.me.role === 'ketua')) { // tampil dulu dari data terakhir, lalu pastikan ke server
+    if (c && c.me && (c.me.role === 'siswa' || c.me.role === 'ketua') && c.me.punyaKredensial !== false) { // tampil dulu dari data terakhir, lalu pastikan ke server
       setLoginSibuk(false);
       tugasSiswa = c.tugas || []; render(c.me);
       try {
@@ -672,7 +696,27 @@
       }).catch(e => { $('alRiw').innerHTML = `<div class="panel"><p class="late" style="margin:0">${esc(e.message || 'Gagal memuat riwayat nilai.')}</p></div>`; });
       return;
     }
-    if (m.role === 'belum_terdaftar') { if (typeof aiChatReset === 'function') aiChatReset(true); $('navbar').hidden = true; if ($('wsSide')) $('wsSide').hidden = true; if ($('wsHead')) $('wsHead').hidden = true; $('cEmail').textContent = m.email; return show('vClaim'); }
+    if (m.role === 'belum_terdaftar') {
+      if (typeof aiChatReset === 'function') aiChatReset(true);
+      $('navbar').hidden = true; if ($('wsSide')) $('wsSide').hidden = true; if ($('wsHead')) $('wsHead').hidden = true;
+      $('cEmail').textContent = m.email;
+      if ($('fUser')) { $('fUser').value = ''; delete $('fUser').dataset.manual; }
+      if ($('fPass')) $('fPass').value = '';
+      if ($('fPass2')) $('fPass2').value = '';
+      msg('claimMsg');
+      return show('vClaim');
+    }
+    if ((m.role === 'siswa' || m.role === 'ketua') && m.punyaKredensial === false) {
+      if (typeof aiChatReset === 'function') aiChatReset(true);
+      $('navbar').hidden = true; if ($('wsSide')) $('wsSide').hidden = true; if ($('wsHead')) $('wsHead').hidden = true;
+      if ($('scNama')) $('scNama').textContent = m.nama + (m.kelas ? ' (' + m.kelas + ')' : '');
+      if ($('scEmail')) $('scEmail').textContent = m.email || '';
+      if ($('scUser')) $('scUser').value = m.username || saranUsername(m.nama, m.nis);
+      if ($('scPass')) $('scPass').value = '';
+      if ($('scPass2')) $('scPass2').value = '';
+      msg('scMsg');
+      return show('vSetupCred');
+    }
     if (m.role === 'admin') { if (typeof aiChatReset === 'function') aiChatReset(true); $('btnBell').hidden = false; $('btnBell').title = 'Kelola pengumuman'; $('lpBack').hidden = false; const wsAwal = bacaAdminWs(); setAdminMode(wsAwal, false); show('vAdmin'); pushSinkron(); const defV = wsAwal === 'wali' ? (kelasModulList.length ? 'pKelas' : 'pLapor') : 'pHome'; catatNav({ r: 'a', v: defV }, true); const p = goAdmin(defV); if (typeof tourCekMulai === 'function') tourCekMulai(m); return p; }
     if (m.role === 'wali') { if (typeof aiChatReset === 'function') aiChatReset(true); if ($('wsSide')) $('wsSide').hidden = true; if ($('wsHead')) $('wsHead').hidden = true; buildNav('wali'); show('vAdmin'); $('lpBack').hidden = true; pushSinkron(); catatNav({ r: 'a', v: 'pLapor' }, true); const p = goAdmin('pLapor'); if (typeof tourCekMulai === 'function') tourCekMulai(m); return p; } // wali kelas: hanya laporan kelasnya
     if ($('wsSide')) $('wsSide').hidden = true; if ($('wsHead')) $('wsHead').hidden = true;
@@ -685,17 +729,110 @@
     if (typeof tourCekMulai === 'function') tourCekMulai(m);
   }
 
+  // Switcher tab login Google vs Username siswa
+  function setLoginTab(mode) {
+    const isUser = mode === 'user';
+    if ($('tabLoginGoogle')) {
+      $('tabLoginGoogle').classList.toggle('on', !isUser);
+      $('tabLoginGoogle').classList.toggle('ghost', isUser);
+      $('tabLoginGoogle').setAttribute('aria-selected', String(!isUser));
+    }
+    if ($('tabLoginUser')) {
+      $('tabLoginUser').classList.toggle('on', isUser);
+      $('tabLoginUser').classList.toggle('ghost', !isUser);
+      $('tabLoginUser').setAttribute('aria-selected', String(isUser));
+    }
+    if ($('paneLoginGoogle')) $('paneLoginGoogle').hidden = isUser;
+    if ($('paneLoginUser')) $('paneLoginUser').hidden = !isUser;
+    msg('loginMsg');
+    if (isUser && $('luUser')) $('luUser').focus();
+  }
+  if ($('tabLoginGoogle')) $('tabLoginGoogle').onclick = () => setLoginTab('google');
+  if ($('tabLoginUser')) $('tabLoginUser').onclick = () => setLoginTab('user');
+  if ($('fLoginUser')) {
+    $('fLoginUser').onsubmit = async e => {
+      e.preventDefault();
+      msg('loginMsg');
+      const username = normUsername($('luUser').value), password = $('luPass').value;
+      if (!username || !password) return msg('loginMsg', 'Isi username dan password dulu.');
+      const b = $('btnLoginUser'), old = b.textContent;
+      b.disabled = true; b.textContent = 'Memeriksa…';
+      try {
+        const r = await api('loginPassword', { username, password });
+        token = r.token;
+        try { sessionStorage.setItem('tok', token); } catch (ex) {}
+        $('luPass').value = '';
+        await boot({ baruLogin: true });
+      } catch (err) {
+        if (err && err.message) msg('loginMsg', err.message);
+      }
+      b.disabled = false; b.textContent = old;
+    };
+  }
+
+  // Saran username otomatis saat siswa baru mengisi Nama & NIS di #vClaim
+  const syncSaranClaim = () => {
+    if (!$('fUser') || $('fUser').dataset.manual === '1') return;
+    const nm = $('fNama').value.trim();
+    if (nm.length >= 3) $('fUser').value = saranUsername(nm, $('fNis').value.trim());
+  };
+  if ($('fNama')) $('fNama').addEventListener('input', syncSaranClaim);
+  if ($('fNis')) $('fNis').addEventListener('input', syncSaranClaim);
+  if ($('fUser')) $('fUser').addEventListener('input', () => { $('fUser').dataset.manual = $('fUser').value.trim() ? '1' : ''; });
+
   $('btnClaim').onclick = async () => {
     const nama = $('fNama').value.trim(), nis = $('fNis').value.trim();
+    const username = $('fUser') ? normUsername($('fUser').value) : '';
+    const password = $('fPass') ? $('fPass').value : '';
+    const password2 = $('fPass2') ? $('fPass2').value : '';
     msg('claimMsg');
     if (!nama || !nis) return msg('claimMsg', 'Isi nama lengkap dan NIS (atau kode) dulu.');
+    if ($('fUser')) {
+      if (!validUsername(username)) return msg('claimMsg', ERR.username_tidak_valid);
+      if (password.trim().length < 6 || password.length > 72) return msg('claimMsg', ERR.password_pendek);
+      if (password !== password2) return msg('claimMsg', 'Ulangi password harus sama persis.');
+    }
     const b = $('btnClaim'); b.disabled = true; b.textContent = 'Memeriksa…';
-    try { const m = (await api('claim', { nama, nis })).me; rayakan($('btnClaim')); toast('Akun terhubung. Selamat datang, ' + m.nama.split(' ')[0] + '!'); render(m); }
-    catch (e) { msg('claimMsg', e.message); }
+    try {
+      const m = (await api('claim', { nama, nis, username, password })).me;
+      rayakan($('btnClaim')); toast('Akun terhubung. Selamat datang, ' + m.nama.split(' ')[0] + '!');
+      render(m);
+    } catch (e) { msg('claimMsg', e.message); }
     b.disabled = false; b.textContent = 'Hubungkan akun';
   };
   $('fNama').onkeydown = e => { if (e.key === 'Enter') $('fNis').focus(); };
-  $('fNis').onkeydown = e => { if (e.key === 'Enter') $('btnClaim').click(); };
+  $('fNis').onkeydown = e => { if (e.key === 'Enter') ($('fUser') || $('btnClaim')).focus(); };
+  if ($('fUser')) $('fUser').onkeydown = e => { if (e.key === 'Enter') $('fPass').focus(); };
+  if ($('fPass')) $('fPass').onkeydown = e => { if (e.key === 'Enter') $('fPass2').focus(); };
+  if ($('fPass2')) $('fPass2').onkeydown = e => { if (e.key === 'Enter') $('btnClaim').click(); };
   $('cOut').onclick = e => { e.preventDefault(); logout(); };
-  $('btnOut').onclick = async () => { if (!(await konfirmasi('Keluar dari akun ini? Kamu perlu masuk lagi dengan Google untuk membuka aplikasi.', { ya: 'Keluar', tidak: 'Batal' }))) return; await pushCabutSaatKeluar(); if (me && me.email) { try { sessionStorage.removeItem(kunciCache(me.email)); sessionStorage.removeItem(kunciCacheKelas(me.email)); localStorage.removeItem(kunciCache(me.email)); localStorage.removeItem(kunciCacheKelas(me.email)); } catch (e) {} } logout(); };
+
+  // Gerbang wajib sekali buat username & password untuk siswa lama di Semester 2
+  if ($('fSetupCred')) {
+    $('fSetupCred').onsubmit = async e => {
+      e.preventDefault();
+      msg('scMsg');
+      const username = normUsername($('scUser').value), password = $('scPass').value, password2 = $('scPass2').value;
+      if (!validUsername(username)) return msg('scMsg', ERR.username_tidak_valid);
+      if (password.trim().length < 6 || password.length > 72) return msg('scMsg', ERR.password_pendek);
+      if (password !== password2) return msg('scMsg', 'Ulangi password harus sama persis.');
+      const b = $('btnSetupCred'), old = b.textContent;
+      b.disabled = true; b.textContent = 'Menyimpan…';
+      try {
+        const r = await api('aturKredensial', { username, password });
+        if (r.token && String(token || '').indexOf('zl1.') === 0) {
+          token = r.token;
+          try { sessionStorage.setItem('tok', token); } catch (ex) {}
+        }
+        rayakan(b);
+        toast('Username dan password tersimpan.');
+        render(r.me);
+        wrappedSyncSiswa();
+      } catch (err) { msg('scMsg', err.message); }
+      b.disabled = false; b.textContent = old;
+    };
+  }
+  if ($('scOut')) $('scOut').onclick = e => { e.preventDefault(); logout(); };
+
+  $('btnOut').onclick = async () => { if (!(await konfirmasi('Keluar dari akun ini? Kamu perlu masuk lagi dengan Google atau username untuk membuka aplikasi.', { ya: 'Keluar', tidak: 'Batal' }))) return; await pushCabutSaatKeluar(); if (me && me.email) { try { sessionStorage.removeItem(kunciCache(me.email)); sessionStorage.removeItem(kunciCacheKelas(me.email)); localStorage.removeItem(kunciCache(me.email)); localStorage.removeItem(kunciCacheKelas(me.email)); } catch (e) {} } logout(); };
 

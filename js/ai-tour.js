@@ -241,10 +241,9 @@
     const sapa = namaDepan ? `Halo, ${namaDepan}! ` : 'Halo! ';
     if (m.role === 'admin') {
       return [
-        { title: 'Selamat datang di Zidan Labs!', body: `${sapa}Sekarang ruang guru terbagi ke 2 mode kerja: Mengajar (tugas, remedial, absen mapel, nilai) dan Wali Kelas (kelasku, laporan, pengumuman, siswa).` },
-        { sel: () => tourElTerlihat('#wsSide') || tourElTerlihat('#wsHead'), title: 'Pindah Mode Mengajar & Wali Kelas', body: 'Klik tombol ini kapan saja untuk berpindah antara urusan mapel (Mengajar) dan manajemen kelas (Wali Kelas) tanpa menu menumpuk.' },
-        { sel: () => tourElTerlihat('#nav [data-go="pTugas"]') || tourElTerlihat('#nav [data-go="pKelas"]'), title: 'Navigasi Ringkas & Fokus', body: 'Menu di sini otomatis menyesuaikan mode yang aktif, sehingga di PC maupun HP semua halaman bisa diakses langsung.' },
-        { sel: () => tourElTerlihat('#nav [data-go="pRemedial"]') || tourElTerlihat('#nav [data-go="pLapor"]'), title: 'Remedial & Laporan Kelas', body: 'Di mode Mengajar kamu bisa verifikasi remedial AI; di mode Wali Kelas kamu bisa pantau kas, piket, absen harian, dan cetak PDF bulanan.' },
+        { title: 'Selamat datang di Zidan Labs!', body: `${sapa}Semua menu guru sekarang tersusun dalam satu navigasi terpadu: kelompok Mengajar (tugas, absen, nilai, remedial, siswa) dan kelompok Wali Kelas (kelas wali, laporan, pengumuman).` },
+        { sel: () => tourElTerlihat('#nav [data-go="pTugas"]') || tourElTerlihat('#nav'), title: 'Navigasi Langsung Tanpa Pindah Mode', body: 'Di PC seluruh menu tampil di sidebar kiri. Di HP, 4 menu inti ada di bilah bawah dan menu lainnya ada di tombol Lainnya.' },
+        { sel: () => tourElTerlihat('#nav [data-go="pRemedial"]') || tourElTerlihat('#btnMobMore'), title: 'Remedial & Laporan Kelas', body: 'Buka antrean verifikasi remedial AI, pantau kas dan piket kelas wali, serta cetak PDF bulanan kapan saja.' },
         { sel: () => tourElTerlihat('#btnBell') || tourElTerlihat('#avatar'), title: 'Pengumuman & Info Akun', body: 'Kirim pengumuman ke siswa lewat ikon lonceng, dan cek info sistem atau ulangi panduan ini kapan saja dari ikon profil.' }
       ];
     }
@@ -379,7 +378,7 @@
     $('tourBody').textContent = st.body;
     $('tourDots').innerHTML = tourSteps.map((_, i) => `<i${i === tourIdx ? ' class="on"' : ''}></i>`).join('');
     $('tourPrev').hidden = tourIdx === 0;
-    $('tourNext').textContent = tourIdx === tourSteps.length - 1 ? (tourModeMenu ? 'Paham!' : 'Mulai pakai!') : 'Lanjut →';
+    $('tourNext').textContent = tourIdx === tourSteps.length - 1 ? (tourModeMenu ? 'Paham' : 'Mulai pakai') : 'Lanjut';
     tourPosisi();
     requestAnimationFrame(tourPosisi);
   }

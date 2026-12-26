@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0D231A">
-<meta name="description" content="Zidan Labs — Portal tugas, nilai, kehadiran, dan manajemen kelas untuk siswa, guru, dan wali kelas.">
+<meta name="description" content="Zidan Labs: portal tugas, nilai, kehadiran, dan manajemen kelas untuk siswa, guru, dan wali kelas.">
 <meta name="apple-mobile-web-app-title" content="Zidan Labs">
 <title>Zidan Labs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,8 +17,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/Flip.min.js" defer></script>
-<link rel="stylesheet" href="css/base.css?v=2026.12.20-c">
-<link rel="stylesheet" href="css/modules.css?v=2026.12.20-c">
+<link rel="stylesheet" href="css/base.css?v=2026.12.26-b">
+<link rel="stylesheet" href="css/modules.css?v=2026.12.26-b">
 </head>
 <body>
 <a href="#main" class="skip-link">Langsung ke isi utama</a>
@@ -46,6 +46,15 @@
   <div class="nav" id="nav"></div>
   <div class="side-foot" id="sideFoot"></div>
 </nav>
+<div id="mobMore" class="mob-more-backdrop noprint" hidden role="dialog" aria-modal="true" aria-labelledby="mobMoreTitle">
+  <div class="mob-more-sheet">
+    <div class="mob-more-head">
+      <strong id="mobMoreTitle">Menu lainnya</strong>
+      <button type="button" class="ghost small" id="mobMoreClose" aria-label="Tutup menu">Tutup</button>
+    </div>
+    <div class="mob-more-grid" id="mobMoreGrid"></div>
+  </div>
+</div>
 
 <main id="main" tabindex="-1">
 <div id="pushBanner" class="panel" hidden role="region" aria-label="Notifikasi"><strong>Aktifkan notifikasi</strong><p class="muted" style="margin:2px 0 10px">Dapat pengingat deadline, tugas baru, nilai keluar, dan pengumuman langsung di perangkat ini.</p><div class="bar"><button class="small" id="pushBannerYa" type="button">Aktifkan</button><button class="ghost small" id="pushBannerNanti" type="button">Nanti</button></div></div>
@@ -59,53 +68,105 @@
   <section id="vLogin" class="login" hidden>
     <div class="login-shell">
       <div class="login-hero">
-        <span class="hero-kicker"><i></i> Portal Kelas &amp; Penilaian Digital</span>
-        <span class="script">buka, cek, kumpulkan.</span>
-        <h2>Semua tugas, nilai, dan <span class="hl">info kelas</span> di satu ruang.</h2>
-        <p class="hero-sub">Kelola pengumpulan tugas, pantau nilai akhir otomatis sesuai KKM, absensi harian, piket, sampai transparansi kas kelas — cepat di PC maupun HP.</p>
-        <div class="hero-feats">
-          <div class="hero-feat"><strong>Tugas &amp; Deadline</strong><span>Kumpul lewat link atau file dengan pengingat otomatis.</span></div>
-          <div class="hero-feat"><strong>Nilai &amp; Rekap</strong><span>Matriks nilai ala spreadsheet, bobot KKM, &amp; cetak PDF.</span></div>
-          <div class="hero-feat"><strong>Kelasku Lengkap</strong><span>Absensi harian, surat sakit, piket, jadwal, dan kas kelas.</span></div>
-        </div>
+        <h2>Semua tugas, nilai, dan info kelas di satu ruang.</h2>
+        <p class="hero-sub">Kelola pengumpulan tugas, pantau nilai akhir otomatis sesuai KKM, absensi harian, piket, sampai transparansi kas kelas, cepat di PC maupun HP.</p>
+        <dl class="hero-caps">
+          <div class="hero-cap"><dt>Tugas dan deadline</dt><dd>Kumpul lewat link atau file dengan pengingat otomatis sebelum tenggat.</dd></div>
+          <div class="hero-cap"><dt>Nilai dan rekap</dt><dd>Matriks nilai ala spreadsheet, bobot KKM, remedial, dan cetak PDF.</dd></div>
+          <div class="hero-cap"><dt>Kelasku lengkap</dt><dd>Absensi harian, surat sakit, jadwal piket, pelajaran, dan kas kelas.</dd></div>
+        </dl>
+        <p class="script" style="margin-top:var(--space-md)">buka, cek, kumpulkan.</p>
       </div>
       <div class="panel logincard">
-        <span class="script">buka, cek, kumpulkan.</span>
         <h1>Masuk ke Zidan Labs</h1>
-        <p class="muted" style="margin:0 0 18px">Tugas, nilai, dan info kelasmu ada di sini. Pakai akun Google sekolahmu.</p>
-        <div id="gbtn"></div>
-        <div class="login-load" id="loginLoad" role="status" aria-live="polite" hidden><span class="spin" aria-hidden="true"></span><span id="loginLoadTxt">Memverifikasi akun Google…</span></div>
+        <p class="muted">Pilih masuk dengan Google atau username siswa yang sudah kamu buat.</p>
+        <div class="seg login-tabs" role="tablist" aria-label="Metode masuk">
+          <button type="button" class="small on" id="tabLoginGoogle" role="tab" aria-selected="true" aria-controls="paneLoginGoogle">Google</button>
+          <button type="button" class="small ghost" id="tabLoginUser" role="tab" aria-selected="false" aria-controls="paneLoginUser">Username siswa</button>
+        </div>
+        <div id="paneLoginGoogle" role="tabpanel" aria-labelledby="tabLoginGoogle">
+          <div id="gbtn"></div>
+          <div class="login-load" id="loginLoad" role="status" aria-live="polite" hidden><span class="spin" aria-hidden="true"></span><span id="loginLoadTxt">Memverifikasi akun Google…</span></div>
+          <p class="muted" style="margin-top:var(--space-sm);font-size:var(--text-sm)">Pertama kali masuk di semester ini? Setelah login Google, kamu diminta melengkapi username dan password sekali saja.</p>
+        </div>
+        <div id="paneLoginUser" role="tabpanel" aria-labelledby="tabLoginUser" hidden>
+          <form id="fLoginUser" class="auth-form" novalidate>
+            <label for="luUser">Username</label>
+            <input id="luUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" placeholder="contoh: nadia.putri">
+            <label for="luPass">Password</label>
+            <div class="pwd-wrap">
+              <input id="luPass" type="password" autocomplete="current-password" maxlength="72">
+              <button type="button" class="ghost small pwd-toggle" data-pwd-for="luPass" aria-label="Tampilkan password" aria-pressed="false">Lihat</button>
+            </div>
+            <button type="submit" id="btnLoginUser" class="auth-submit">Masuk dengan username</button>
+          </form>
+          <p class="muted" style="margin-top:var(--space-xs);font-size:var(--text-xs)">Khusus siswa yang sudah membuat username. Lupa password? Masuk lewat tab Google lalu ganti di Info akun, atau hubungi guru.</p>
+        </div>
         <div class="msg" id="loginMsg" role="alert"></div>
-        <div class="login-wv" id="loginWv" hidden>Kamu membuka dari browser dalam aplikasi (seperti WhatsApp/Instagram). Jika login Google macet, tekan titik tiga di pojok lalu pilih <strong>Buka di Chrome / Safari</strong>.</div>
-        <p class="muted" style="margin:14px 0 0;font-size:.9rem">Pertama kali masuk? Kamu diminta mengisi nama dan NIS (atau kode dari guru), cukup sekali.</p>
+        <div class="login-wv" id="loginWv" hidden>Kamu membuka dari browser dalam aplikasi (seperti WhatsApp/Instagram). Jika login Google macet, gunakan tab <strong>Username siswa</strong> atau buka di Chrome / Safari.</div>
         <details class="bantuan">
           <summary>Tidak bisa masuk?</summary>
           <ul>
-            <li>Pakai akun Google yang sama dengan yang didaftarkan guru.</li>
+            <li>Pakai akun Google yang sama dengan yang didaftarkan guru, atau login lewat tab Username siswa.</li>
+            <li>Lupa password? Masuk lewat Google lalu ubah password di menu Info akun, atau minta guru mereset password.</li>
             <li>Lupa NIS atau kodenya? Tanya wali kelas atau guru.</li>
-            <li>Salah akun? Pilih akun Google lain saat diminta masuk.</li>
           </ul>
-          <a class="tombol" id="waBantuan" target="_blank" rel="noopener noreferrer" hidden>Chat wali kelas</a>
-          <a class="ghost tombol" href="panduan.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;margin-left:6px">Video Panduan</a>
+          <div class="bar" style="margin:var(--space-xs) 0 0">
+            <a class="tombol small" id="waBantuan" target="_blank" rel="noopener noreferrer" hidden>Chat wali kelas</a>
+            <a class="ghost tombol small" href="panduan.html" target="_blank" rel="noopener noreferrer">Video Panduan</a>
+          </div>
         </details>
-        <p class="muted" style="margin:12px 0 0;font-size:.86rem">Baru pertama kali pakai? <a href="panduan.html" target="_blank" rel="noopener noreferrer"><strong>Lihat Video Panduan Siswa →</strong></a></p>
-        <p class="muted" style="margin:8px 0 0;font-size:.82rem">Nilai tiap siswa hanya terlihat oleh siswa itu sendiri dan guru. <a href="privacy.html" target="_blank" rel="noopener noreferrer">Kebijakan Privasi</a></p>
+        <div class="login-links">
+          <span class="muted">Baru pertama kali? <a href="panduan.html" target="_blank" rel="noopener noreferrer"><strong>Video panduan</strong></a></span>
+          <span class="muted">Nilai hanya terlihat olehmu dan guru. <a href="privacy.html" target="_blank" rel="noopener noreferrer">Kebijakan Privasi</a></span>
+        </div>
       </div>
     </div>
   </section>
 
   <section id="vClaim" hidden>
     <h1>Hubungkan akunmu ke daftar siswa</h1>
-    <p class="muted">Cukup sekali. Isi nama dan NIS (atau kode dari guru) sesuai data di kelas.</p>
-    <p class="muted">Kamu masuk sebagai <strong id="cEmail"></strong>. Bukan akunmu? <a href="#" id="cOut">Ganti akun</a> · <a href="panduan.html#01-login-klaim" target="_blank" rel="noopener noreferrer">Lihat video cara klaim</a></p>
+    <p class="muted">Cukup sekali. Isi nama, NIS (atau kode dari guru), serta buat username dan password untuk opsi masuk tanpa Google.</p>
+    <p class="muted">Kamu masuk sebagai <strong id="cEmail"></strong>. Bukan akunmu? <a href="#" id="cOut">Ganti akun</a> atau <a href="panduan.html#01-login-klaim" target="_blank" rel="noopener noreferrer">lihat video cara klaim</a>.</p>
     <div class="panel narrow">
       <label for="fNama">Nama lengkap</label>
       <input id="fNama" autocomplete="name">
       <label for="fNis">NIS atau kode siswa</label>
       <input id="fNis" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <label for="fUser">Username baru (huruf kecil, angka, titik, atau garis bawah)</label>
+      <input id="fUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" placeholder="contoh: nadia.putri">
+      <label for="fPass">Password baru (minimal 6 karakter)</label>
+      <div class="pwd-wrap">
+        <input id="fPass" type="password" autocomplete="new-password" minlength="6" maxlength="72">
+        <button type="button" class="ghost small pwd-toggle" data-pwd-for="fPass" aria-label="Tampilkan password" aria-pressed="false">Lihat</button>
+      </div>
+      <label for="fPass2">Ulangi password</label>
+      <input id="fPass2" type="password" autocomplete="new-password" minlength="6" maxlength="72">
       <button id="btnClaim">Hubungkan akun</button>
       <div class="msg" id="claimMsg" role="alert"></div>
       <p class="muted" style="margin:10px 0 0;font-size:.82rem">Dengan menghubungkan akun, data kelasmu dikelola sesuai <a href="privacy.html" target="_blank" rel="noopener noreferrer">Kebijakan Privasi</a>.</p>
+    </div>
+  </section>
+
+  <section id="vSetupCred" hidden>
+    <h1>Buat username dan password dulu</h1>
+    <p class="muted">Mulai semester ini kamu bisa masuk pakai Google atau username. Cukup buat sekali sebelum lanjut ke beranda.</p>
+    <p class="muted">Masuk sebagai <strong id="scNama"></strong> (<span id="scEmail"></span>). Bukan akunmu? <a href="#" id="scOut">Ganti akun</a></p>
+    <div class="panel narrow">
+      <form id="fSetupCred" class="auth-form" novalidate>
+        <label for="scUser">Username (3 sampai 24 karakter: huruf kecil, angka, titik, atau garis bawah)</label>
+        <input id="scUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24">
+        <p class="muted hint" id="scUserHint">Saran otomatis dari nama dan NIS kamu, boleh diubah selama belum dipakai teman lain.</p>
+        <label for="scPass">Password baru (minimal 6 karakter)</label>
+        <div class="pwd-wrap">
+          <input id="scPass" type="password" autocomplete="new-password" minlength="6" maxlength="72">
+          <button type="button" class="ghost small pwd-toggle" data-pwd-for="scPass" aria-label="Tampilkan password" aria-pressed="false">Lihat</button>
+        </div>
+        <label for="scPass2">Ulangi password baru</label>
+        <input id="scPass2" type="password" autocomplete="new-password" minlength="6" maxlength="72">
+        <button type="submit" id="btnSetupCred">Simpan dan masuk</button>
+        <div class="msg" id="scMsg" role="alert"></div>
+      </form>
     </div>
   </section>
 
@@ -120,7 +181,7 @@
   <!-- Siswa / ketua kelas -->
   <section id="vSiswa" hidden>
     <div id="sHome">
-      <div class="pg-head"><div><h1 id="sHello" style="margin-bottom:4px"></h1><p class="muted" id="sInfo"></p></div><div class="pg-acts"><a class="ghost small tombol" href="panduan.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center">Video Panduan</a><button class="ghost small btn-panduan" type="button" data-tour-menu="sHome">? Panduan</button></div></div>
+      <div class="pg-head"><div><h1 id="sHello" style="margin-bottom:4px"></h1><p class="muted" id="sInfo"></p></div><div class="pg-acts"><button class="ghost small btn-panduan" type="button" data-tour-menu="sHome">Panduan</button></div></div>
       <div id="sDash"></div>
     </div>
     <div id="sTugas" hidden>
@@ -131,7 +192,7 @@
       </div>
       <div id="sList"></div>
     </div>
-    <div id="sHadir" hidden><div class="pg-head"><div><h1>Kehadiran per Mapel</h1><p class="muted" style="margin:2px 0 0">Rekap pertemuan tiap mata pelajaran.</p></div><div class="pg-acts"><button class="ghost small" id="btnKeHarian" type="button" hidden>Absen Harian &amp; Surat →</button><button class="ghost small btn-panduan" type="button" data-tour-menu="sHadir">? Panduan</button></div></div><div id="sHadirBody"></div></div>
+    <div id="sHadir" hidden><div class="pg-head"><div><h1>Kehadiran per Mapel</h1><p class="muted" style="margin:2px 0 0">Rekap pertemuan tiap mata pelajaran.</p></div><div class="pg-acts"><button class="ghost small" id="btnKeHarian" type="button" hidden>Absen Harian &amp; Surat</button><button class="ghost small btn-panduan" type="button" data-tour-menu="sHadir">Panduan</button></div></div><div id="sHadirBody"></div></div>
     <div id="sKelas" hidden><div class="pg-head"><div><h1>Kelasku</h1></div><div class="pg-acts"><button class="ghost small btn-panduan" type="button" data-tour-menu="sKelas">? Panduan</button></div></div><div id="sKelasBody"></div></div>
     <div id="sLapKelas" hidden><div id="sLapKelasBody"></div></div>
     <div id="sNilai" hidden><div class="pg-head"><div><h1>Nilai</h1><p class="muted">Nilai akhir = rata-rata dari komponen yang sudah ada: rata-rata tugas, rata-rata sumatif, STS, dan SAS. STS dan SAS baru dihitung setelah ada nilainya. Hanya dari nilai yang sudah dirilis guru.</p></div><div class="pg-acts"><button class="ghost small btn-panduan" type="button" data-tour-menu="sNilai">? Panduan</button></div></div><div id="sNilaiBody"></div><div id="sRiwWrap"></div></div>
@@ -190,7 +251,7 @@
     </div>
 
     <div id="pKelas" hidden>
-      <div class="row"><h1 style="margin:0">Kelas wali</h1><button class="ghost small" id="kmBack" type="button">← Beranda</button></div>
+      <div class="row"><h1 style="margin:0">Kelas wali</h1><button class="ghost small" id="kmBack" type="button">Beranda</button></div>
       <div id="pKelasBody"></div>
     </div>
 
@@ -199,7 +260,7 @@
         <h1 id="lpTitle" style="margin:0">Laporan kelas</h1>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button class="ghost small" id="lpModeWa" type="button">Rekap mingguan &amp; WA</button>
-          <button class="ghost small" id="lpBack" type="button">← Beranda</button>
+          <button class="ghost small" id="lpBack" type="button">Beranda</button>
         </div>
       </div>
       <div id="lpBulan">
@@ -238,7 +299,7 @@
       </div>
       <div id="lpMingguWrap" hidden>
         <div class="bar noprint" id="lpBarMinggu">
-          <button class="ghost small" id="lbBuka" type="button">← Kembali ke Laporan Cetak</button>
+          <button class="ghost small" id="lbBuka" type="button">Kembali ke Laporan Cetak</button>
           <label for="lpSampai" style="margin:0">7 hari sampai</label><input id="lpSampai" type="date" style="width:auto;margin:0"><span class="muted" id="lpRentang"></span>
         </div>
         <div id="lpBody"></div>
@@ -247,7 +308,7 @@
 
     <div id="pProfil" hidden>
       <div class="row noprint" style="margin-bottom:10px">
-        <button class="ghost small" id="pfBack" type="button">← Kembali</button>
+        <button class="ghost small" id="pfBack" type="button">Kembali</button>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <select id="pfSem" aria-label="Filter semester" style="width:auto;margin:0" hidden></select>
           <label style="display:inline-flex;gap:6px;align-items:center;margin:0;font-weight:400;font-size:.875rem"><input type="checkbox" id="pfDetailPrint" style="width:auto;margin:0"> Sertakan rincian tiap tugas saat cetak</label>
@@ -264,7 +325,7 @@
         <label for="iJudul">Judul</label><input id="iJudul" maxlength="120">
         <label for="iIsi">Isi (boleh kosong kalau ada gambar)</label><textarea id="iIsi" maxlength="2000"></textarea>
         <label for="iGambar">Gambar (opsional)</label><input id="iGambar" type="file" accept="image/*">
-        <img id="iPrev" alt="Pratinjau gambar" hidden style="max-width:100%;max-height:220px;border-radius:8px;margin:0 0 14px;display:block">
+        <img id="iPrev" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Pratinjau gambar" hidden style="max-width:100%;max-height:220px;border-radius:8px;margin:0 0 14px;display:block">
         <label class="chk" id="iHapusImgWrap" hidden style="margin:-6px 0 12px"><input type="checkbox" id="iHapusImg"> Hapus gambar saat ini</label>
         <label>Tampilkan ke</label><div id="iKelas" class="chk-row"></div>
         <label for="iSampai">Tampil sampai (opsional)</label><input id="iSampai" type="date">
@@ -301,7 +362,7 @@
     </div>
 
     <div id="pRekap" hidden>
-      <button class="ghost small" id="btnBack">← Kembali</button>
+      <button class="ghost small" id="btnBack">Kembali</button>
       <div class="rekap-head">
         <h2 id="rJudul" style="margin-top:0"></h2>
         <p class="muted" id="rInfo" style="margin-bottom:0"></p>
@@ -334,13 +395,13 @@
     </div>
 
     <div id="pNilai" hidden>
-      <div class="pg-head"><div><h1>Nilai</h1><p class="muted" id="nAturanInfo">Angka = nilai · … = sudah kumpul, belum dinilai · – = belum kumpul. Nilai akhir = rata-rata komponen yang ada (tugas, sumatif, STS, SAS).</p></div></div>
+      <div class="pg-head"><div><h1>Nilai</h1><p class="muted" id="nAturanInfo">Angka berarti nilai, tanda titik tiga berarti sudah kumpul belum dinilai, garis berarti belum kumpul. Nilai akhir adalah rata-rata komponen yang ada (tugas, sumatif, STS, SAS).</p></div></div>
       <div class="toolbar">
         <select id="nSem" aria-label="Semester" style="width:auto;margin:0" hidden></select>
         <label for="nMapel" style="margin:0">Mapel</label><select id="nMapel"></select>
         <label for="nKelas" style="margin:0">Kelas</label><select id="nKelas"></select>
         <button class="ghost small" id="btnCsv">Unduh CSV</button>
-        <button class="small" id="btnImpor" type="button">Impor Excel</button>
+        <button class="ghost small" id="btnImpor" type="button">Impor Excel</button>
         <button class="ghost small" id="btnAturanNilai" type="button">Bobot &amp; KKM</button>
       </div>
 
@@ -416,7 +477,7 @@
       <div id="nlPrevBox" hidden><iframe id="nlPrevFrame" title="Pratinjau file karya siswa" allow="autoplay"></iframe></div>
       <div>
         <p class="muted" id="nlProg" style="margin-top:0"></p>
-        <h3 id="nlNama" style="margin:0 0 6px"></h3>
+        <h2 id="nlNama" style="margin:0 0 6px;font-size:var(--text-title)"></h2>
         <div id="nlIsi" style="margin-bottom:14px"></div>
         <label for="nlNilai">Nilai (0-100)</label><input id="nlNilai" type="number" min="0" max="100" step="any" inputmode="decimal">
         <label for="nlCat">Catatan untuk siswa (opsional)</label><input id="nlCat" maxlength="500">
@@ -426,7 +487,7 @@
       </div>
     </div>
   </div>
-  <div class="actions"><button class="ghost" id="nlSblm" type="button" hidden>← Sebelumnya</button><button class="ghost" id="nlRevisi" type="button">Minta revisi</button><button class="ghost" id="nlLewat" type="button">Lewati</button><button id="nlSimpan" type="button">Simpan dan berikutnya</button></div>
+  <div class="actions"><button class="ghost" id="nlSblm" type="button" hidden>Sebelumnya</button><button class="ghost" id="nlRevisi" type="button">Minta revisi</button><button class="ghost" id="nlLewat" type="button">Lewati</button><button id="nlSimpan" type="button">Simpan dan berikutnya</button></div>
 </dialog>
 <dialog id="dlgRevisi" aria-label="Minta revisi tugas">
   <p id="rvJudul" style="font-weight:600;margin-top:0"></p>
@@ -468,7 +529,7 @@
   <div class="bar"><label for="mlTgl" style="margin:0">Tanggal</label><input id="mlTgl" type="date" style="width:auto;margin:0"><span class="muted" id="mlHari"></span></div>
   <label for="mlKondisi">Kondisi kelas</label>
   <select id="mlKondisi"><option value="">(belum dinilai)</option><option value="aman">Aman</option><option value="perlu_perhatian">Perlu perhatian</option><option value="bermasalah">Bermasalah</option></select>
-  <label for="mlCatatan">Catatan (wajib kalau bukan "Aman")</label><input id="mlCatatan" maxlength="300">
+  <label for="mlCatatan">Catatan (wajib kalau bukan “Aman”)</label><input id="mlCatatan" maxlength="300">
   <div class="cerr" id="mlErr" role="alert"></div>
   <div class="actions"><button class="ghost" id="mlBatal" type="button">Batal</button><button id="mlSimpan" type="button">Simpan</button></div>
 </dialog>
@@ -483,7 +544,7 @@
 <dialog id="dlgAkunInfo" aria-labelledby="iaJudul">
   <strong id="iaJudul" style="display:block;font-size:1.1rem;margin-bottom:6px">Info akun</strong>
   <div id="iaIsi"></div>
-  <p class="muted" style="margin:10px 0 0">Kalau ada yang tidak sesuai, tekan "Muat ulang data". Itu menghapus data tersimpan di HP ini lalu memuat dari awal. <a href="panduan.html" target="_blank" rel="noopener noreferrer">Video Panduan Siswa</a> · <a href="privacy.html" target="_blank" rel="noopener noreferrer">Kebijakan Privasi</a></p>
+  <p class="muted" style="margin:10px 0 0">Kalau ada yang tidak sesuai, tekan “Muat ulang data”. Itu menghapus data tersimpan di HP ini lalu memuat dari awal. <a href="panduan.html" target="_blank" rel="noopener noreferrer">Video Panduan Siswa</a>, <a href="privacy.html" target="_blank" rel="noopener noreferrer">Kebijakan Privasi</a></p>
   <div class="actions"><button class="ghost" id="iaTour" type="button">Panduan aplikasi</button><button class="ghost" id="iaMuat" type="button">Muat ulang data</button><button id="iaTutup" type="button">Tutup</button></div>
 </dialog>
 <dialog id="dlgImpor" aria-labelledby="imJudul" style="max-width:min(96vw,44rem)">
@@ -523,7 +584,7 @@
   <div id="jwBaris"></div>
   <div class="bar"><button class="ghost small" id="jwTambah" type="button">+ Tambah jam</button><label for="jwSalin" style="margin:0">Salin dari</label><select id="jwSalin" style="width:auto;margin:0"></select><button class="ghost small" id="jwSalinBtn" type="button">Salin</button></div>
   <datalist id="jwSaran"></datalist>
-  <label for="jwPenutup">Kalimat penutup briefing (dipakai semua hari)</label><input id="jwPenutup" maxlength="200" placeholder="Contoh: keep going guyss ✨">
+  <label for="jwPenutup">Kalimat penutup briefing (dipakai semua hari)</label><input id="jwPenutup" maxlength="200" placeholder="Contoh: semangat belajar hari ini">
   <div class="cerr" id="jwErr" role="alert"></div>
   <div class="actions"><button class="ghost" id="jwTutup" type="button">Tutup</button><button id="jwSimpan" type="button">Simpan hari ini</button></div>
 </dialog>
@@ -532,8 +593,8 @@
   <p class="muted" style="margin-top:0">Pilih foto jadwal dari sekolah (JPG atau PNG, tulisannya harus jelas). Hasil bacaan AI bisa keliru, jadi cek dan perbaiki dulu sebelum diterapkan.</p>
   <details id="jfJamWrap" class="panel" style="margin:0 0 12px;padding:6px 14px">
     <summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Waktu tiap jam pelajaran</summary>
-    <p class="muted" style="margin:4px 0 8px">Untuk jadwal yang hanya bernomor jam ke-1, ke-2, dan seterusnya (tanpa jam). Isi sekali, tersimpan untuk kelas ini. Kosongkan jam yang tidak dipakai. Jumat atau Sabtu yang dikosongkan memakai tabel Senin–Kamis.</p>
-    <div class="bar" id="jfGrup" role="group" aria-label="Hari"><button class="small" type="button" data-jg="sk">Senin–Kamis</button><button class="ghost small" type="button" data-jg="jm">Jumat</button><button class="ghost small" type="button" data-jg="sb">Sabtu</button></div>
+    <p class="muted" style="margin:4px 0 8px">Untuk jadwal yang hanya bernomor jam ke-1, ke-2, dan seterusnya (tanpa jam). Isi sekali, tersimpan untuk kelas ini. Kosongkan jam yang tidak dipakai. Jumat atau Sabtu yang dikosongkan memakai tabel Senin sampai Kamis.</p>
+    <div class="bar" id="jfGrup" role="group" aria-label="Hari"><button class="small" type="button" data-jg="sk">Senin sampai Kamis</button><button class="ghost small" type="button" data-jg="jm">Jumat</button><button class="ghost small" type="button" data-jg="sb">Sabtu</button></div>
     <div id="jfJam"></div>
     <p class="muted" style="margin:8px 0 4px">Istirahat (kosongkan kalau tidak ada)</p>
     <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:6px;margin-bottom:10px"><select id="jfIstK" style="margin:0;min-width:0" aria-label="Istirahat setelah jam ke"></select><input type="time" id="jfIstM" style="margin:0;min-width:0;padding-left:8px;padding-right:8px" aria-label="Istirahat mulai"><input type="time" id="jfIstS" style="margin:0;min-width:0;padding-left:8px;padding-right:8px" aria-label="Istirahat selesai"></div>
@@ -578,7 +639,7 @@
   <div class="muted" id="ktPreview" style="margin:-2px 0 10px;font-size:.875rem"></div>
   <label for="ktKet">Keterangan</label><input id="ktKet" maxlength="100" placeholder="Contoh: beli spidol dan penghapus">
   <label for="ktNota">Foto nota (opsional, disarankan untuk pengeluaran)</label><input id="ktNota" type="file" accept="image/*">
-  <img id="ktNotaPrev" alt="Pratinjau foto nota" hidden style="max-width:100%;max-height:180px;border-radius:8px;margin:0 0 12px;display:block">
+  <img id="ktNotaPrev" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Pratinjau foto nota" hidden style="max-width:100%;max-height:180px;border-radius:8px;margin:0 0 12px;display:block">
   <div class="cerr" id="ktErr" role="alert"></div>
   <div class="actions"><button class="ghost" id="ktBatal" type="button">Batal</button><button id="ktSimpan" type="button">Simpan</button></div>
 </dialog>
@@ -600,7 +661,7 @@
         <button class="ghost small" type="button" data-iunom="20000">Rp 20.000</button>
       </div>
       <label for="iuMinggu">Buat sekaligus</label>
-      <select id="iuMinggu"><option value="1">1 iuran saja</option><option value="4">4 minggu sekaligus (Minggu 1–4)</option><option value="5">5 minggu sekaligus (Minggu 1–5)</option></select>
+      <select id="iuMinggu"><option value="1">1 iuran saja</option><option value="4">4 minggu sekaligus (Minggu 1 sampai 4)</option><option value="5">5 minggu sekaligus (Minggu 1 sampai 5)</option></select>
       <div class="actions"><button class="ghost" id="iuBatalBaru" type="button">Batal</button><button id="iuBuat" type="button">Buat iuran</button></div>
     </div>
     <div id="iuIsi" hidden>
@@ -618,7 +679,7 @@
       <div id="iuSisDaftar" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:0 0 10px;max-height:48vh;overflow:auto"></div>
     </div>
     <div id="iuSisDetWrap" hidden>
-      <div class="row" style="margin-bottom:8px"><strong id="iuSisNama"></strong><button class="ghost small" id="iuSisBack" type="button">← Daftar siswa</button></div>
+      <div class="row" style="margin-bottom:8px"><strong id="iuSisNama"></strong><button class="ghost small" id="iuSisBack" type="button">Daftar siswa</button></div>
       <div class="bar" style="margin:0 0 8px"><label for="iuSisTgl" style="margin:0">Tanggal bayar</label><input id="iuSisTgl" type="date" style="width:auto;margin:0"><button class="ghost small" id="iuSisLunasiAll" type="button">Lunasi semua tunggakan</button></div>
       <div class="muted" id="iuSisRingkas" style="margin-bottom:6px"></div>
       <div id="iuSisIuran" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:0 0 10px;max-height:40vh;overflow:auto"></div>
@@ -690,7 +751,7 @@
   </div>
   <label id="laSabtuWrap" style="display:flex;gap:8px;align-items:center;font-weight:400;margin:10px 0 6px"><input id="laSabtu" type="checkbox" checked style="width:auto;margin:0"> Termasuk hari Sabtu (Minggu selalu dilewati)</label>
   <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:0 0 10px"><input id="laTerisi" type="checkbox" style="width:auto;margin:0"> Hanya tanggal yang ada data absensi</label>
-  <p class="muted" style="margin:0 0 8px;font-size:.875rem">Format cetak PDF: <strong>v</strong> = Hadir · <strong>s</strong> = Sakit · <strong>i</strong> = Izin · <span class="ab-sw-a">a</span> = Alpa</p>
+  <p class="muted" style="margin:0 0 8px;font-size:.875rem">Format cetak PDF: <strong>v</strong> (Hadir), <strong>s</strong> (Sakit), <strong>i</strong> (Izin), <span class="ab-sw-a">a</span> (Alpa).</p>
   <div class="cerr" id="laErr" role="alert"></div>
   <div class="actions"><button class="ghost" id="laTutup" type="button">Tutup</button><button class="ghost" id="laLihat" type="button">Pratinjau</button><button id="laCetak" type="button">Cetak PDF</button></div>
 </dialog>
@@ -738,7 +799,7 @@
 <dialog id="dlgAturanNilai" aria-labelledby="anHead">
   <div class="dlg-head"><strong id="anHead">Atur bobot &amp; KKM</strong><button class="ghost small" id="anX" type="button" aria-label="Tutup">✕</button></div>
   <p class="muted" style="margin-top:0" id="anSub">Atur KKM (KKTP) dan proporsi bobot tiap komponen penilaian. Komponen yang belum punya nilai otomatis dinormalisasi.</p>
-  <label for="anKkm">KKM / batas tuntas (0–100)</label><input id="anKkm" type="number" min="0" max="100" step="1" inputmode="numeric">
+  <label for="anKkm">KKM / batas tuntas (0 sampai 100)</label><input id="anKkm" type="number" min="0" max="100" step="1" inputmode="numeric">
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
     <div><label for="anTugas">Bobot Tugas (%)</label><input id="anTugas" type="number" min="0" max="100" step="any" inputmode="decimal"></div>
     <div><label for="anSumatif">Bobot Sumatif (%)</label><input id="anSumatif" type="number" min="0" max="100" step="any" inputmode="decimal"></div>
@@ -820,9 +881,9 @@
   <div class="dlg-head"><strong id="rmbHead">Bukti Remedial</strong><button class="ghost small" id="rmbX" type="button" aria-label="Tutup">✕</button></div>
   <div id="rmbInfo" class="muted" style="margin:0 0 8px"></div>
   <div id="rmbNav" class="bar" style="margin:0 0 8px" hidden>
-    <button class="ghost small" id="rmbPrev" type="button">← Foto sebelumnya</button>
+    <button class="ghost small" id="rmbPrev" type="button">Foto sebelumnya</button>
     <span class="muted" id="rmbHal"></span>
-    <button class="ghost small" id="rmbNext" type="button">Foto berikutnya →</button>
+    <button class="ghost small" id="rmbNext" type="button">Foto berikutnya</button>
   </div>
   <div id="rmbHtmlMode" class="seg" style="margin:0 0 8px" hidden>
     <button class="ghost small on" type="button" data-htmlmode="kode">Source Code (.html)</button>
@@ -832,7 +893,7 @@
   <div class="actions" id="rmbActs">
     <a id="rmbUnduh" class="tombol" download style="text-decoration:none;margin-right:auto" hidden>Unduh file</a>
     <button class="ghost" id="rmbTolak" type="button" hidden>Batalkan / Tolak</button>
-    <button id="rmbAcc" type="button" hidden>ACC → 75</button>
+    <button id="rmbAcc" type="button" hidden>ACC nilai 75</button>
     <button class="ghost" id="rmbTutup" type="button">Tutup</button>
   </div>
 </dialog>
@@ -861,7 +922,7 @@
 <dialog id="dlgSurat" aria-labelledby="srHead">
   <div class="dlg-head"><strong id="srHead">Surat</strong><button class="ghost small" id="srX" type="button" aria-label="Tutup">✕</button></div>
   <p class="muted" id="srInfo" style="margin-top:0"></p>
-  <img id="srImg" alt="Foto surat dari siswa" style="max-width:100%;border-radius:8px;display:block">
+  <img id="srImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Foto surat dari siswa" style="max-width:100%;border-radius:8px;display:block">
   <div class="actions"><button class="ghost" id="srTutup" type="button">Tutup</button></div>
 </dialog>
 <dialog id="dlgPeng" aria-labelledby="pengHead">
@@ -873,14 +934,14 @@
   <div class="wp-poster" id="wpPoster" role="button" tabindex="0" aria-label="Buka Rapor Wrapped X DKV 4">
     <img src="wrapped-popup.webp" alt="Rapor Wrapped X DKV 4 Semester Ganjil 2026/2027">
     <div class="wp-cta-zone">
-      <button class="wp-go" id="wpGo" type="button">CEK PERINGKAT SEKARANG →</button>
-      <span class="wp-priv">Nilai teman tetap privat · Hanya Top 3 tampil</span>
+      <button class="wp-go" id="wpGo" type="button">Cek peringkat sekarang</button>
+      <span class="wp-priv">Nilai teman tetap privat, hanya Top 3 tampil</span>
     </div>
   </div>
   <button class="wp-close-x" id="wpX" type="button" aria-label="Tutup">✕</button>
 </dialog>
 <dialog id="dlgImg" aria-label="Pratinjau gambar" style="max-width:min(96vw,60rem);padding:10px">
-  <img id="dlgImgEl" alt="" style="display:block;max-width:100%;max-height:82vh;margin:0 auto">
+  <img id="dlgImgEl" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" style="display:block;max-width:100%;max-height:82vh;margin:0 auto">
   <div class="actions" style="margin-top:10px"><button class="ghost" id="dlgImgClose" type="button">Tutup</button></div>
 </dialog>
 <dialog id="dlgLink" aria-label="Isi tautan atau unggah file">
@@ -986,17 +1047,17 @@
 </div>
 
 <div id="abPrintWrap" hidden></div>
-<script src="config.js?v=2026.12.20-a" defer></script>
-<script src="js/core.js?v=2026.12.20-a" defer></script>
-<script src="js/siswa.js?v=2026.12.20-a" defer></script>
-<script src="js/nav.js?v=2026.12.20-c" defer></script>
-<script src="js/admin-ops.js?v=2026.12.20-a" defer></script>
-<script src="js/laporan.js?v=2026.12.20-a" defer></script>
-<script src="js/kelas.js?v=2026.12.20-a" defer></script>
-<script src="js/tools.js?v=2026.12.20-a" defer></script>
-<script src="js/admin.js?v=2026.12.20-a" defer></script>
-<script src="js/ai-tour.js?v=2026.12.20-a" defer></script>
-<script src="js/remedial.js?v=2026.12.20-a" defer></script>
+<script src="config.js?v=2026.12.26-b" defer></script>
+<script src="js/core.js?v=2026.12.26-b" defer></script>
+<script src="js/siswa.js?v=2026.12.26-b" defer></script>
+<script src="js/nav.js?v=2026.12.26-b" defer></script>
+<script src="js/admin-ops.js?v=2026.12.26-b" defer></script>
+<script src="js/laporan.js?v=2026.12.26-b" defer></script>
+<script src="js/kelas.js?v=2026.12.26-b" defer></script>
+<script src="js/tools.js?v=2026.12.26-b" defer></script>
+<script src="js/admin.js?v=2026.12.26-b" defer></script>
+<script src="js/ai-tour.js?v=2026.12.26-b" defer></script>
+<script src="js/remedial.js?v=2026.12.26-b" defer></script>
 <script src="https://accounts.google.com/gsi/client" defer onload="if(typeof initGoogle==='function')initGoogle()"></script>
 </body>
 </html>

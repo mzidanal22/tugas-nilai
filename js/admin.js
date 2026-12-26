@@ -19,8 +19,8 @@
     $('btnRilisSemua').hidden = !tugasBelumRilis.length;
     $('btnRilisSemua').textContent = `Rilis semua nilai (${tugasBelumRilis.length})`;
     $('tList').innerHTML = fjBar(dasar, fjAdmin, 'fja') + (daftar.length ? '<div class="cards-grid">' + daftar.map(t => `<div class="panel card"><div class="row">
-        <div><div class="muted">${esc(t.mapel)} · ${esc(t.kelas.join(', '))}${jenisTag(t.jenis)}${t.belumDinilai > 0 ? ` <span class="tag warn">${t.belumDinilai} perlu dinilai</span>` : ''}</div><h3>${esc(t.judul)}</h3>
-        <div class="muted">${t.bentuk === 'nilai' ? 'Dinilai langsung' : 'Deadline ' + fmt(t.deadline)} · ${t.kumpul} dari ${t.total} ${t.bentuk === 'nilai' ? 'sudah dinilai' : 'sudah kumpul'}</div>${!t.rilis && t.kumpul - t.belumDinilai > 0 ? '<div class="due-soon">Nilai belum dirilis ke siswa</div>' : ''}</div>
+        <div><div class="muted">${esc(t.mapel)} (${esc(t.kelas.join(', '))})${jenisTag(t.jenis)}${t.belumDinilai > 0 ? ` <span class="tag warn">${t.belumDinilai} perlu dinilai</span>` : ''}</div><h3>${esc(t.judul)}</h3>
+        <div class="muted">${t.bentuk === 'nilai' ? 'Dinilai langsung' : 'Deadline ' + fmt(t.deadline)}, ${t.kumpul} dari ${t.total} ${t.bentuk === 'nilai' ? 'sudah dinilai' : 'sudah kumpul'}</div>${!t.rilis && t.kumpul - t.belumDinilai > 0 ? '<div class="due-soon">Nilai belum dirilis ke siswa</div>' : ''}</div>
         <button class="ghost small" data-id="${esc(t.id)}">${t.belumDinilai > 0 ? `Nilai (${t.belumDinilai})` : 'Buka'}</button></div></div>`).join('') + '</div>'
       : `<p class="muted">${tugasAdmin.length ? 'Tidak ada tugas yang cocok dengan filter ini.' : 'Belum ada tugas. Klik "Tugas baru" untuk membuat yang pertama.'}</p>`);
     M.content($('tList'));
@@ -288,7 +288,7 @@
     const at = nData.aturan || aturanMapel($('nMapel').value);
     aturanNilai[$('nMapel').value] = at;
     const samaRata = at.tugas === at.sumatif && at.sumatif === at.sts && at.sts === at.sas;
-    $('nAturanInfo').textContent = `Angka = nilai · … = sudah kumpul, belum dinilai · – = belum kumpul. KKM: ${at.kkm} · Bobot: ${samaRata ? 'sama rata' : `Tugas ${at.tugas}%, Sumatif ${at.sumatif}%, STS ${at.sts}%, SAS ${at.sas}%`}.`;
+    $('nAturanInfo').textContent = `Angka berarti nilai, tanda elipsis (…) berarti menunggu penilaian, tanda strip berarti belum kumpul. KKM ${at.kkm}, bobot ${samaRata ? 'sama rata' : `Tugas ${at.tugas}%, Sumatif ${at.sumatif}%, STS ${at.sts}%, SAS ${at.sas}%`}.`;
     const cell = c => c === null ? '<span class="muted">–</span>' : c === 'k' ? '<span class="muted">…</span>' : esc(c);
     const L = layoutNilai(), ks = v => v === null || v === undefined ? '<span class="muted">–</span>' : v === '…' ? '<span class="muted">…</span>' : esc(v);
     const kolom = (idxs, grup) => idxs.length ? idxs.map(i => `<th title="${esc(nData.tugas[i].judul)}">${esc(nData.tugas[i].judul)}</th>`).join('') : '<th><span class="muted">–</span></th>';
@@ -379,9 +379,9 @@
     $('aSummary').textContent = rows.length ? `${done} dari ${rows.length} siswa sudah menghubungkan akun.`
       : 'Belum ada siswa. Isi sheet "Siswa" di Google Sheets, lalu muat ulang halaman ini.';
     $('aBody').innerHTML = rows.map(s => `<tr><td>${esc(s.nis)}</td>
-      <td>${esc(s.nama)} ${s.role === 'ketua' ? '<span class="tag">Ketua</span>' : ''}${(s.jabatan || []).map(j => ` <span class="tag">${esc(JAB_NAMA[j] || j)}</span>`).join('')}</td><td>${esc(s.kelas)}</td>
+      <td>${esc(s.nama)} ${s.role === 'ketua' ? '<span class="tag">Ketua</span>' : ''}${(s.jabatan || []).map(j => ` <span class="tag">${esc(JAB_NAMA[j] || j)}</span>`).join('')}${s.username ? `<div class="muted" style="font-size:var(--text-xs)">@${esc(s.username)}${s.punyaKredensial ? '' : ' (perlu buat sandi)'}</div>` : ''}</td><td>${esc(s.kelas)}</td>
       <td>${s.terdaftar ? '<span class="ok">Terhubung</span>' : '<span class="muted">Belum</span>'}</td>
-      <td>${isAdmin && s.terdaftar ? `<button class="ghost small" data-nis="${esc(s.nis)}">Lepas akun</button>` : ''} <button class="ghost small" data-profil="${esc(s.nis)}">Profil</button> ${isAdmin ? `<button class="ghost small" data-ubah="${esc(s.nis)}">Ubah</button>` : ''}</td></tr>`).join('');
+      <td>${isAdmin && s.punyaKredensial ? `<button class="ghost small" data-resetpwd="${esc(s.nis)}">Reset sandi</button> ` : ''}${isAdmin && s.terdaftar ? `<button class="ghost small" data-nis="${esc(s.nis)}">Lepas akun</button>` : ''} <button class="ghost small" data-profil="${esc(s.nis)}">Profil</button> ${isAdmin ? `<button class="ghost small" data-ubah="${esc(s.nis)}">Ubah</button>` : ''}</td></tr>`).join('');
   }
   // ---- Impor siswa massal (Excel atau tempel tabel) ----
   let siItems = [];
@@ -476,6 +476,12 @@
   $('aBody').onclick = async e => {
     if (e.target.dataset.profil !== undefined) return bukaProfil(e.target.dataset.profil);
     if (e.target.dataset.ubah !== undefined) return bukaSiswa(e.target.dataset.ubah);
+    if (e.target.dataset.resetpwd !== undefined) {
+      const rNis = e.target.dataset.resetpwd;
+      if (!(await konfirmasi('Reset password untuk NIS ' + rNis + '? Siswa perlu masuk lewat Google sekali lagi untuk membuat password baru.', { ya: 'Reset sandi', bahaya: true }))) return;
+      try { await api('resetPasswordSiswa', { nis: rNis }); await loadSiswa(); toast('Password siswa direset.'); } catch (err) { msg('adminMsg', err.message); }
+      return;
+    }
     const nis = e.target.dataset && e.target.dataset.nis;
     if (!nis || !(await konfirmasi('Lepas akun Google dari NIS ' + nis + '? Siswa harus menghubungkan ulang.', { ya: 'Lepas akun', bahaya: true }))) return;
     try { await api('resetKlaim', { nis }); await loadSiswa(); toast('Akun dilepas.'); } catch (err) { msg('adminMsg', err.message); }

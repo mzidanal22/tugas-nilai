@@ -38,7 +38,7 @@
     const rm = t.remedial || {}, ins = rm.instruksi, kir = rm.kiriman;
     const nilai = t.kumpul && typeof t.kumpul.nilai === 'number' ? t.kumpul.nilai : null;
     if (kir && (kir.status === 'lolos_ai' || kir.status === 'sah')) {
-      return `<div class="banner" style="margin-top:8px"><strong>✓ Perbaikan nilai tuntas (${esc(kir.nilaiAwal)} → ${esc(kir.nilaiTarget)})</strong>${kir.catatanAi ? `<div class="muted">${esc(kir.catatanAi)}</div>` : ''}${kir.jumlahFile > 0 ? `<button class="ghost small" type="button" data-rem-bukti="${esc(kir.id)}" style="margin-top:6px">Lihat bukti</button>` : ''}</div>`;
+      return `<div class="banner" style="margin-top:8px"><strong>Perbaikan nilai tuntas (${esc(kir.nilaiAwal)} naik ke ${esc(kir.nilaiTarget)})</strong>${kir.catatanAi ? `<div class="muted">${esc(kir.catatanAi)}</div>` : ''}${kir.jumlahFile > 0 ? `<button class="ghost small" type="button" data-rem-bukti="${esc(kir.id)}" style="margin-top:6px">Lihat bukti</button>` : ''}</div>`;
     }
     if (nilai === null || nilai >= kkm) return '';
     if (kir && kir.status === 'menunggu') {
@@ -71,7 +71,8 @@
         <div class="muted">${fmt(k.waktu)}</div>${ringkas(k, t)}<div class="muted" style="margin-top:6px">${k.kunci ? 'Sudah diperiksa guru. Nilai akan muncul setelah dirilis.' : k.revisi ? 'Revisi terkirim. Menunggu guru menilai ulang.' : 'Nilai akan muncul di sini setelah guru menilai.'}</div></div>${k.kunci ? '' : `<button class="ghost small" data-act="ubah">Ubah pengumpulan</button><div class="form" hidden style="margin-top:14px">${formHtml(t)}</div>`}`;
     else { const buka = rev || tugasSiswa.filter(x => statusOf(x) === 'belum').length === 1; // form dilipat kalau tugas belum dikumpulkan banyak
       body = (rev ? `<div class="banner warn"><strong>Perlu revisi</strong><div>${esc(k.revisi.catatan)}</div></div>` : '') + (buka ? `<div class="form">${formHtml(t)}</div>` : `<button type="button" data-act="buka"${belumLewat ? ' class="danger"' : ''}>Kumpulkan tugas</button><div class="form" hidden style="margin-top:12px">${formHtml(t)}</div>`); }
-    const aiNote = `<div class="ai-hint-note"><span>Bingung dengan ${kurang ? 'perbaikan nilai' : 'tugas'} ini?</span><button type="button" class="link-ai" data-ask-ai="${esc(t.id)}">Tanya Kak Zidan AI</button></div>`;
+    const perluBantu = st === 'belum' || kurang;
+    const aiNote = perluBantu ? `<div class="ai-hint-note"><span>Butuh bantuan ${kurang ? 'perbaikan nilai' : 'pengerjaan'}?</span><button type="button" class="link-ai" data-ask-ai="${esc(t.id)}">Tanya Kak Zidan AI</button></div>` : '';
     return `<div class="panel card${kurang || belumLewat ? ' bad' : ''}" data-id="${esc(t.id)}"><div class="row"><span class="muted">${esc(t.mapel)}${jenisTag(t.jenis)}</span><span><span class="tag${kurang || belumLewat ? ' bad' : remTuntas ? ' ok' : ''}">${tag}</span>${baru.tugas.has(t.id) || (rev && baru.tugas.has('rev:' + t.id + ':' + k.revisi.pada)) ? ' <span class="tag baru">Baru</span>' : ''}</span></div>
       <h3>${esc(t.judul)}</h3>${t.deskripsi ? `<p>${esc(t.deskripsi)}</p>` : ''}${dl}${kalH}${body}${aiNote}</div>`;
   }

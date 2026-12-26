@@ -68,6 +68,29 @@
   $('iaIsi').onclick = async e => {
     const pb = e.target.closest('#iaPush');
     if (pb) { pb.disabled = true; try { if (pb.dataset.aktif === 'ya') { await pushMatikan(); toast('Notifikasi dimatikan di perangkat ini.'); } else { await pushAktifkan(); toast('Notifikasi aktif di perangkat ini.'); } } catch (err) { toast(err.message || 'Gagal.', true); } return pushIsiBaris(); }
+    const cb = e.target.closest('#iaCredToggle');
+    if (cb) { const f = $('iaCredForm'); if (f) { f.hidden = !f.hidden; cb.textContent = f.hidden ? 'Ubah sandi' : 'Batal'; if (!f.hidden && $('iaCredUser')) $('iaCredUser').focus(); } return; }
+    const cs = e.target.closest('#iaCredSimpan');
+    if (cs) {
+      const errEl = $('iaCredErr'); if (errEl) errEl.textContent = '';
+      const u = normUsername($('iaCredUser').value), p = $('iaCredPass').value, p2 = $('iaCredPass2').value;
+      if (!validUsername(u)) { if (errEl) errEl.textContent = ERR.username_tidak_valid; return; }
+      if (p.trim().length < 6 || p.length > 72) { if (errEl) errEl.textContent = ERR.password_pendek; return; }
+      if (p !== p2) { if (errEl) errEl.textContent = 'Ulangi password harus sama persis.'; return; }
+      cs.disabled = true; cs.textContent = 'Menyimpan…';
+      try {
+        const res = await api('aturKredensial', { username: u, password: p });
+        if (res.token && String(token || '').indexOf('zl1.') === 0) {
+          token = res.token;
+          try { sessionStorage.setItem('tok', token); } catch (ex) {}
+        }
+        if (res.me) me = res.me;
+        toast('Username dan password berhasil diperbarui.');
+        $('dlgAkunInfo').close();
+      } catch (err) { if (errEl) errEl.textContent = err.message || 'Gagal menyimpan.'; }
+      cs.disabled = false; cs.textContent = 'Simpan kredensial';
+      return;
+    }
     const b = e.target.closest('#iaPeng'); if (!b) return;
     const mau = b.dataset.aktif !== 'ya'; b.disabled = true;
     try { const r = await api('pengingatSet', { aktif: mau }); $('iaPengWrap').outerHTML = pengingatBaris(r.pengingat); toast(r.pengingat ? 'Pengingat email dinyalakan.' : 'Pengingat email dimatikan.'); }
@@ -78,7 +101,14 @@
     let r = null; try { r = await api('me'); } catch (e) { $('iaIsi').innerHTML = `<p class="late">${esc(e.message || 'Gagal memuat dari server.')}</p>`; return; }
     const m = r.me || {}, baris = (k, v) => `<div class="kv"><span class="k">${k}</span><span>${v}</span></div>`;
     const ya = '<span class="tag ok">Ya</span>', tidak = '<span class="tag bad">Tidak</span>'; setTimeout(pushIsiBaris, 0);
-    $('iaIsi').innerHTML = baris('Nama', esc(m.nama || '-')) + baris('Peran', esc(m.role || '-')) + (m.role === 'siswa' || m.role === 'ketua' ? pengingatBaris(m.pengingat !== false) : '') + (m.nis ? baris('NIS', esc(m.nis)) : '')
+    const credBaris = (m.role === 'siswa' || m.role === 'ketua')
+      ? `<div class="kv"><span class="k">Login username</span><span>${m.username ? `<strong>@${esc(m.username)}</strong> ` : '<span class="muted">Belum diatur</span> '}<button type="button" class="ghost small" id="iaCredToggle">Ubah sandi</button></span></div>`
+        + `<div id="iaCredForm" class="ia-cred-box" hidden><label for="iaCredUser">Username</label><input id="iaCredUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" value="${esc(m.username || saranUsername(m.nama, m.nis))}">`
+        + `<label for="iaCredPass">Password baru (min. 6 karakter)</label><div class="pwd-wrap"><input id="iaCredPass" type="password" autocomplete="new-password" minlength="6" maxlength="72"><button type="button" class="ghost small pwd-toggle" data-pwd-for="iaCredPass" aria-label="Tampilkan password" aria-pressed="false">Lihat</button></div>`
+        + `<label for="iaCredPass2">Ulangi password baru</label><input id="iaCredPass2" type="password" autocomplete="new-password" minlength="6" maxlength="72">`
+        + `<div class="cerr" id="iaCredErr" role="alert"></div><button type="button" class="small" id="iaCredSimpan">Simpan kredensial</button></div>`
+      : '';
+    $('iaIsi').innerHTML = baris('Nama', esc(m.nama || '-')) + baris('Peran', esc(m.role || '-')) + credBaris + (m.role === 'siswa' || m.role === 'ketua' ? pengingatBaris(m.pengingat !== false) : '') + (m.nis ? baris('NIS', esc(m.nis)) : '')
       + baris('Kelas', m.kelas ? `"${esc(m.kelas)}"` : '-') + baris('Jabatan', (m.jabatan || []).length ? esc(m.jabatan.join(', ')) : '-')
       + baris('Kelasku aktif', m.modulKelas ? ya : tidak) + baris('Kelas aktif', r.kelasModul ? esc(r.kelasModul.map(k => `"${k}"`).join(', ')) : '<span class="late">server belum diperbarui</span>')
       + '<div id="iaPushWrap"></div>' + baris('Versi halaman', esc(VERSI_WEB)) + baris('Versi server', r.versi ? esc(r.versi) + (r.versi === VERSI_WEB ? '' : ' <span class="tag warn">beda</span>') : '<span class="late">lama (deploy ulang)</span>');
