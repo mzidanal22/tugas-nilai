@@ -526,17 +526,41 @@
   $('rmbTolak').onclick = () => { if (rmBuktiCtx) { const id = rmBuktiCtx.id; $('dlgRemBukti').close(); bukaTolakRemedial(id); } };
   $('rmbX').onclick = $('rmbTutup').onclick = () => { $('rmbBody').innerHTML = ''; $('dlgRemBukti').close(); };
 
-  let googleSiap = false;
-  function initGoogle() {
-    if (googleSiap) return;
+  let googleSiap = false, appMulai = false;
+  const isInAppWebView = /WhatsApp|FBAN|FBAV|Instagram|Line\/|TikTok|;\s*wv\)/i.test(navigator.userAgent || '');
+
+  function mulaiAplikasi() {
+    if (appMulai) return;
+    appMulai = true;
     const kosong = v => !v || v.indexOf('ISI_') === 0;
     if (kosong(CLIENT_ID) || kosong(API_URL)) { // config.js belum dibuat atau belum diisi
       show('vLogin'); msg('loginMsg', 'Aplikasi belum dikonfigurasi. Isi CLIENT_ID dan API_URL di file config.js (satu folder dengan index.html).'); return;
     }
+    if (isInAppWebView) {
+      if ($('loginWv')) $('loginWv').hidden = false;
+      setLoginTab('user', false);
+    }
+    if (token && tokenBasi(token)) { token = null; hapusTok(); }
+    if (!token) {
+      $('who').hidden = true; $('btnBell').hidden = true; $('navbar').hidden = true;
+      if ($('wsSide')) $('wsSide').hidden = true; if ($('wsHead')) $('wsHead').hidden = true;
+      show('vLogin');
+      setTimeout(() => {
+        if (!googleSiap && $('vLogin') && !$('vLogin').hidden && $('gbtn') && !$('gbtn').childElementCount) {
+          $('gbtn').innerHTML = '<p class="muted" style="margin:0;font-size:var(--text-sm)">Tombol Google sedang lambat atau terblokir jaringan. Kamu tetap bisa masuk lewat tab <strong>Username siswa</strong>.</p>';
+        }
+      }, 3500);
+    } else {
+      boot();
+    }
+  }
+
+  function initGoogle() {
+    if (googleSiap) return;
+    const kosong = v => !v || v.indexOf('ISI_') === 0;
+    if (kosong(CLIENT_ID) || kosong(API_URL)) return;
     if (!(window.google && google.accounts && google.accounts.id)) return;
     googleSiap = true;
-    const ua = navigator.userAgent || '';
-    if ($('loginWv') && /FBAN|FBAV|Instagram|Line\/|TikTok|;\s*wv\)/i.test(ua)) $('loginWv').hidden = false;
     google.accounts.id.initialize({
       client_id: CLIENT_ID,
       auto_select: false,
@@ -548,21 +572,23 @@
           msg('loginMsg', 'Login Google tidak mengembalikan token. Coba klik tombol masuk lagi.');
           return;
         }
-        token = r.credential; try { sessionStorage.setItem('tok', token); } catch (e) {}
+        simpanTok(r.credential, false);
         if (sesiSelesai) { toast('Sesi diperbarui, melanjutkan…'); sesiSelesai(true); return; }
         msg('loginMsg');
         boot({ baruLogin: true });
       }
     });
-    google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'id' });
-    if (token && tokenBasi(token)) { token = null; try { sessionStorage.removeItem('tok'); } catch (e) {} }
-    if (!token) {
-      $('who').hidden = true; $('btnBell').hidden = true; $('navbar').hidden = true;
-      if ($('wsSide')) $('wsSide').hidden = true; if ($('wsHead')) $('wsHead').hidden = true;
-      show('vLogin');
+    if ($('gbtn')) {
+      $('gbtn').innerHTML = '';
+      google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'id' });
+    }
+    if ($('dlgSesi') && $('dlgSesi').open && $('sesiGbtn') && !$('sesiGbtn').hidden) {
+      $('sesiGbtn').innerHTML = '';
+      try { google.accounts.id.renderButton($('sesiGbtn'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'id' }); } catch (e) {}
+    }
+    if (!token && !isInAppWebView && $('paneLoginGoogle') && !$('paneLoginGoogle').hidden) {
       try { google.accounts.id.prompt(); } catch (e) {}
-    } else {
-      boot();
     }
   }
+  mulaiAplikasi();
   if (window.google && google.accounts && google.accounts.id) initGoogle();

@@ -45,13 +45,13 @@
       return `<div class="banner warn" style="margin-top:8px"><strong>Remedial terkirim · Menunggu verifikasi guru</strong>${kir.catatanAi ? `<div class="muted">${esc(kir.catatanAi)}</div>` : ''}<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${ins && ins.aktif ? `<button class="ghost small" type="button" data-rem-open="${esc(t.id)}">Ubah kiriman</button>` : ''}${kir.jumlahFile > 0 ? `<button class="ghost small" type="button" data-rem-bukti="${esc(kir.id)}">Lihat bukti</button>` : ''}</div></div>`;
     }
     if (kir && kir.status === 'ditolak') {
-      return `<div class="banner warn" style="margin-top:8px"><strong class="due-soon">Perbaikan nilai perlu diulang</strong><div>${esc(kir.alasanTolak || kir.catatanAi || 'Periksa kembali bukti pengerjaanmu.')}</div>${ins && ins.aktif ? `<button class="small danger" type="button" data-rem-open="${esc(t.id)}" style="margin-top:8px">Perbaiki Nilai Lagi</button>` : ''}</div>`;
+      return `<div class="banner warn" style="margin-top:8px"><strong class="due-soon">Perbaikan nilai perlu diulang</strong><div>${esc(kir.alasanTolak || kir.catatanAi || 'Periksa kembali bukti pengerjaanmu.')}</div>${ins && ins.aktif ? `<button class="small danger solid" type="button" data-rem-open="${esc(t.id)}" style="margin-top:8px">Perbaiki Nilai Lagi</button>` : ''}</div>`;
     }
     if (ins && ins.aktif) {
       const lewatDl = ins.deadline && Date.now() > new Date(ins.deadline).getTime();
       return lewatDl
         ? `<div class="muted" style="margin-top:6px">Batas waktu perbaikan nilai sudah lewat. Hubungi guru mapel.</div>`
-        : `<div style="margin-top:8px"><button class="small danger" type="button" data-rem-open="${esc(t.id)}">Perbaiki Nilai</button>${ins.deadline ? ` <span class="muted" style="font-size:.82rem">Batas: ${fmt(ins.deadline)}</span>` : ''}</div>`;
+        : `<div style="margin-top:8px"><button class="small danger solid" type="button" data-rem-open="${esc(t.id)}">Perbaiki Nilai</button>${ins.deadline ? ` <span class="muted" style="font-size:.82rem">Batas: ${fmt(ins.deadline)}</span>` : ''}</div>`;
     }
     return `<div class="muted" style="margin-top:6px">Menunggu guru membuka instruksi perbaikan nilai.</div>`;
   }
@@ -63,18 +63,18 @@
     const remTuntas = !!(rmKir && (rmKir.status === 'lolos_ai' || rmKir.status === 'sah'));
     const rev = !!(k && k.revisi && !k.revisi.dikirim), tag = rev ? 'Perlu revisi' : { belum: lewat ? 'Lewat deadline' : 'Belum dikumpulkan', terkumpul: 'Terkumpul', menunggu: 'Belum dinilai', dinilai: kurang ? 'Perlu perbaikan' : remTuntas ? 'Tuntas (Remedial)' : 'Dinilai' }[st];
     const dl = t.bentuk === 'nilai' ? '' : `<p class="muted">Deadline ${fmt(t.deadline)}${st === 'belum' ? ` · <span class="${lewat || new Date(t.deadline) - Date.now() < 864e5 ? 'due-soon' : ''}">${rel(t.deadline)}</span>` : ''}</p>`;
-    const kalH = st === 'belum' && t.bentuk !== 'nilai' && new Date(t.deadline) > Date.now() ? `<p class="muted" style="margin-top:-6px"><a href="${linkKalender(t)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:44px;padding:0 4px">Tambahkan ke Google Kalender</a></p>` : '';
+    const kalH = st === 'belum' && t.bentuk !== 'nilai' && new Date(t.deadline) > Date.now() ? `<div class="cal-link"><a href="${linkKalender(t)}" target="_blank" rel="noopener noreferrer">+ Tambahkan ke Google Kalender</a></div>` : '';
     let body;
     if (st === 'dinilai') body = `<div class="banner nilai${kurang ? ' bad' : ''}"><div class="muted">Nilai</div><div class="nilai-big">${esc(k.nilai)}</div>${kurang ? `<div class="due-soon" style="margin-top:6px">Nilai di bawah ${kkm}. Segera lakukan perbaikan nilai.</div>` : ''}${k.catatanGuru ? `<p style="margin:8px 0 0">${esc(k.catatanGuru)}</p>` : ''}</div>${remAksiHtml(t, kkm)}${t.bentuk !== 'nilai' ? `<div class="muted" style="margin-top:6px">${ringkas(k, t)}</div>` : ''}`;
     else if (st === 'menunggu') body = '<p class="muted">Belum ada nilai dari guru.</p>';
     else if (st === 'terkumpul') body = `<div class="banner${k.terlambat ? ' warn' : ''}"><strong>${k.terlambat ? '✓ Terkumpul, tapi terlambat' : '✓ Berhasil dikumpulkan'}</strong>
         <div class="muted">${fmt(k.waktu)}</div>${ringkas(k, t)}<div class="muted" style="margin-top:6px">${k.kunci ? 'Sudah diperiksa guru. Nilai akan muncul setelah dirilis.' : k.revisi ? 'Revisi terkirim. Menunggu guru menilai ulang.' : 'Nilai akan muncul di sini setelah guru menilai.'}</div></div>${k.kunci ? '' : `<button class="ghost small" data-act="ubah">Ubah pengumpulan</button><div class="form" hidden style="margin-top:14px">${formHtml(t)}</div>`}`;
     else { const buka = rev || tugasSiswa.filter(x => statusOf(x) === 'belum').length === 1; // form dilipat kalau tugas belum dikumpulkan banyak
-      body = (rev ? `<div class="banner warn"><strong>Perlu revisi</strong><div>${esc(k.revisi.catatan)}</div></div>` : '') + (buka ? `<div class="form">${formHtml(t)}</div>` : `<button type="button" data-act="buka"${belumLewat ? ' class="danger"' : ''}>Kumpulkan tugas</button><div class="form" hidden style="margin-top:12px">${formHtml(t)}</div>`); }
+      body = (rev ? `<div class="banner warn"><strong>Perlu revisi</strong><div>${esc(k.revisi.catatan)}</div></div>` : '') + (buka ? `<div class="form">${formHtml(t)}</div>` : `<button type="button" data-act="buka"${belumLewat ? ' class="danger solid"' : ''}>Kumpulkan tugas</button><div class="form" hidden style="margin-top:12px">${formHtml(t)}</div>`); }
     const perluBantu = st === 'belum' || kurang;
     const aiNote = perluBantu ? `<div class="ai-hint-note"><span>Butuh bantuan ${kurang ? 'perbaikan nilai' : 'pengerjaan'}?</span><button type="button" class="link-ai" data-ask-ai="${esc(t.id)}">Tanya Kak Zidan AI</button></div>` : '';
     return `<div class="panel card${kurang || belumLewat ? ' bad' : ''}" data-id="${esc(t.id)}"><div class="row"><span class="muted">${esc(t.mapel)}${jenisTag(t.jenis)}</span><span><span class="tag${kurang || belumLewat ? ' bad' : remTuntas ? ' ok' : ''}">${tag}</span>${baru.tugas.has(t.id) || (rev && baru.tugas.has('rev:' + t.id + ':' + k.revisi.pada)) ? ' <span class="tag baru">Baru</span>' : ''}</span></div>
-      <h3>${esc(t.judul)}</h3>${t.deskripsi ? `<p>${esc(t.deskripsi)}</p>` : ''}${dl}${kalH}${body}${aiNote}</div>`;
+      <h3>${esc(t.judul)}</h3>${t.deskripsi ? `<p>${esc(t.deskripsi)}</p>` : ''}${dl}${body}${kalH}${aiNote}</div>`;
   }
 
   function drawTugasSiswa() {

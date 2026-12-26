@@ -65,6 +65,16 @@
       .map(k => `<label class="chk"><input type="checkbox" value="${esc(k.nama)}"> ${esc(k.nama)}</label>`).join('');
   }
   $('tMapel').onchange = drawKelasBox;
+  if ($('tDlChips')) {
+    $('tDlChips').onclick = e => {
+      const btn = e.target.closest('[data-dl]'); if (!btn) return;
+      const days = Number(btn.dataset.dl) || 1;
+      const d = new Date(Date.now() + days * 864e5);
+      const tgl = d.toLocaleString('sv-SE', { timeZone: 'Asia/Jakarta' }).slice(0, 10);
+      $('tDl').value = tgl + 'T23:59';
+      M.popBtn(btn);
+    };
+  }
   $('btnBaru').onclick = () => { $('fBaru').hidden = !$('fBaru').hidden; if (!$('fBaru').hidden) { M.reveal($('fBaru')); $('tJudul').focus(); } };
   $('btnSimpanTugas').onclick = async () => {
     const b = $('btnSimpanTugas'); b.disabled = true; msg('adminMsg');
@@ -114,7 +124,7 @@
         : `Deadline ${fmt(r.tugas.deadline)} · ${sudah} dari ${r.rows.length} sudah kumpul`;
       if (modeNilai) {
         $('rBody').innerHTML = r.rows.map(s => `<tr data-nis="${esc(s.nis)}"><td>${esc(s.nama)}<div class="muted">${esc(s.kelas)}</div></td>
-          <td><input data-f="nilai" type="number" min="0" max="100" value="${s.nilai == null ? '' : esc(s.nilai)}"></td></tr>`).join('');
+          <td><input data-f="nilai" type="number" min="0" max="100" aria-label="Nilai ${esc(s.nama)}" value="${s.nilai == null ? '' : esc(s.nilai)}"></td></tr>`).join('');
         return tab('pRekap');
       }
       $('rBody').innerHTML = r.rows.map(s => {
@@ -122,9 +132,9 @@
         const u = safeUrl(s.link);
         return `<tr data-nis="${esc(s.nis)}" data-st="${stRow(s)}"><td>${esc(s.nama)}<div class="muted">${esc(s.kelas)}</div></td><td>${st}${s.waktu ? `<div class="muted">kumpul ${fmt(s.waktu)}</div>` : ''}${s.diubahSetelah ? '<div class="late">diubah setelah deadline</div>' : ''}${flagHtml(s)}${s.dinilai ? `<div class="muted">dinilai ${fmtTgl(s.dinilai)}</div>` : ''}</td>
           <td>${s.kumpul ? [u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Link</a>` : '', s.fileId ? `<a href="https://drive.google.com/file/d/${encodeURIComponent(s.fileId)}/view" target="_blank" rel="noopener noreferrer">${esc(s.fileNama || 'File')}</a>` : ''].filter(Boolean).join('<br>') || '-' : ''}${s.kumpul && s.catatan ? `<div class="muted">${esc(s.catatan)}</div>` : ''}</td>
-          <td>${s.kumpul ? `<input data-f="nilai" type="number" min="0" max="100" value="${s.nilai == null ? '' : esc(s.nilai)}">${s.aiBelum ? ' <span class="tag me" title="Nilai awal dari AI, belum kamu periksa">AI</span>' : ''}` : ''}</td>
-          <td>${s.kumpul ? `<input data-f="cat" maxlength="500" value="${esc(s.catatanGuru)}">` : ''}</td>
-          <td>${s.kumpul ? `<button class="small" data-act="nilai">Simpan</button> <button class="ghost small" data-act="revisi">Revisi</button>` : ''}${s.kunci ? ` <button class="ghost small" data-act="buka">Buka kunci</button>` : ''}${s.kumpul && s.fileId ? ` <button class="ghost small" data-act="ai" title="Buat draf catatan dengan AI">AI</button>` : ''}</td></tr>`;
+          <td>${s.kumpul ? `<input data-f="nilai" type="number" min="0" max="100" aria-label="Nilai ${esc(s.nama)}" value="${s.nilai == null ? '' : esc(s.nilai)}">${s.aiBelum ? ' <span class="tag me" title="Nilai awal dari AI, belum kamu periksa">AI</span>' : ''}` : ''}</td>
+          <td>${s.kumpul ? `<input data-f="cat" maxlength="500" aria-label="Catatan guru untuk ${esc(s.nama)}" value="${esc(s.catatanGuru)}">` : ''}</td>
+          <td>${s.kumpul ? `<button type="button" class="small" data-act="nilai">Simpan</button> <button type="button" class="ghost small" data-act="revisi">Revisi</button>` : ''}${s.kunci ? ` <button type="button" class="ghost small" data-act="buka">Buka kunci</button>` : ''}${s.kumpul && s.fileId ? ` <button type="button" class="ghost small" data-act="ai" title="Buat draf catatan dengan AI">AI</button>` : ''}</td></tr>`;
       }).join('');
       renderFilter(); refreshChips(); syncRekapBatch();
       tab('pRekap');
@@ -284,18 +294,31 @@
     $('nHead').innerHTML = '<tr><th>Nama</th><th></th></tr>'; $('nBody').innerHTML = skBaris(6, 2);
     const sem = !$('nSem').hidden && $('nSem').value ? $('nSem').value : undefined;
     const kosongNol = !!($('nKosongNol') && $('nKosongNol').checked);
+    if ($('nKosongNote')) $('nKosongNote').hidden = !kosongNol;
     try { nData = await api('rekapNilai', { mapel: $('nMapel').value, kelas: $('nKelas').value, semester: sem, kosongNol }); } catch (e) { $('nBody').innerHTML = ''; return msg('adminMsg', e.message); }
     const at = nData.aturan || aturanMapel($('nMapel').value);
     aturanNilai[$('nMapel').value] = at;
     const samaRata = at.tugas === at.sumatif && at.sumatif === at.sts && at.sts === at.sas;
-    $('nAturanInfo').textContent = `Angka berarti nilai, tanda elipsis (…) berarti menunggu penilaian, tanda strip berarti belum kumpul. KKM ${at.kkm}, bobot ${samaRata ? 'sama rata' : `Tugas ${at.tugas}%, Sumatif ${at.sumatif}%, STS ${at.sts}%, SAS ${at.sas}%`}.`;
+    $('nAturanInfo').textContent = `Klik nama siswa untuk profil, atau klik judul tugas / sel nilai untuk langsung menilai. KKM ${at.kkm}, bobot ${samaRata ? 'sama rata' : `Tugas ${at.tugas}%, Sumatif ${at.sumatif}%, STS ${at.sts}%, SAS ${at.sas}%`}.`;
     const cell = c => c === null ? '<span class="muted">–</span>' : c === 'k' ? '<span class="muted">…</span>' : esc(c);
     const L = layoutNilai(), ks = v => v === null || v === undefined ? '<span class="muted">–</span>' : v === '…' ? '<span class="muted">…</span>' : esc(v);
-    const kolom = (idxs, grup) => idxs.length ? idxs.map(i => `<th title="${esc(nData.tugas[i].judul)}">${esc(nData.tugas[i].judul)}</th>`).join('') : '<th><span class="muted">–</span></th>';
-    $('nHead').innerHTML = `<tr><th rowspan="2">Nama</th><th class="grp" colspan="${Math.max(1, L.sumatif.length)}">Sumatif</th><th class="grp" colspan="${Math.max(1, L.tugas.length)}">Tugas</th><th rowspan="2" title="${esc(L.sts.map(i => nData.tugas[i].judul).join(', '))}">STS</th><th rowspan="2" title="${esc(L.sas.map(i => nData.tugas[i].judul).join(', '))}">SAS</th><th rowspan="2">Nilai Akhir</th></tr>`
+    const kolom = idxs => idxs.length ? idxs.map(i => `<th title="${esc(nData.tugas[i].judul)}"><button type="button" class="mx-th" data-mx-open="${esc(nData.tugas[i].id)}">${esc(nData.tugas[i].judul)}</button></th>`).join('') : '<th><span class="muted">–</span></th>';
+    const stsId = L.sts.length ? nData.tugas[L.sts[0]].id : '';
+    const sasId = L.sas.length ? nData.tugas[L.sas[0]].id : '';
+    const stsHead = stsId ? `<button type="button" class="mx-th" data-mx-open="${esc(stsId)}">STS</button>` : 'STS';
+    const sasHead = sasId ? `<button type="button" class="mx-th" data-mx-open="${esc(sasId)}">SAS</button>` : 'SAS';
+    $('nHead').innerHTML = `<tr><th rowspan="2">Nama</th><th class="grp" colspan="${Math.max(1, L.sumatif.length)}">Sumatif</th><th class="grp" colspan="${Math.max(1, L.tugas.length)}">Tugas</th><th rowspan="2" title="${esc(L.sts.map(i => nData.tugas[i].judul).join(', '))}">${stsHead}</th><th rowspan="2" title="${esc(L.sas.map(i => nData.tugas[i].judul).join(', '))}">${sasHead}</th><th rowspan="2">Nilai Akhir</th></tr>`
       + `<tr>${kolom(L.sumatif)}${kolom(L.tugas)}</tr>`;
-    const sel = (s, idxs) => idxs.length ? idxs.map(i => `<td>${cell(s.cells[i])}${s.ai && s.ai[i] ? '<sup class="ai" title="Nilai awal dari AI, belum kamu periksa">AI</sup>' : ''}</td>`).join('') : '<td><span class="muted">–</span></td>';
-    $('nBody').innerHTML = nData.rows.map(s => `<tr><td>${esc(s.nama)}</td>${sel(s, L.sumatif)}${sel(s, L.tugas)}<td>${ks(selGabung(s, L.sts))}</td><td>${ks(selGabung(s, L.sas))}</td><td><strong class="${s.akhir != null && s.akhir < at.kkm ? 'late' : ''}">${s.akhir == null ? '' : esc(s.akhir)}</strong></td></tr>`).join('')
+    const sel = (s, idxs) => idxs.length ? idxs.map(i => {
+      const tid = nData.tugas[i].id, tJudul = nData.tugas[i].judul;
+      const isi = `${cell(s.cells[i])}${s.ai && s.ai[i] ? '<sup class="ai" title="Nilai awal dari AI, belum kamu periksa">AI</sup>' : ''}`;
+      return `<td><button type="button" class="mx-cell" data-mx-open="${esc(tid)}" title="Buka rekap ${esc(tJudul)}">${isi}</button></td>`;
+    }).join('') : '<td><span class="muted">–</span></td>';
+    const selGabBtn = (s, idxs, tid) => {
+      const v = ks(selGabung(s, idxs));
+      return tid ? `<td><button type="button" class="mx-cell" data-mx-open="${esc(tid)}">${v}</button></td>` : `<td>${v}</td>`;
+    };
+    $('nBody').innerHTML = nData.rows.map(s => `<tr><td><button type="button" class="mx-name" data-mx-profil="${esc(s.nis)}">${esc(s.nama)}</button></td>${sel(s, L.sumatif)}${sel(s, L.tugas)}${selGabBtn(s, L.sts, stsId)}${selGabBtn(s, L.sas, sasId)}<td><strong class="${s.akhir != null && s.akhir < at.kkm ? 'late' : ''}">${s.akhir == null ? '' : esc(s.akhir)}</strong></td></tr>`).join('')
       || '<tr><td>Belum ada siswa.</td></tr>';
   }
   function updAnTotal() {
@@ -326,6 +349,14 @@
   $('nMapel').onchange = () => { fillNKelas(); loadNilai(); };
   $('nKelas').onchange = () => loadNilai();
   if ($('nKosongNol')) $('nKosongNol').onchange = loadNilai;
+  if ($('nvSemua')) {
+    $('nvSemua').onclick = e => {
+      const op = e.target.closest('[data-mx-open]');
+      if (op && op.dataset.mxOpen) return openRekap(op.dataset.mxOpen);
+      const pr = e.target.closest('[data-mx-profil]');
+      if (pr && pr.dataset.mxProfil) return bukaProfil(pr.dataset.mxProfil);
+    };
+  }
   $('btnCsv').onclick = () => {
     if (!nData) return;
     const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
@@ -378,10 +409,15 @@
     const k = $('aKelas').value, q = $('aCari').value.trim().toLowerCase(), rows = allSiswa.filter(s => (!k || s.kelas === k) && (!q || (s.nama + ' ' + s.nis).toLowerCase().includes(q))), done = rows.filter(s => s.terdaftar).length;
     $('aSummary').textContent = rows.length ? `${done} dari ${rows.length} siswa sudah menghubungkan akun.`
       : 'Belum ada siswa. Isi sheet "Siswa" di Google Sheets, lalu muat ulang halaman ini.';
-    $('aBody').innerHTML = rows.map(s => `<tr><td>${esc(s.nis)}</td>
-      <td>${esc(s.nama)} ${s.role === 'ketua' ? '<span class="tag">Ketua</span>' : ''}${(s.jabatan || []).map(j => ` <span class="tag">${esc(JAB_NAMA[j] || j)}</span>`).join('')}${s.username ? `<div class="muted" style="font-size:var(--text-xs)">@${esc(s.username)}${s.punyaKredensial ? '' : ' (perlu buat sandi)'}</div>` : ''}</td><td>${esc(s.kelas)}</td>
-      <td>${s.terdaftar ? '<span class="ok">Terhubung</span>' : '<span class="muted">Belum</span>'}</td>
-      <td>${isAdmin && s.punyaKredensial ? `<button class="ghost small" data-resetpwd="${esc(s.nis)}">Reset sandi</button> ` : ''}${isAdmin && s.terdaftar ? `<button class="ghost small" data-nis="${esc(s.nis)}">Lepas akun</button>` : ''} <button class="ghost small" data-profil="${esc(s.nis)}">Profil</button> ${isAdmin ? `<button class="ghost small" data-ubah="${esc(s.nis)}">Ubah</button>` : ''}</td></tr>`).join('');
+    $('aBody').innerHTML = rows.map(s => {
+      const jabs = (s.jabatan || []).filter(j => !(s.role === 'ketua' && String(j).toLowerCase() === 'ketua'));
+      const fmtJab = j => { const k = String(j).toLowerCase(); return JAB_NAMA[k] || (String(j).charAt(0).toUpperCase() + String(j).slice(1)); };
+      const credTag = s.terdaftar && !s.punyaKredensial ? ' <span class="tag warn">Belum buat sandi</span>' : '';
+      return `<tr><td>${esc(s.nis)}</td>
+      <td>${esc(s.nama)}${s.role === 'ketua' ? ' <span class="tag">Ketua</span>' : ''}${jabs.map(j => ` <span class="tag">${esc(fmtJab(j))}</span>`).join('')}${s.username ? `<div class="muted" style="font-size:var(--text-xs)">@${esc(s.username)}</div>` : ''}</td><td>${esc(s.kelas)}</td>
+      <td>${s.terdaftar ? '<span class="ok">Terhubung</span>' + credTag : '<span class="muted">Belum</span>'}</td>
+      <td><button type="button" class="ghost small" data-profil="${esc(s.nis)}">Profil</button> ${isAdmin ? `<button type="button" class="ghost small" data-ubah="${esc(s.nis)}">Ubah</button>` : ''}${isAdmin && s.punyaKredensial ? ` <button type="button" class="ghost small danger" data-resetpwd="${esc(s.nis)}">Reset sandi</button>` : ''}${isAdmin && s.terdaftar ? ` <button type="button" class="ghost small danger" data-nis="${esc(s.nis)}">Lepas akun</button>` : ''}</td></tr>`;
+    }).join('');
   }
   // ---- Impor siswa massal (Excel atau tempel tabel) ----
   let siItems = [];
@@ -531,7 +567,7 @@
   window.addEventListener('appinstalled', () => { promptPasang = null; tampilPasang(); toast('Aplikasi terpasang di layar utama.'); });
   $('btnPasang').onclick = async () => {
     if (promptPasang) { promptPasang.prompt(); try { await promptPasang.userChoice; } catch (e) {} promptPasang = null; tampilPasang(); }
-    else alert('Di iPhone: ketuk ikon Bagikan di Safari, lalu pilih "Tambah ke Layar Utama".');
+    else toast('Di iPhone: ketuk ikon Bagikan di Safari, lalu pilih "Tambah ke Layar Utama".');
   };
   tampilPasang();
   if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
@@ -623,7 +659,7 @@
           return `<tr><td><strong>${esc(m.mapel)}</strong></td><td class="ctr">${valN(k.tugas)}</td><td class="ctr">${valN(k.sumatif)}</td><td class="ctr">${valN(k.sts)}</td><td class="ctr">${valN(k.sas)}</td><td class="ctr"><strong>${valN(m.rata)}</strong></td><td class="ctr">${m.dikumpulkan}/${m.total}</td><td class="ctr">${pct}${a && a.A ? ` <span class="doc-b bad">A:${a.A}</span>` : ''}</td></tr>`;
         }).join('')}</tbody>
       </table></div>
-      <div class="pf-det">${r.mapel.map(m => `<details style="margin:6px 0"><summary style="color:#0F172A;font-size:12px">Rincian tugas ${esc(m.mapel)} (${m.tugas.length})</summary><div class="doc-twrap"><table class="doc-tbl">
+      <div class="pf-det">${r.mapel.map(m => `<details style="margin:6px 0"><summary style="color:var(--doc-ink);font-size:12px">Rincian tugas ${esc(m.mapel)} (${m.tugas.length})</summary><div class="doc-twrap"><table class="doc-tbl">
         <thead><tr><th>Judul</th><th style="width:120px">Deadline</th><th style="width:130px">Status</th><th class="ctr" style="width:58px">Nilai</th></tr></thead>
         <tbody>${m.tugas.map(t => `<tr><td>${esc(t.judul)}</td><td>${esc(fmtTgl(t.deadline))}</td><td>${esc(stT(t))}</td><td class="ctr"><strong>${t.nilai == null ? '–' : esc(t.nilai)}</strong></td></tr>`).join('')}</tbody>
       </table></div></details>`).join('')}</div>`

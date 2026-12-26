@@ -74,16 +74,13 @@
     if (cs) {
       const errEl = $('iaCredErr'); if (errEl) errEl.textContent = '';
       const u = normUsername($('iaCredUser').value), p = $('iaCredPass').value, p2 = $('iaCredPass2').value;
-      if (!validUsername(u)) { if (errEl) errEl.textContent = ERR.username_tidak_valid; return; }
-      if (p.trim().length < 6 || p.length > 72) { if (errEl) errEl.textContent = ERR.password_pendek; return; }
-      if (p !== p2) { if (errEl) errEl.textContent = 'Ulangi password harus sama persis.'; return; }
+      if (!validUsername(u)) { if (errEl) errEl.textContent = ERR.username_tidak_valid; $('iaCredUser').focus(); return; }
+      if (p.trim().length < 6 || p.length > 72) { if (errEl) errEl.textContent = ERR.password_pendek; $('iaCredPass').focus(); return; }
+      if (p !== p2) { if (errEl) errEl.textContent = 'Ulangi password harus sama persis.'; $('iaCredPass2').focus(); return; }
       cs.disabled = true; cs.textContent = 'Menyimpan…';
       try {
         const res = await api('aturKredensial', { username: u, password: p });
-        if (res.token && String(token || '').indexOf('zl1.') === 0) {
-          token = res.token;
-          try { sessionStorage.setItem('tok', token); } catch (ex) {}
-        }
+        if (res.token && String(token || '').indexOf('zl1.') === 0) simpanTok(res.token, pakaiTokKeep());
         if (res.me) me = res.me;
         toast('Username dan password berhasil diperbarui.');
         $('dlgAkunInfo').close();
@@ -103,15 +100,32 @@
     const ya = '<span class="tag ok">Ya</span>', tidak = '<span class="tag bad">Tidak</span>'; setTimeout(pushIsiBaris, 0);
     const credBaris = (m.role === 'siswa' || m.role === 'ketua')
       ? `<div class="kv"><span class="k">Login username</span><span>${m.username ? `<strong>@${esc(m.username)}</strong> ` : '<span class="muted">Belum diatur</span> '}<button type="button" class="ghost small" id="iaCredToggle">Ubah sandi</button></span></div>`
-        + `<div id="iaCredForm" class="ia-cred-box" hidden><label for="iaCredUser">Username</label><input id="iaCredUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" value="${esc(m.username || saranUsername(m.nama, m.nis))}">`
-        + `<label for="iaCredPass">Password baru (min. 6 karakter)</label><div class="pwd-wrap"><input id="iaCredPass" type="password" autocomplete="new-password" minlength="6" maxlength="72"><button type="button" class="ghost small pwd-toggle" data-pwd-for="iaCredPass" aria-label="Tampilkan password" aria-pressed="false">Lihat</button></div>`
-        + `<label for="iaCredPass2">Ulangi password baru</label><input id="iaCredPass2" type="password" autocomplete="new-password" minlength="6" maxlength="72">`
+        + `<div id="iaCredForm" class="ia-cred-box" hidden><label for="iaCredUser">Username</label><input id="iaCredUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" value="${esc(m.username || saranUsername(m.nama, m.nis))}">`
+        + `<p class="muted hint" id="iaCredHint" aria-live="polite">3 sampai 24 karakter: huruf kecil, angka, titik, atau garis bawah.</p>`
+        + `<label for="iaCredPass">Password baru (min. 6 karakter)</label><div class="pwd-wrap"><input id="iaCredPass" name="password" type="password" autocomplete="new-password" minlength="6" maxlength="72"><button type="button" class="ghost small pwd-toggle" data-pwd-for="iaCredPass" aria-label="Tampilkan password" aria-pressed="false">Lihat</button></div>`
+        + `<label for="iaCredPass2">Ulangi password baru</label><div class="pwd-wrap"><input id="iaCredPass2" name="password2" type="password" autocomplete="new-password" minlength="6" maxlength="72"><button type="button" class="ghost small pwd-toggle" data-pwd-for="iaCredPass2" aria-label="Tampilkan password" aria-pressed="false">Lihat</button></div>`
         + `<div class="cerr" id="iaCredErr" role="alert"></div><button type="button" class="small" id="iaCredSimpan">Simpan kredensial</button></div>`
       : '';
-    $('iaIsi').innerHTML = baris('Nama', esc(m.nama || '-')) + baris('Peran', esc(m.role || '-')) + credBaris + (m.role === 'siswa' || m.role === 'ketua' ? pengingatBaris(m.pengingat !== false) : '') + (m.nis ? baris('NIS', esc(m.nis)) : '')
-      + baris('Kelas', m.kelas ? `"${esc(m.kelas)}"` : '-') + baris('Jabatan', (m.jabatan || []).length ? esc(m.jabatan.join(', ')) : '-')
-      + baris('Kelasku aktif', m.modulKelas ? ya : tidak) + baris('Kelas aktif', r.kelasModul ? esc(r.kelasModul.map(k => `"${k}"`).join(', ')) : '<span class="late">server belum diperbarui</span>')
-      + '<div id="iaPushWrap"></div>' + baris('Versi halaman', esc(VERSI_WEB)) + baris('Versi server', r.versi ? esc(r.versi) + (r.versi === VERSI_WEB ? '' : ' <span class="tag warn">beda</span>') : '<span class="late">lama (deploy ulang)</span>');
+    const techHtml = `<details class="ia-tech"><summary>Info teknis</summary>`
+      + baris('Kelasku aktif', m.modulKelas ? ya : tidak)
+      + baris('Kelas aktif', r.kelasModul ? esc(r.kelasModul.map(k => `"${k}"`).join(', ')) : '<span class="late">server belum diperbarui</span>')
+      + baris('Versi halaman', esc(VERSI_WEB))
+      + baris('Versi server', r.versi ? esc(r.versi) + (r.versi === VERSI_WEB ? '' : ' <span class="tag warn">beda</span>') : '<span class="late">lama (deploy ulang)</span>')
+      + `</details>`;
+    const pasangBtnHtml = $('btnPasang') && !$('btnPasang').hidden
+      ? `<div class="kv"><span class="k">Aplikasi HP</span><span><button type="button" class="ghost small" id="iaPasang">Pasang di layar utama</button></span></div>` : '';
+    $('iaIsi').innerHTML = baris('Nama', esc(m.nama || '-'))
+      + baris('Peran', esc(m.role === 'ketua' ? 'Ketua kelas' : m.role === 'admin' ? 'Guru & Wali Kelas' : m.role === 'wali' ? 'Wali kelas' : m.role === 'siswa' ? 'Siswa' : (m.role || '-')))
+      + (m.nis ? baris('NIS', esc(m.nis)) : '')
+      + baris('Kelas', m.kelas ? esc(m.kelas) : '-')
+      + ((m.jabatan || []).length ? baris('Jabatan', esc(m.jabatan.map(j => JAB_NAMA[j] || j).join(', '))) : '')
+      + credBaris
+      + (m.role === 'siswa' || m.role === 'ketua' ? pengingatBaris(m.pengingat !== false) : '')
+      + '<div id="iaPushWrap"></div>'
+      + pasangBtnHtml
+      + techHtml;
+    pasangNormUser($('iaCredUser'), $('iaCredHint'));
+    if ($('iaPasang')) $('iaPasang').onclick = () => { $('dlgAkunInfo').close(); $('btnPasang').click(); };
   };
   $('iaTutup').onclick = () => $('dlgAkunInfo').close();
   if ($('iaTour')) $('iaTour').onclick = () => { $('dlgAkunInfo').close(); if (typeof tourMulai === 'function' && me) tourMulai(me, true); };

@@ -21,6 +21,7 @@ The locked system for `tugas-nilai` (Zidan Labs). Every page and app screen shar
   --color-ink-2: oklch(34% 0.028 155);
   --color-muted: oklch(46% 0.024 155);
   --color-rule: oklch(85% 0.014 150);
+  --color-rule-strong: oklch(61% 0.024 154);
   --color-border-field: oklch(56% 0.024 155);
   --color-accent: oklch(29% 0.052 158);
   --color-accent-ink: oklch(98% 0.006 145);
@@ -37,7 +38,7 @@ The locked system for `tugas-nilai` (Zidan Labs). Every page and app screen shar
   --shadow-card: 0 1px 3px oklch(20% 0.025 155 / 0.05), 0 1px 2px oklch(20% 0.025 155 / 0.04);
 }
 ```
-Dark mode overrides live in `css/tokens.css` (`@media (prefers-color-scheme: dark)` and `:root[data-tema="dark"]`) where `--color-paper` shifts to `oklch(17.5% 0.028 158)`, `--color-accent` and `--color-focus` promote to electric lime `oklch(90.5% 0.21 116)`, and `--color-border-field` stays >= 4:1 against dark panels.
+Dark mode overrides live in `css/tokens.css` (`@media (prefers-color-scheme: dark)` and `:root[data-tema="dark"]`) where `--color-paper` shifts to `oklch(17.5% 0.028 158)`, `--color-accent` shifts to calm pale sage `oklch(88% 0.042 148)` for readable buttons and links, `--color-lime` and `--color-focus` stay electric lime `oklch(90.5% 0.21 116)` for active signals, and `--color-rule-strong` (`oklch(55% 0.032 154)`) plus `--color-border-field` pass WCAG 1.4.11 (`>= 3.4:1`).
 
 ## Controls & Navigation
 - Primary: solid `--color-accent` fill with `--color-accent-ink` label · `--radius-input` (10px) · 40px app / 44px touch target

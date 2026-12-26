@@ -7,6 +7,13 @@
   const terapkanTema = t => {
     if (t === 'dark' || t === 'light') document.documentElement.dataset.tema = t;
     else delete document.documentElement.dataset.tema;
+    const gelap = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
+      if (t) m.content = gelap ? '#0D231A' : '#F1F4EC';
+      else if (m.media && m.media.includes('dark')) m.content = '#0D231A';
+      else if (m.media && m.media.includes('light')) m.content = '#F1F4EC';
+      else m.content = gelap ? '#0D231A' : '#F1F4EC';
+    });
   };
   terapkanTema(bacaTema());
   if ($('btnTema')) {
@@ -46,20 +53,21 @@
       kat: 'akun',
       katNama: 'Akun & HP',
       durasi: '±10 dtk',
-      judul: 'Login Google & Klaim Akun Pertama Kali',
-      ringkas: 'Langkah masuk pertama kali menggunakan akun Google dan menghubungkan nama serta NIS ke daftar kelas.',
-      keywords: 'login masuk daftar akun google nis klaim gagal macet whatsapp instagram browser safari chrome',
+      judul: 'Login (Google / Username), Klaim Akun, & Buat Sandi Semester 2',
+      ringkas: 'Cara masuk menggunakan Google atau username siswa, klaim NIS pertama kali, serta membuat password sekali saja di Semester 2.',
+      keywords: 'login masuk daftar akun google username password sandi lupa nis klaim gagal macet whatsapp instagram browser safari chrome semester 2',
       video: 'guides/01-login-klaim.mp4',
       poster: 'guides/01-login-klaim.webp',
       langkah: [
-        'Buka Zidan Labs langsung dari browser Chrome (Android) atau Safari (iPhone). Hindari membuka dari browser bawaan WhatsApp/Instagram.',
-        'Tekan tombol Masuk dengan Google dan pilih akun Gmail aktifmu.',
-        'Khusus pertama kali masuk: isi Nama Lengkap sesuai absen kelas dan NIS (atau kode dari guru).',
-        'Tekan Hubungkan akun. Setelah berhasil, akun Google langsung tersambung dan tidak perlu klaim lagi.'
+        'Buka Zidan Labs di Chrome/Safari untuk login Google, atau langsung gunakan tab Username siswa (juga cocok saat membuka link dari WhatsApp).',
+        'Khusus siswa baru: masuk lewat Google, isi Nama Lengkap sesuai absen, NIS/kode dari guru, serta buat username dan password (min. 6 karakter) lalu tekan Hubungkan akun.',
+        'Khusus siswa lama di awal Semester 2: setelah masuk Google pertama kali, lengkapi username dan password sekali saja lalu tekan Simpan dan masuk.',
+        'Setelah punya username dan password, kamu bebas masuk lewat Google atau tab Username siswa kapan saja.'
       ],
       tips: [
-        'Jika login Google macet di WhatsApp/IG: tekan titik tiga di pojok kanan atas lalu pilih Buka di Chrome / Safari.',
-        'Jika muncul pesan “Nama atau NIS tidak cocok”, cek ejaan nama sesuai absen atau hubungi wali kelas.'
+        'Saat membuka dari WhatsApp/Instagram, tab Username siswa terbuka otomatis supaya tidak terhambat blokir login Google di WebView.',
+        'Di HP pribadi, kamu boleh mencentang “Tetap masuk (maks. 12 jam)”. Jangan centang opsi ini di komputer lab sekolah bersama.',
+        'Lupa password? Masuk lewat tab Google lalu klik inisial profil (Info akun) → Ubah sandi, atau minta guru mereset password.'
       ]
     },
     {
@@ -296,7 +304,7 @@
         <div class="gd-card-grid">
           <figure class="gd-video-wrap">
             <div class="gd-video-box">
-              <video controls playsinline preload="none" poster="${esc(p.poster)}" aria-label="Video panduan ${esc(p.judul)}">
+              <video playsinline preload="none" poster="${esc(p.poster)}" aria-label="Video panduan ${esc(p.judul)}">
                 <source src="${esc(p.video)}" type="video/mp4">
                 Browser tidak mendukung pemutar video MP4.
               </video>
@@ -392,6 +400,7 @@
       const ov = box && box.querySelector('.gd-play-ov');
       if (vid) {
         jedaSemuaVideo(vid);
+        vid.controls = true;
         if (ov) ov.hidden = true;
         try { await vid.play(); } catch (err) {}
       }

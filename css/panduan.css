@@ -442,6 +442,16 @@ body.panduan-page { padding-bottom: var(--space-xl); }
 @media (max-width: 720px) {
   .gd-head { padding: var(--space-xs) var(--space-md); }
   .gd-main { padding: var(--space-md) var(--space-md) var(--space-2xl); }
+  .gd-cats {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 var(--space-lg) var(--space-3xs) 0;
+    -webkit-mask-image: linear-gradient(90deg, var(--color-ink) 90%, transparent);
+    mask-image: linear-gradient(90deg, var(--color-ink) 90%, transparent);
+  }
+  .gd-cats::-webkit-scrollbar { display: none; }
+  .gd-cat { flex: none; }
   .gd-card-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
   .gd-toc-list {
     display: flex;
@@ -449,9 +459,11 @@ body.panduan-page { padding-bottom: var(--space-xl); }
     flex-wrap: nowrap;
     overflow-x: auto;
     gap: var(--space-xs);
-    padding: var(--space-xs) 0;
+    padding: var(--space-xs) var(--space-xl) var(--space-xs) 0;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, var(--color-ink) 88%, transparent);
+    mask-image: linear-gradient(90deg, var(--color-ink) 88%, transparent);
   }
   .gd-toc-list::-webkit-scrollbar { display: none; }
   .gd-toc-item {

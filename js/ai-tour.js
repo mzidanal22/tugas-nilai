@@ -188,15 +188,14 @@
   }
 
   (() => {
-    const fab = $('aiFab'), teaser = $('aiTeaser'), teaserX = $('aiTeaserX');
+    const fab = $('aiFab'), teaser = $('aiTeaser'), teaserTxt = $('aiTeaserTxt'), teaserX = $('aiTeaserX');
     const closeBtn = $('aiClose'), resetBtn = $('aiReset'), form = $('aiForm'), inp = $('aiInput'), msgs = $('aiMsgs');
     if (!fab) return;
     fab.onclick = () => aiChatBuka($('aiPanel').hidden);
     if (closeBtn) closeBtn.onclick = () => { aiChatBuka(false); fab.focus(); };
     if (resetBtn) resetBtn.onclick = () => { if (!aiChatSibuk) aiChatReset(false); };
-    if (teaser) {
-      teaser.onclick = e => { if (e.target && e.target.closest('#aiTeaserX')) return; aiChatBuka(true); };
-      teaser.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aiChatBuka(true); } };
+    if (teaserTxt) {
+      teaserTxt.onclick = () => aiChatBuka(true);
     }
     if (teaserX) {
       teaserX.onclick = e => {
@@ -223,7 +222,7 @@
 
   /* ---------------- Walkthrough / Panduan pertama kali & panduan per menu ---------------- */
   const TOUR_VER = 'v2';
-  let tourSteps = [], tourIdx = 0, tourAktif = false, tourTimer = null, tourDijadwal = '', tourModeMenu = false;
+  let tourSteps = [], tourIdx = 0, tourAktif = false, tourTimer = null, tourDijadwal = '', tourModeMenu = false, tourPrevFocus = null;
   const tourKunci = m => 'zl_tour_' + TOUR_VER + '_' + String((m && m.email) || 'guest').toLowerCase();
   const tourSudah = m => { try { return localStorage.getItem(tourKunci(m)) === '1'; } catch (e) { return false; } };
   const tourTandai = m => { try { if (m) localStorage.setItem(tourKunci(m), '1'); } catch (e) {} };
@@ -312,6 +311,7 @@
     if (!tourSteps.length) return;
     if ($('aiTeaser')) $('aiTeaser').hidden = true;
     tourModeMenu = true;
+    tourPrevFocus = document.activeElement;
     tourIdx = 0;
     tourAktif = true;
     $('tourRoot').hidden = false;
@@ -392,6 +392,10 @@
     $('tourRoot').hidden = true;
     $('tourRoot').classList.remove('has-spot');
     $('tourSpot').hidden = true;
+    if (tourPrevFocus && typeof tourPrevFocus.focus === 'function') {
+      try { tourPrevFocus.focus(); } catch (e) {}
+    }
+    tourPrevFocus = null;
   }
   function tourMulai(m, paksa) {
     if (!m || !['siswa', 'ketua', 'admin', 'wali'].includes(m.role)) return;
@@ -400,6 +404,7 @@
     if (!tourSteps.length) return;
     if ($('aiTeaser')) $('aiTeaser').hidden = true;
     tourModeMenu = false;
+    tourPrevFocus = document.activeElement;
     tourIdx = 0;
     tourAktif = true;
     $('tourRoot').hidden = false;
@@ -435,5 +440,14 @@
     if (e.key === 'Escape') { e.preventDefault(); tourTutup(true); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); $('tourNext').click(); }
     else if (e.key === 'ArrowLeft' && tourIdx > 0) { e.preventDefault(); $('tourPrev').click(); }
+    else if (e.key === 'Tab') {
+      const card = $('tourCard');
+      if (!card) return;
+      const f = [...card.querySelectorAll('button:not([hidden]):not([disabled])')];
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
   });
 

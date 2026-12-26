@@ -9,6 +9,7 @@
     lapor: '<path d="M6 3h9l4 4v14H6z M15 3v4h4 M9 12h6 M9 16h6"/>',
     users: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6 M16 5.5a3 3 0 0 1 0 5.5 M18 14c2 .6 3.5 2.5 3.5 5"/>',
     rem: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5 M12 8v4l3 2"/>',
+    star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
     more: '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>'
   };
   const ico = n => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -55,38 +56,58 @@
     $('tJudul').focus();
   }
   if ($('btnDashBaru')) $('btnDashBaru').onclick = bukaTugasBaruCepat;
-  function tutupMobMore() { if ($('mobMore')) $('mobMore').hidden = true; }
+  let mobMorePrevFocus = null, remPendingCount = 0;
+  function tutupMobMore(balikinFokus = true) {
+    const wrap = $('mobMore');
+    if (!wrap || wrap.hidden) return;
+    wrap.hidden = true;
+    if (balikinFokus && mobMorePrevFocus && typeof mobMorePrevFocus.focus === 'function') {
+      try { mobMorePrevFocus.focus(); } catch (e) {}
+    }
+    mobMorePrevFocus = null;
+  }
   function bukaMobMore() {
     const wrap = $('mobMore'), grid = $('mobMoreGrid');
     if (!wrap || !grid) return;
-    const moreItems = [
-      ['pRemedial', 'Remedial', 'rem'],
+    mobMorePrevFocus = document.activeElement;
+    const renderGrp = (title, items) => `<div class="mob-more-grp">${esc(title)}</div>` + items.map(([id, label, ic, badge]) =>
+      `<button type="button" data-more-go="${id}" class="${lastActiveId === id ? 'on' : ''}">${ico(ic)}<span>${label}</span>${badge ? `<span class="tag warn" style="margin-left:auto">${badge}</span>` : ''}</button>`
+    ).join('');
+    grid.innerHTML = renderGrp('Mengajar', [
+      ['pRemedial', 'Remedial', 'rem', remPendingCount > 0 ? remPendingCount : ''],
       ['pSiswa', 'Daftar siswa', 'users'],
+      ['__wrapped__', 'Rapor Wrapped', 'star']
+    ]) + renderGrp('Wali Kelas', [
       ['pKelas', 'Kelas wali', 'kelas'],
       ['pLapor', 'Laporan kelas', 'lapor'],
-      ['pInfo', 'Pengumuman', 'info'],
-      ['__wrapped__', 'Rapor Wrapped', 'nilai']
-    ];
-    grid.innerHTML = moreItems.map(([id, label, ic]) =>
-      `<button type="button" data-more-go="${id}" class="${lastActiveId === id ? 'on' : ''}">${ico(ic)}<span>${label}</span></button>`
-    ).join('') + '<button type="button" class="mob-more-cta" data-more-baru="1">+ Tugas baru</button>';
+      ['pInfo', 'Pengumuman', 'info']
+    ]) + '<button type="button" class="mob-more-cta" data-more-baru="1">+ Tugas baru</button>';
     wrap.hidden = false;
     const first = grid.querySelector('button'); if (first) first.focus();
   }
-  if ($('mobMoreClose')) $('mobMoreClose').onclick = tutupMobMore;
+  if ($('mobMoreClose')) $('mobMoreClose').onclick = () => tutupMobMore(true);
   if ($('mobMore')) {
     $('mobMore').onclick = async e => {
-      if (e.target === $('mobMore')) return tutupMobMore();
-      if (e.target.closest('[data-more-baru]')) { if (await izinPindah()) bukaTugasBaruCepat(); return; }
+      if (e.target === $('mobMore')) return tutupMobMore(true);
+      if (e.target.closest('[data-more-baru]')) { if (await izinPindah()) { tutupMobMore(false); bukaTugasBaruCepat(); } return; }
       const b = e.target.closest('[data-more-go]');
       if (!b) return;
-      tutupMobMore();
+      tutupMobMore(false);
       if (b.dataset.moreGo === '__wrapped__') { window.location.href = 'ranking.html'; return; }
       if (await izinPindah()) goAdmin(b.dataset.moreGo);
     };
   }
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && $('mobMore') && !$('mobMore').hidden) tutupMobMore();
+    const wrap = $('mobMore');
+    if (!wrap || wrap.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); tutupMobMore(true); return; }
+    if (e.key === 'Tab') {
+      const f = [...wrap.querySelectorAll('button:not([disabled]), a[href]')];
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
   });
   function buildNav(kind) {
     const key = (kind === 'admin' || kind === 'admin_mengajar' || kind === 'admin_wali') ? 'admin' : kind;
@@ -94,7 +115,7 @@
     let html = groups.map(grp => {
       const btns = grp.items.filter(([id]) => id !== 'sKelas' || (me && me.modulKelas))
         .map(([id, label, ic, deskOnly]) => {
-          const lbl = id === 'sHadir' && me && me.modulKelas ? 'Mapel' : label;
+          const lbl = id === 'sHadir' && me && me.modulKelas ? 'Absen' : label;
           return `<button type="button" data-go="${id}"${deskOnly ? ' class="desk-only"' : ''}>${ico(ic)}<span>${lbl}</span></button>`;
         }).join('');
       return btns ? `<div class="nav-grp">${esc(grp.g)}</div>${btns}` : '';
@@ -134,7 +155,10 @@
       const onMob = isMoreBtn ? mob === '__more__' : b.dataset.go === mob;
       b.classList.toggle('on', onDesk);
       b.classList.toggle('on-mob', onMob);
-      if ((isMob ? onMob : onDesk) && b.offsetWidth > 0) targetBtn = b;
+      const isCur = isMob ? onMob : onDesk;
+      if (isCur) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+      if (isCur && b.offsetWidth > 0) targetBtn = b;
     });
     if (targetBtn) M.navPill($('nav'), targetBtn);
     M.titleSwap($('topCtxTitle'), PAGE_TITLE[id] || 'Zidan Labs');
@@ -254,7 +278,6 @@
   const wpBuka = () => { $('dlgWrapped').close(); window.location.href = 'ranking.html'; };
   $('wpGo').onclick = e => { e.stopPropagation(); wpBuka(); };
   $('wpPoster').onclick = wpBuka;
-  $('wpPoster').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wpBuka(); } };
   $('wpX').onclick = () => $('dlgWrapped').close();
   $('dlgWrapped').addEventListener('click', e => { if (e.target === $('dlgWrapped')) $('dlgWrapped').close(); });
   $('sNilaiBody').onclick = e => {
@@ -274,7 +297,7 @@
     const tugasKurang = nilaiT.filter(t => t.kumpul.nilai < aturanMapel(t.mapel).kkm);
     const rata = avg(Object.values(akMapel).map(x => x.akhir).filter(x => x !== null)); // rata-rata nilai akhir semua mapel
     const bannerNilaiKurang = (mapelKurang.length || tugasKurang.length)
-      ? `<div class="panel bad"><div class="row"><div><strong class="due-soon">Ada nilai yang belum tuntas, segera perbaiki</strong><div class="muted">${[mapelKurang.length ? `${mapelKurang.length} mapel di bawah KKM` : '', tugasKurang.length ? `${tugasKurang.length} tugas/ujian kurang dari KKM` : ''].filter(Boolean).join(', ')}. Buka menu Nilai untuk mulai perbaikan.</div></div><button class="small danger" data-go="sNilai">Perbaiki nilai</button></div></div>` : '';
+      ? `<div class="panel bad"><div class="row"><div><strong class="due-soon">Ada nilai yang belum tuntas, segera perbaiki</strong><div class="muted">${[mapelKurang.length ? `${mapelKurang.length} mapel di bawah KKM` : '', tugasKurang.length ? `${tugasKurang.length} tugas/ujian kurang dari KKM` : ''].filter(Boolean).join(', ')}. Buka menu Nilai untuk mulai perbaikan.</div></div><button class="small danger solid" data-go="sNilai">Perbaiki nilai</button></div></div>` : '';
     const stat = (n, l, go, cls) => `<button class="stat${cls ? ' ' + cls : ''}" data-go="${go}"><div class="n">${n}</div><div class="l">${l}</div></button>`;
     const segera = [...by.belum].sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
     const rows = segera.slice(0, 3).map(t => {
@@ -293,10 +316,14 @@
     });
     const prog = Object.keys(mp).sort().map(n => { const m = mp[n], p = m.total ? Math.round(m.kumpul / m.total * 100) : 0, r = avg(m.nil);
       return `<div class="item"><div class="grow"><div class="t">${esc(n)}</div><div class="muted">${m.total ? `${m.kumpul} dari ${m.total} tugas dikumpulkan` : 'Dinilai langsung oleh guru'}${r !== null ? `, rata-rata nilai ${r}` : ''}</div>${m.total ? `<div class="meter"><i style="width:${p}%"></i></div>` : ''}</div></div>`; }).join('');
-    $('sDash').innerHTML = `<div class="stats s3">${stat(by.belum.length, 'perlu dikumpulkan', 'sTugas', by.belum.length > 0 ? 'hot' : '')}${stat(by.terkumpul.length + by.menunggu.length, 'menunggu nilai', 'sTugas')}${stat(rata === null ? '–' : rata, 'rata-rata nilai akhir', 'sNilai', mapelKurang.length || (rata !== null && rata < 75) ? 'bad' : '')}</div>`
-      + bannerNilaiKurang + bannerSurat + bannerWrapped
+    const rataLabel = rata !== null && rata >= 75 && mapelKurang.length
+      ? `rata-rata · ${mapelKurang.length} mapel < KKM`
+      : 'rata-rata nilai akhir';
+    $('sDash').innerHTML = `<div class="stats s3">${stat(by.belum.length, 'perlu dikumpulkan', 'sTugas', by.belum.length > 0 ? 'hot' : '')}${stat(by.terkumpul.length + by.menunggu.length, 'menunggu nilai', 'sTugas')}${stat(rata === null ? '–' : rata, rataLabel, 'sNilai', rata !== null && rata < 75 ? 'bad' : '')}</div>`
+      + bannerNilaiKurang + bannerSurat
       + `<div class="dash-bento"><div class="dash-col">`
       + `<div class="panel"><h2>Segera dikumpulkan</h2>${rows || '<p class="muted">Semua tugas sudah beres.</p>'}${segera.length > 3 ? `<button class="ghost small" style="margin-top:var(--space-sm)" data-go="sTugas">Lihat semua (${segera.length})</button>` : ''}</div>`
+      + bannerWrapped
       + `<div class="panel"><h2>Progres per mapel</h2>${prog}</div>`
       + `</div><div class="dash-col">`
       + kartuRekap
@@ -328,7 +355,7 @@
           if (!dinilai) {
             // Tugas belum kumpul lewat deadline: tanda '-' merah, aksi = Kumpulkan tugas (bukan perbaikan nilai)
             const sub = `<div class="due-soon" style="font-size:.875rem">Belum dikumpulkan (lewat deadline ${fmt(t.deadline)}).</div>`
-              + `<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="small danger" type="button" data-go="sTugas" data-sorot="${esc(t.id)}">Kumpulkan tugas</button><button class="ghost small" type="button" data-ask-ai="${esc(t.id)}">Bingung? Tanya Kak Zidan AI</button></div>`;
+              + `<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="small danger solid" type="button" data-go="sTugas" data-sorot="${esc(t.id)}">Kumpulkan tugas</button><button class="ghost small" type="button" data-ask-ai="${esc(t.id)}">Bingung? Tanya Kak Zidan AI</button></div>`;
             return item(jenisTag(t.jenis) + ' <span class="tag bad">Belum kumpul</span>', esc(t.judul), sub, `<div class="nilai-pill bad">–</div>`);
           }
           const kr = t.kumpul.nilai < at.kkm;
@@ -358,6 +385,30 @@
   }
   const sistemPanel = () => `<div class="panel"><div class="row"><div class="grow"><h2 style="margin-bottom:4px">Kesehatan sistem</h2><div class="muted">Periksa sheet, izin Drive, cadangan, dan versi.</div></div><button class="ghost small" data-cek="1">Periksa sekarang</button></div><div id="aCekHasil" style="margin-top:8px"></div></div>`;
   const tutupBukuPanel = () => `<div class="panel"><div class="row"><div class="grow"><h2 style="margin-bottom:4px">Tutup buku</h2><div class="muted">Ganti semester, naik kelas, dan lihat riwayat nilai.</div></div><button class="ghost small" data-tb="1">Buka</button></div></div>`;
+  async function muatRingkasRemedialAdmin() {
+    if (!me || me.role !== 'admin') return;
+    try {
+      const r = await api('remedialDaftarAdmin');
+      const menunggu = (r.kiriman || []).filter(x => x.status === 'menunggu').length;
+      remPendingCount = menunggu;
+      const setDot = el => {
+        if (!el) return;
+        let d = el.querySelector('.ndot');
+        if (menunggu > 0) {
+          if (!d) { d = document.createElement('span'); d.className = 'ndot'; el.appendChild(d); }
+          d.textContent = menunggu > 99 ? '99+' : String(menunggu);
+        } else if (d) { d.remove(); }
+      };
+      setDot(document.querySelector('#nav [data-go="pRemedial"]'));
+      setDot($('btnMobMore'));
+      const box = $('aRemRingkas');
+      if (box) {
+        box.innerHTML = menunggu > 0
+          ? `<div class="panel"><div class="row"><div><strong>Remedial menunggu verifikasi</strong><div class="due-soon">${menunggu} kiriman remedial siswa perlu dicek.</div></div><button type="button" class="small" data-go="pRemedial">Periksa (${menunggu})</button></div></div>`
+          : '';
+      }
+    } catch (e) {}
+  }
   async function loadDash() {
     $('aHello').textContent = greet() + '!';
     $('aDate').textContent = new Date().toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -371,16 +422,18 @@
     const totalPerlu = perlu.reduce((x, t) => x + t.belumDinilai, 0), pct = r.siswaTotal ? Math.round(r.siswaTerhubung / r.siswaTotal * 100) : 0;
     const stat = (n, l, go, hot) => `<button class="stat${hot ? ' hot' : ''}" data-go="${go}"><div class="n">${n}</div><div class="l">${l}</div></button>`;
     muatRingkasKelasAdmin();
-    if (!r.tugas.length) { $('aDash').innerHTML = '<div id="aKelasRingkas"></div><div class="panel"><h2>Mulai dari tugas pertama</h2><p class="muted">Belum ada tugas. Buat satu, pilih mapel dan kelas tujuan, lalu siswa bisa langsung mengumpulkan.</p></div>'
+    muatRingkasRemedialAdmin();
+    if (!r.tugas.length) { $('aDash').innerHTML = '<div id="aRemRingkas"></div><div id="aKelasRingkas"></div><div class="panel"><h2>Mulai dari tugas pertama</h2><p class="muted">Belum ada tugas. Buat satu, pilih mapel dan kelas tujuan, lalu siswa bisa langsung mengumpulkan.</p></div>'
       + `<div class="stats">${stat(`${r.siswaTerhubung}/${r.siswaTotal}`, `${pct}% akun siswa terhubung`, 'pSiswa')}</div>`
       + `<details class="panel sistem"><summary>Cadangan dan kesehatan sistem</summary>${cadanganPanel(r.cadangan)}${sistemPanel()}${tutupBukuPanel()}</details>`; return; }
     const perluH = perlu.slice(0, 5).map(t => item(`${esc(t.mapel)} (${esc(t.kelas.join(', '))})`, esc(t.judul), '', `<button class="small" data-open="${esc(t.id)}">Nilai (${t.belumDinilai})</button>`)).join('');
     const aktifH = aktif.slice(0, 4).map(t => { const p = t.total ? Math.round(t.kumpul / t.total * 100) : 0;
       return `<div class="item"><div class="grow"><div class="muted">${esc(t.mapel)} (${esc(t.kelas.join(', '))})${jenisTag(t.jenis)}</div><div class="t">${esc(t.judul)}</div><div class="muted">${rel(t.deadline)}, ${t.kumpul} dari ${t.total} sudah kumpul</div><div class="meter"><i style="width:${p}%"></i></div></div><button class="ghost small" data-open="${esc(t.id)}">Buka</button></div>`; }).join('');
     const kelasH = r.perKelas.map(k => { const p = k.total ? Math.round(k.terhubung / k.total * 100) : 0;
-      return `<div class="item"><div class="grow"><div class="row"><span class="t">${esc(k.kelas)}</span><span class="muted">${k.terhubung}/${k.total}</span></div><div class="meter"><i style="width:${p}%"></i></div></div></div>`; }).join('');
+      return `<button type="button" class="item item-btn" data-siswa-kelas="${esc(k.kelas)}"><div class="grow"><div class="row"><span class="t">${esc(k.kelas)}</span><span class="muted">${k.terhubung}/${k.total}</span></div><div class="meter"><i style="width:${p}%"></i></div></div></button>`; }).join('');
     $('aDash').innerHTML = `<div class="stats s3">${stat(totalPerlu, 'perlu dinilai', 'pTugas', totalPerlu > 0)}${stat(aktif.length, 'tugas aktif', 'pTugas')}${stat(pct + '%', 'akun terhubung', 'pSiswa')}</div>`
       + `<div class="dash-bento"><div class="dash-col">`
+      + `<div id="aRemRingkas"></div>`
       + `<div class="panel"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">Perlu dinilai</h2><button class="ghost small" type="button" data-nilai-ai="1">Nilai AI sekarang</button></div>${perluH || '<p class="muted">Semua pengumpulan sudah dinilai.</p>'}</div>`
       + `<div class="panel"><h2>Deadline terdekat</h2>${aktifH || '<p class="muted">Tidak ada tugas dengan deadline berjalan.</p>'}</div>`
       + `<div id="aKelasRingkas"></div>`
@@ -419,6 +472,7 @@
     }
     const na = e.target.closest('[data-nilai-ai]');
     if (na) {
+      if (!(await konfirmasi('Jalankan penilaian AI otomatis untuk semua pengumpulan file yang masih menunggu? Proses ini bisa berlangsung hingga beberapa menit.', { ya: 'Mulai nilai AI' }))) return;
       na.disabled = true; na.textContent = 'Menilai AI…';
       try {
         const r = await api('nilaiAiSekarang', {}, { timeout: 270000 });
@@ -428,6 +482,13 @@
         else toast(`Nilai AI selesai: ${h.ok || 0} dinilai${h.gagal ? `, ${h.gagal} gagal` : ''}${h.antre ? `, sisa ${h.antre} antre` : ''}${h.berhenti ? ` (${h.berhenti})` : ''}.`);
       } catch (err) { msg('adminMsg', err.message); }
       return loadDash();
+    }
+    const skBtn = e.target.closest('[data-siswa-kelas]');
+    if (skBtn) {
+      const kTarget = skBtn.dataset.siswaKelas;
+      await goAdmin('pSiswa');
+      if ([...$('aKelas').options].some(o => o.value === kTarget)) { $('aKelas').value = kTarget; drawTable(); }
+      return;
     }
     const cd = e.target.closest('[data-cadang]');
     if (cd) {
@@ -452,7 +513,13 @@
   function isiGambar(root) { // gambar dimuat belakangan supaya teks langsung tampil
     root.querySelectorAll('img[data-gid]').forEach(async im => {
       try { im.src = await gambarUrl(im.dataset.gid); im.hidden = false; im.parentElement.classList.remove('load'); }
-      catch (e) { im.parentElement.remove(); }
+      catch (e) {
+        if (im.parentElement && im.parentElement.classList.contains('peng-media-full')) {
+          im.parentElement.classList.remove('load'); im.remove();
+        } else if (im.parentElement) {
+          im.parentElement.remove();
+        }
+      }
     });
   }
   const imgBox = p => p.adaGambar ? `<div class="imgbox load"><img data-gid="${esc(p.id)}" alt="${esc(p.judul)}" hidden></div>` : '';
@@ -462,29 +529,216 @@
   });
   $('dlgImgClose').onclick = () => $('dlgImg').close();
 
-  const pengCard = p => `<article class="panel peng${p.sematkan ? ' pin' : ''}">${imgBox(p)}
-    <div class="row"><span class="tag">${p.sematkan ? 'Disematkan' : 'Pengumuman'}</span><span class="muted">${fmtTgl(p.dibuat)}</span></div>
-    <h3>${esc(p.judul)}</h3>${p.isi ? `<p class="isi">${esc(p.isi)}</p>` : ''}</article>`;
+  const CTA_DEF_LABEL = {
+    'app:sTugas': 'Buka menu Tugas',
+    'app:sNilai': 'Cek Nilai & Remedial',
+    'app:sKelas': 'Buka Kelasku',
+    'app:sHadir': 'Cek Kehadiran',
+    'app:wrapped': 'Buka Rapor Wrapped',
+    'app:panduan': 'Tonton Panduan',
+    url: 'Buka tautan'
+  };
+  const ctaLabelUntuk = p => {
+    const k = p && p.ctaTujuan ? String(p.ctaTujuan).trim() : '';
+    if (!k) return '';
+    const custom = p && p.ctaLabel ? String(p.ctaLabel).trim() : '';
+    if (custom) return custom;
+    return CTA_DEF_LABEL[k] || CTA_DEF_LABEL.url;
+  };
+  const ctaRingkasLabel = p => {
+    const k = p && p.ctaTujuan ? String(p.ctaTujuan).trim() : '';
+    if (!k) return '';
+    return ctaLabelUntuk(p);
+  };
 
-  // Pengumuman tampil sebagai popup saat siswa membuka aplikasi. Yang sudah ditutup tidak muncul lagi,
-  // tapi tetap bisa dibuka ulang lewat ikon lonceng di header.
-  let pengList = [], pengSeen = new Set(), pengTampil = [];
-  const seenKey = () => 'peng_seen_' + (me ? me.nis : '');
-  function muatSeen() { try { pengSeen = new Set(JSON.parse(localStorage.getItem(seenKey()) || '[]')); } catch (e) { pengSeen = new Set(); } }
-  function simpanSeen() { try { localStorage.setItem(seenKey(), JSON.stringify([...pengSeen].filter(id => pengList.some(p => p.id === id)))); } catch (e) {} }
+  // Pengumuman tampil sebagai popup poster penuh gaya Shopee / Rapor Wrapped saat siswa membuka web.
+  // - Pengumuman disematkan (sematkan = true): muncul 1x per sesi browser tiap buka web.
+  // - Pengumuman biasa: muncul sekali sampai ditutup siswa.
+  // Semua pengumuman aktif tetap bisa dibuka ulang kapan saja lewat ikon lonceng di header.
+  let pengList = [], pengSeen = new Set(), pengSess = new Set(), pengTampil = [], pengIdx = 0, pengModePreview = false;
+  const seenKey = () => 'peng_seen_' + (me ? (me.nis || me.email || '') : '');
+  const sessKey = () => 'peng_sess_' + (me ? (me.nis || me.email || '') : '');
+  function muatSeen() {
+    try { pengSeen = new Set(JSON.parse(localStorage.getItem(seenKey()) || '[]')); } catch (e) { pengSeen = new Set(); }
+    try { pengSess = new Set(JSON.parse(sessionStorage.getItem(sessKey()) || '[]')); } catch (e) { pengSess = new Set(); }
+  }
+  function simpanSeen() {
+    try { localStorage.setItem(seenKey(), JSON.stringify([...pengSeen].filter(id => pengList.some(p => p.id === id)))); } catch (e) {}
+    try { sessionStorage.setItem(sessKey(), JSON.stringify([...pengSess].filter(id => pengList.some(p => p.id === id)))); } catch (e) {}
+  }
+  const pengBelumTampil = p => p.sematkan ? !pengSess.has(p.id) : !pengSeen.has(p.id);
   function updBell() {
-    const baru = pengList.filter(p => !pengSeen.has(p.id)).length;
+    const baru = pengList.filter(pengBelumTampil).length;
     $('btnBell').hidden = !pengList.length; $('btnBell').classList.toggle('ada', baru > 0); $('bellN').hidden = !baru; $('bellN').textContent = baru;
   }
-  function bukaPeng(semua) {
-    pengTampil = semua ? pengList : pengList.filter(p => !pengSeen.has(p.id));
-    if (!pengTampil.length) return;
-    $('pengBody').innerHTML = pengTampil.map(pengCard).join('');
-    $('pengHead').textContent = pengTampil.length > 1 ? `Pengumuman (${pengTampil.length})` : 'Pengumuman';
-    $('dlgPeng').showModal(); $('pengBody').scrollTop = 0; isiGambar($('pengBody')); $('pengOk').focus();
+
+  function pengSlideHtml(p, idx, total) {
+    const badge = p.sematkan ? 'Pengumuman Utama' : 'Pengumuman';
+    const tglTxt = p.dibuat ? fmtTgl(p.dibuat) : 'Hari ini';
+    const hasImg = Boolean(p.adaGambar || p._previewSrc);
+    const hasIsi = Boolean(p.isi && String(p.isi).trim());
+    const hasCta = Boolean(p.ctaTujuan);
+    const isLast = idx >= total - 1;
+    const btnText = hasCta ? ctaLabelUntuk(p) : (isLast ? 'Oke, mengerti' : `Berikutnya (${idx + 1}/${total})`);
+    const imgMarkup = p._previewSrc
+      ? `<img src="${esc(p._previewSrc)}" alt="${esc(p.judul || 'Poster pengumuman')}" data-peng-zoom="1">`
+      : `<img data-gid="${esc(p.id)}" alt="${esc(p.judul || 'Poster pengumuman')}" hidden>`;
+
+    // Mode 1: Poster murni (tanpa teks isi) — tampilan penuh bersih tanpa menutupi artwork poster, seperti #dlgWrapped / Shopee
+    if (hasImg && !hasIsi) {
+      return `<article class="peng-poster-card is-poster-only">
+        <div class="peng-media-full${p._previewSrc ? '' : ' load'}">
+          ${imgMarkup}
+          <div class="peng-cta-overlay">
+            <button type="button" class="peng-cta" data-peng-cta="1">${esc(btnText)}</button>
+            <span class="peng-subcap">${esc(p.judul || 'Pengumuman')} · ${esc(tglTxt)}</span>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    // Mode 2: Poster + Teks ATAU Mode 3: Kartu Editorial Poster Gelap (tanpa gambar)
+    return `<article class="peng-poster-card${hasImg ? ' is-hybrid' : ' is-text-poster'}">
+      ${hasImg ? `<div class="peng-media-top${p._previewSrc ? '' : ' load'}">${imgMarkup}<span class="peng-float-badge${p.sematkan ? ' is-pin' : ''}">${esc(badge)}</span></div>` : ''}
+      <div class="peng-card-body">
+        ${!hasImg ? `<div class="peng-card-meta"><span class="peng-pill${p.sematkan ? ' is-pin' : ''}">${esc(badge)}</span><span class="peng-date">${esc(tglTxt)}</span></div>` : `<div class="peng-card-meta"><span class="peng-date">${esc(tglTxt)}</span></div>`}
+        <h2 class="peng-card-title">${esc(p.judul || 'Pengumuman')}</h2>
+        ${hasIsi ? `<div class="peng-card-isi isi">${esc(p.isi)}</div>` : ''}
+      </div>
+      <div class="peng-card-foot">
+        <button type="button" class="peng-cta" data-peng-cta="1">${esc(btnText)}</button>
+        ${p.sampai ? `<span class="peng-subcap">Berlaku sampai ${esc(fmtTgl(p.sampai))}</span>` : ''}
+      </div>
+    </article>`;
   }
-  $('dlgPeng').addEventListener('close', () => { pengTampil.forEach(p => pengSeen.add(p.id)); simpanSeen(); updBell(); setTimeout(wrappedCekPopup, 350); }); // berlaku untuk X, tombol Oke, Esc, dan klik di luar
-  $('pengX').onclick = $('pengOk').onclick = () => $('dlgPeng').close();
+
+  function renderPengSlide() {
+    const total = pengTampil.length;
+    if (!total) return;
+    if (pengIdx < 0) pengIdx = 0;
+    if (pengIdx >= total) pengIdx = total - 1;
+    const p = pengTampil[pengIdx];
+    $('pengHead').textContent = p.judul ? `Pengumuman: ${p.judul}` : 'Pengumuman';
+    $('pengBody').innerHTML = pengSlideHtml(p, pengIdx, total);
+    isiGambar($('pengBody'));
+    const pager = $('pengPager');
+    if (pager) {
+      pager.hidden = total <= 1;
+      if (total > 1) {
+        $('pengCount').textContent = `${pengIdx + 1}/${total}`;
+        $('pengPrev').disabled = pengIdx <= 0;
+        $('pengNext').disabled = pengIdx >= total - 1;
+        $('pengDots').innerHTML = pengTampil.map((_, i) => `<i${i === pengIdx ? ' class="on"' : ''}></i>`).join('');
+      }
+    }
+    if (!pengModePreview && p.id) {
+      if (p.sematkan) pengSess.add(p.id);
+      else pengSeen.add(p.id);
+      simpanSeen();
+      updBell();
+    }
+    if (hasGsap()) {
+      const card = $('pengBody').querySelector('.peng-poster-card');
+      if (card) gsap.fromTo(card, { opacity: 0, scale: 0.96, y: 10 }, { opacity: 1, scale: 1, y: 0, duration: 0.24, ease: 'power3.out', clearProps: 'transform,opacity' });
+    }
+  }
+
+  function tandaiPengTerbaca() {
+    if (pengModePreview) return;
+    pengTampil.forEach(x => { if (x.sematkan) pengSess.add(x.id); else pengSeen.add(x.id); });
+    simpanSeen();
+    updBell();
+  }
+  function tutupPeng() {
+    tandaiPengTerbaca();
+    $('dlgPeng').close();
+  }
+
+  function jalankanCtaPeng(p) {
+    const tujuan = p && p.ctaTujuan ? String(p.ctaTujuan).trim() : '';
+    if (!tujuan) {
+      if (pengIdx < pengTampil.length - 1) { pengIdx++; renderPengSlide(); return; }
+      tutupPeng();
+      return;
+    }
+    if (pengModePreview) {
+      $('dlgPeng').close();
+      toast(`Pratinjau tombol: "${ctaLabelUntuk(p)}" → ${tujuan}`);
+      return;
+    }
+    tutupPeng();
+    if (tujuan === 'app:wrapped') { window.location.href = 'ranking.html'; return; }
+    if (tujuan === 'app:panduan') { window.open('panduan.html', '_blank', 'noopener,noreferrer'); return; }
+    if (tujuan.indexOf('app:') === 0) {
+      const targetView = tujuan.slice(4);
+      if (me && (me.role === 'siswa' || me.role === 'ketua')) {
+        if (targetView === 'sKelas' && !me.modulKelas) { goSiswa('sHadir'); return; }
+        goSiswa(targetView);
+      }
+      return;
+    }
+    const u = safeUrl(tujuan);
+    if (u) window.open(u, '_blank', 'noopener,noreferrer');
+  }
+
+  function bukaPeng(semua) {
+    pengModePreview = false;
+    pengTampil = semua ? pengList : pengList.filter(pengBelumTampil);
+    if (!pengTampil.length) return;
+    pengIdx = 0;
+    renderPengSlide();
+    $('dlgPeng').showModal();
+    const cta = $('pengBody').querySelector('.peng-cta');
+    if (cta) cta.focus();
+  }
+
+  function bukaPengPratinjau(itemPeng) {
+    pengModePreview = true;
+    pengTampil = [itemPeng];
+    pengIdx = 0;
+    renderPengSlide();
+    $('dlgPeng').showModal();
+    const cta = $('pengBody').querySelector('.peng-cta');
+    if (cta) cta.focus();
+  }
+
+  $('pengPrev').onclick = () => { if (pengIdx > 0) { pengIdx--; renderPengSlide(); } };
+  $('pengNext').onclick = () => { if (pengIdx < pengTampil.length - 1) { pengIdx++; renderPengSlide(); } };
+  $('pengBody').onclick = e => {
+    const cta = e.target.closest('[data-peng-cta]');
+    if (cta) { e.stopPropagation(); jalankanCtaPeng(pengTampil[pengIdx]); return; }
+    const zm = e.target.closest('img[data-peng-zoom]');
+    if (zm && zm.src) { $('dlgImgEl').src = zm.src; $('dlgImgEl').alt = zm.alt || ''; $('dlgImg').showModal(); }
+  };
+  // Swipe kiri/kanan pada HP untuk berganti slide pengumuman
+  (() => {
+    let sx = 0, sy = 0;
+    $('pengBody').addEventListener('touchstart', e => {
+      if (!e.touches || !e.touches.length) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    }, { passive: true });
+    $('pengBody').addEventListener('touchend', e => {
+      if (pengTampil.length <= 1 || !e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        if (dx < 0 && pengIdx < pengTampil.length - 1) { pengIdx++; renderPengSlide(); }
+        else if (dx > 0 && pengIdx > 0) { pengIdx--; renderPengSlide(); }
+      }
+    }, { passive: true });
+  })();
+  $('dlgPeng').addEventListener('keydown', e => {
+    if (pengTampil.length <= 1) return;
+    if (e.key === 'ArrowRight' && pengIdx < pengTampil.length - 1) { e.preventDefault(); pengIdx++; renderPengSlide(); }
+    else if (e.key === 'ArrowLeft' && pengIdx > 0) { e.preventDefault(); pengIdx--; renderPengSlide(); }
+  });
+  $('dlgPeng').addEventListener('close', () => {
+    if (!pengModePreview) {
+      pengTampil.forEach(p => { if (p.sematkan) pengSess.add(p.id); else pengSeen.add(p.id); });
+      simpanSeen(); updBell(); setTimeout(wrappedCekPopup, 350);
+    }
+    pengModePreview = false;
+  }); // berlaku untuk X, tombol CTA, Esc, dan klik di luar
+  $('pengX').onclick = () => $('dlgPeng').close();
   $('dlgPeng').addEventListener('click', e => { if (e.target === $('dlgPeng')) $('dlgPeng').close(); });
   $('btnBell').onclick = async () => { if (me && me.role === 'admin') { if (await izinPindah()) goAdmin('pInfo'); return; } bukaPeng(true); };
   async function loadPengumumanSiswa() {
@@ -492,8 +746,8 @@
     pengList = r.pengumuman || []; muatSeen(); updBell(); bukaPeng(false);
   }
 
-  // gambar dikecilkan di browser (maks 1280px, JPEG) supaya ringan untuk siswa dan hemat Drive
-  async function kecilkan(file, lebarMaks = 1280, tinggiMaks = 1600, batas = 1.9e6) {
+  // gambar dikecilkan di browser (maks 1280x1800px, JPEG) supaya poster tetap tajam tapi ringan di HP siswa dan hemat Drive
+  async function kecilkan(file, lebarMaks = 1280, tinggiMaks = 1800, batas = 1.4e6) {
     const url = URL.createObjectURL(file);
     try {
       const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('gambar_rusak')); i.src = url; });
@@ -501,14 +755,36 @@
       c.width = Math.max(1, Math.round(img.width * r)); c.height = Math.max(1, Math.round(img.height * r));
       const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
       let out = '';
-      for (const q of [0.82, 0.7, 0.55]) { out = c.toDataURL('image/jpeg', q); if (out.length < batas) break; }
+      for (const q of [0.86, 0.76, 0.64, 0.52]) { out = c.toDataURL('image/jpeg', q); if (out.length < batas) break; }
       return out;
     } finally { URL.revokeObjectURL(url); }
   }
   let iData = null, infoList = [], iEditId = null;
+  function syncInfoCtaUi() {
+    if (!$('iCtaJenis')) return;
+    const v = $('iCtaJenis').value;
+    if ($('iCtaExtra')) $('iCtaExtra').hidden = !v;
+    if ($('iCtaUrlWrap')) $('iCtaUrlWrap').hidden = v !== 'url';
+    if ($('iCtaLabel')) $('iCtaLabel').placeholder = 'Contoh: ' + (CTA_DEF_LABEL[v] || 'Cek sekarang');
+  }
+  if ($('iCtaJenis')) $('iCtaJenis').onchange = syncInfoCtaUi;
+  function bacaCtaForm() {
+    const jenis = $('iCtaJenis') ? $('iCtaJenis').value : '';
+    if (!jenis) return { ctaLabel: '', ctaTujuan: '' };
+    let tujuan = jenis;
+    if (jenis === 'url') {
+      let u = ($('iCtaUrl') ? $('iCtaUrl').value.trim() : '');
+      if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u;
+      tujuan = u;
+    }
+    const label = $('iCtaLabel') ? $('iCtaLabel').value.trim() : '';
+    return { ctaLabel: label, ctaTujuan: tujuan };
+  }
   function resetFormInfo() {
     iEditId = null; iData = null;
-    ['iJudul', 'iIsi', 'iSampai', 'iGambar'].forEach(i => { $(i).value = ''; });
+    ['iJudul', 'iIsi', 'iSampai', 'iGambar', 'iCtaLabel', 'iCtaUrl'].forEach(i => { if ($(i)) $(i).value = ''; });
+    if ($('iCtaJenis')) $('iCtaJenis').value = '';
+    syncInfoCtaUi();
     $('iPin').checked = false; $('iPrev').hidden = true; $('iPrev').removeAttribute('src');
     $('iHapusImg').checked = false; $('iHapusImgWrap').hidden = true;
     $('iFormHead').textContent = 'Pengumuman baru'; $('btnSimpanInfo').textContent = 'Terbitkan'; $('btnBatalInfo').hidden = true;
@@ -527,9 +803,30 @@
   };
   $('btnInfoBaru').onclick = () => { if (iEditId) { resetFormInfo(); $('fInfo').hidden = false; M.reveal($('fInfo')); $('iJudul').focus(); return; } $('fInfo').hidden = !$('fInfo').hidden; if (!$('fInfo').hidden) { M.reveal($('fInfo')); $('iJudul').focus(); } };
   $('btnBatalInfo').onclick = () => { resetFormInfo(); $('fInfo').hidden = true; };
+  if ($('btnPrevInfo')) {
+    $('btnPrevInfo').onclick = () => {
+      const judul = $('iJudul').value.trim(), isi = $('iIsi').value.trim();
+      const adaPrev = !$('iPrev').hidden && $('iPrev').getAttribute('src') && !$('iHapusImg').checked;
+      if (!judul && !isi && !adaPrev) return toast('Isi judul, pesan, atau pilih poster dulu untuk melihat pratinjau.', true);
+      const { ctaLabel, ctaTujuan } = bacaCtaForm();
+      if ($('iCtaJenis') && $('iCtaJenis').value === 'url' && !safeUrl(ctaTujuan)) { toast('Isi link tujuan yang valid (diawali https://) dulu.', true); $('iCtaUrl').focus(); return; }
+      bukaPengPratinjau({
+        id: '__preview__',
+        judul: judul || 'Pratinjau Pengumuman',
+        isi,
+        dibuat: new Date().toISOString(),
+        sampai: $('iSampai').value ? $('iSampai').value + 'T23:59:59+07:00' : null,
+        sematkan: $('iPin').checked,
+        adaGambar: adaPrev,
+        _previewSrc: adaPrev ? $('iPrev').src : '',
+        ctaLabel,
+        ctaTujuan
+      });
+    };
+  }
 
   const admCard = p => `<div class="panel peng${p.sematkan ? ' pin' : ''}">${imgBox(p)}
-    <div class="row"><span><span class="tag">${p.sematkan ? 'Disematkan' : 'Pengumuman'}</span>${p.sampai && new Date(p.sampai) < Date.now() ? ' <span class="tag">Berakhir</span>' : ''}</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="ghost small" data-edit="${esc(p.id)}">Edit</button><button class="ghost small" data-bagi="${esc(p.id)}">Bagikan</button><button class="ghost small" data-hapus="${esc(p.id)}">Hapus</button></span></div>
+    <div class="row"><span><span class="tag${p.sematkan ? ' me' : ''}">${p.sematkan ? 'Popup Utama (Tiap Sesi)' : 'Pengumuman'}</span>${p.ctaTujuan ? ` <span class="tag">Tombol: ${esc(ctaRingkasLabel(p))}</span>` : ''}${p.sampai && new Date(p.sampai) < Date.now() ? ' <span class="tag">Berakhir</span>' : ''}</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="ghost small" data-preview="${esc(p.id)}">Pratinjau</button><button type="button" class="ghost small" data-edit="${esc(p.id)}">Edit</button><button type="button" class="ghost small" data-bagi="${esc(p.id)}">Bagikan</button><button type="button" class="ghost small danger" data-hapus="${esc(p.id)}">Hapus</button></span></div>
     <h3>${esc(p.judul)}</h3>${p.isi ? `<p class="isi">${esc(p.isi)}</p>` : ''}
     <p class="muted">${p.kelas.indexOf('semua') >= 0 ? 'Semua kelas' : esc(p.kelas.join(', '))} · dibuat ${fmtTgl(p.dibuat)} · ${p.sampai ? 'tampil sampai ' + fmtTgl(p.sampai) : 'tanpa batas waktu'}</p></div>`;
 
@@ -539,14 +836,21 @@
     infoList = r.pengumuman;
     $('iKelas').innerHTML = '<label class="chk"><input type="checkbox" value="semua" checked> Semua kelas</label>'
       + r.kelas.map(k => `<label class="chk"><input type="checkbox" value="${esc(k)}"> ${esc(k)}</label>`).join('');
-    $('iList').innerHTML = r.pengumuman.length ? '<div class="cards-grid">' + r.pengumuman.map(admCard).join('') + '</div>' : '<p class="muted">Belum ada pengumuman. Klik "Pengumuman baru" untuk membuat yang pertama.</p>';
+    $('iList').innerHTML = r.pengumuman.length ? '<div class="cards-grid">' + r.pengumuman.map(admCard).join('') + '</div>' : '<p class="muted">Belum ada pengumuman. Klik "+ Pengumuman baru" untuk membuat yang pertama.</p>';
     isiGambar($('iList'));
     M.content($('iList'));
   }
   $('btnSimpanInfo').onclick = async () => {
+    const { ctaLabel, ctaTujuan } = bacaCtaForm();
+    if ($('iCtaJenis') && $('iCtaJenis').value === 'url' && !safeUrl(ctaTujuan)) {
+      toast('Link tujuan harus diawali http:// atau https://', true);
+      if ($('iCtaUrl')) $('iCtaUrl').focus();
+      return;
+    }
     const b = $('btnSimpanInfo'), editing = !!iEditId; b.disabled = true; b.textContent = iData ? 'Mengunggah…' : editing ? 'Menyimpan…' : 'Menerbitkan…';
     try {
       const payload = { judul: $('iJudul').value, isi: $('iIsi').value, sampai: $('iSampai').value, sematkan: $('iPin').checked,
+        ctaLabel, ctaTujuan,
         kelas: [...document.querySelectorAll('#iKelas input:checked')].map(i => i.value), gambar: iData ? { data: iData } : null };
       if (editing) {
         payload.id = iEditId; payload.hapusGambar = $('iHapusImg').checked;
@@ -564,17 +868,30 @@
     b.disabled = false; b.textContent = iEditId ? 'Simpan perubahan' : 'Terbitkan';
   };
   $('iList').onclick = async e => {
+    if (e.target.dataset.preview) {
+      const p = infoList.find(x => x.id === e.target.dataset.preview);
+      if (p) bukaPengPratinjau(p);
+      return;
+    }
     if (e.target.dataset.edit) {
       const p = infoList.find(x => x.id === e.target.dataset.edit); if (!p) return;
       resetFormInfo(); iEditId = p.id;
       $('iFormHead').textContent = 'Edit pengumuman'; $('btnSimpanInfo').textContent = 'Simpan perubahan'; $('btnBatalInfo').hidden = false;
       $('iJudul').value = p.judul || ''; $('iIsi').value = p.isi || ''; $('iPin').checked = !!p.sematkan;
       $('iSampai').value = p.sampai ? new Date(p.sampai).toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' }) : '';
+      if ($('iCtaJenis')) {
+        const t = p.ctaTujuan || '';
+        if (!t) $('iCtaJenis').value = '';
+        else if (t.indexOf('app:') === 0 && [...$('iCtaJenis').options].some(o => o.value === t)) $('iCtaJenis').value = t;
+        else { $('iCtaJenis').value = 'url'; if ($('iCtaUrl')) $('iCtaUrl').value = t; }
+        if ($('iCtaLabel')) $('iCtaLabel').value = p.ctaLabel || '';
+        syncInfoCtaUi();
+      }
       const semua = p.kelas.indexOf('semua') >= 0;
       $('iKelas').querySelectorAll('input').forEach(cb => { cb.checked = cb.value === 'semua' ? semua : (!semua && p.kelas.indexOf(cb.value) >= 0); });
       if (p.adaGambar) {
         $('iHapusImgWrap').hidden = false;
-        ambilGambar(p.id).then(u => { if (iEditId === p.id && !iData) { $('iPrev').src = u; $('iPrev').hidden = false; } }).catch(() => {});
+        gambarUrl(p.id).then(u => { if (iEditId === p.id && !iData) { $('iPrev').src = u; $('iPrev').hidden = false; } }).catch(() => {});
       }
       $('fInfo').hidden = false; $('fInfo').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('iJudul').focus(); return;
     }

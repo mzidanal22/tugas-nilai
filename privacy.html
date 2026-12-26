@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#0D231A">
+<meta name="theme-color" content="#F1F4EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D231A" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Kebijakan Privasi Zidan Labs: data siswa yang disimpan, cara penggunaan untuk pembelajaran, pemrosesan AI opsional, dan hak penghapusan data.">
 <title>Kebijakan Privasi · Zidan Labs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=2026.12.26-a">
+<link rel="stylesheet" href="css/tokens.css?v=2026.12.26-c">
 <style>
   /* Hallmark · shape: Long Document · genre: modern-minimal · theme: brand · redesign: full
    * paper: oklch(96.8% 0.008 145) · accent: oklch(90.5% 0.21 116) · display: Bricolage Grotesque · body: Bricolage Grotesque
@@ -21,9 +22,22 @@
   /* Hallmark · waive 78 · Long Document shape sets clause subheads inline in the right column · legal clauses read best at title scale beside a 44px section heading */
   /* Hallmark · dismissed 77 · Long Document privacy policy places all six legal clauses inside one two-column body beside its sticky summary */
   /* Hallmark · finish-review: subagent · 8 findings · 8 resolved · gap: none */
-  *, *::before, *::after { box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; overflow-x: clip; }
-  html { scrollbar-color: var(--color-muted) var(--color-paper); }
+  html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--space-xl); }
+  .skip-link {
+    position: fixed;
+    top: calc(-1 * var(--space-3xl));
+    left: var(--space-md);
+    z-index: var(--z-tooltip);
+    padding: var(--space-xs) var(--space-md);
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .skip-link:focus-visible { top: var(--space-md); }
   body {
     background: var(--color-paper);
     color: var(--color-ink);
@@ -174,7 +188,9 @@
   .pv-clause {
     padding: var(--space-lg) 0;
     border-bottom: var(--rule-hair) solid var(--color-rule);
+    scroll-margin-top: var(--space-xl);
   }
+  .pv-clause p { max-width: 56ch; }
   .pv-clause h3 {
     font-size: var(--text-xl);
     line-height: 1.2;
@@ -209,6 +225,7 @@
 </style>
 </head>
 <body>
+<a href="#main" class="skip-link">Langsung ke isi utama</a>
 <header class="pv-head">
   <div class="pv-head-in">
     <a class="pv-brand" href="./"><img class="pv-logo" src="favicon-32.png" width="28" height="28" alt="" aria-hidden="true"><span>Zidan Labs</span></a>
@@ -229,7 +246,7 @@
   </div>
 </section>
 
-<main id="main">
+<main id="main" tabindex="-1">
   <section class="pv-body" aria-label="Rincian pengelolaan data">
     <div class="pv-aside">
       <h2>Hak privasi siswa dan pengelolaan data kelas</h2>
@@ -271,13 +288,23 @@
 <script>
 (() => {
   const root = document.documentElement;
+  const syncMeta = (t) => {
+    const gelap = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
+      if (t) m.content = gelap ? '#0D231A' : '#F1F4EC';
+      else if (m.media && m.media.includes('dark')) m.content = '#0D231A';
+      else if (m.media && m.media.includes('light')) m.content = '#F1F4EC';
+      else m.content = gelap ? '#0D231A' : '#F1F4EC';
+    });
+  };
   const setTema = (t) => {
     root.dataset.tema = t;
+    syncMeta(t);
     try { localStorage.setItem('tema', t); } catch (e) {}
   };
   try {
     const t = localStorage.getItem('tema');
-    if (t === 'dark' || t === 'light') root.dataset.tema = t;
+    if (t === 'dark' || t === 'light') { root.dataset.tema = t; syncMeta(t); }
   } catch (e) {}
   const btn = document.getElementById('btnTema');
   if (btn) {

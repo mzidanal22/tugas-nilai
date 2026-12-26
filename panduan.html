@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#0D231A">
+<meta name="theme-color" content="#F1F4EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D231A" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Pusat Panduan Video dan Langkah Penggunaan Zidan Labs untuk Siswa: cara login, kumpulkan tugas, cek nilai, remedial, surat sakit, Kelasku, dan Kak Zidan AI.">
 <title>Panduan Siswa · Zidan Labs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=2026.12.26-a">
-<link rel="stylesheet" href="css/panduan.css?v=2026.12.26-a">
+<link rel="stylesheet" href="css/base.css?v=2026.12.26-c">
+<link rel="stylesheet" href="css/panduan.css?v=2026.12.26-c">
 </head>
 <body class="panduan-page">
 <a href="#main" class="skip-link">Langsung ke daftar panduan</a>
@@ -43,7 +44,7 @@
     <div class="gd-controls">
       <div class="gd-search-wrap">
         <label for="gdCari" class="sr">Cari panduan</label>
-        <input id="gdCari" type="search" placeholder="Cari panduan… (mis. remedial, link drive, surat sakit)" autocomplete="off">
+        <input id="gdCari" name="q" type="search" placeholder="Cari panduan… (mis. remedial, link drive, surat sakit)" autocomplete="off">
         <button type="button" class="gd-search-clear" id="gdClear" hidden aria-label="Hapus pencarian">✕</button>
       </div>
       <div class="gd-cats" id="gdCats" role="group" aria-label="Filter kategori panduan"></div>
@@ -54,7 +55,7 @@
     <aside class="gd-toc" id="gdTocWrap" aria-label="Daftar isi panduan">
       <div class="gd-toc-head">
         <span class="gd-toc-title">Daftar topik</span>
-        <span class="muted gd-toc-count" id="gdCount"></span>
+        <span class="muted gd-toc-count" id="gdCount" aria-live="polite"></span>
       </div>
       <div class="gd-toc-list" id="gdToc"></div>
     </aside>
@@ -69,8 +70,8 @@
     </div>
     <div class="gd-faq-list">
       <details>
-        <summary>Kenapa login Google muter terus saat dibuka dari WhatsApp atau Instagram?</summary>
-        <p>Google memblokir login di browser dalam aplikasi (WebView) demi keamanan. Tekan ikon titik tiga di pojok kanan atas layar, lalu pilih <strong>Buka di Chrome</strong> (Android) atau <strong>Buka di Safari</strong> (iPhone).</p>
+        <summary>Kenapa login Google macet di WhatsApp/Instagram, dan bagaimana cara login pakai username?</summary>
+        <p>Google memblokir login di browser dalam aplikasi (WebView) demi keamanan. Kamu bisa langsung memakai tab <strong>Username siswa</strong> (yang otomatis terbuka saat dari WhatsApp), atau ketuk titik tiga di pojok kanan atas lalu pilih <strong>Buka di Chrome / Safari</strong> untuk login Google. Jika lupa password, masuk lewat tab Google lalu ganti sandi di <strong>Info akun</strong>, atau minta guru mereset password.</p>
       </details>
       <details>
         <summary>Link Google Drive sudah saya kirim, kenapa guru bilang tidak bisa dibuka?</summary>
@@ -101,7 +102,7 @@
 </main>
 
 <div class="toast-wrap" id="toasts" role="status" aria-live="polite"></div>
-<script src="config.js?v=2026.12.20-b" defer></script>
-<script src="js/panduan.js?v=2026.12.26-a" defer></script>
+<script src="config.js?v=2026.12.26-c" defer></script>
+<script src="js/panduan.js?v=2026.12.26-c" defer></script>
 </body>
 </html>
